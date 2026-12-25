@@ -111,7 +111,7 @@ jobs:
               echo
               echo "### Test Tools"
               echo
-              echo "For testing without the bike. Not part of Zuki Nav."
+              echo "For testing without the bike. Not part of ZuSuKi Rider."
               echo
               grep -E "$TOOLS" commits.txt | sed 's/^/+ /'
             fi
@@ -139,6 +139,6 @@ jobs:
         if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
-          name: Zuki Nav ${{ github.ref_name }}
+          name: ZuSuKi Rider ${{ github.ref_name }}
           body_path: release-notes.md
           files: dist/*.apk

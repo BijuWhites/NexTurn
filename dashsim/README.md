@@ -51,8 +51,8 @@ prints OK or CHECK for each, then a count.
 
 The adb controls can also be used by hand:
 
-    adb shell am broadcast -n com.th4rv4.zukidashsim/.DashControl --es cmd speed --es value 60
-    adb shell am broadcast -n com.th4rv4.zukinav.sim/com.th4rv4.zukinav.sim.SimControl \
+    adb shell am broadcast -n in.zusuki.ridersim/.DashControl --es cmd speed --es value 60
+    adb shell am broadcast -n in.zusuki.rider.sim/in.zusuki.rider.sim.SimControl \
         --es cmd call --es caller saved --es end missed --ei secs 15
 
 Zuki Dash Sim: `ignition on|off`, `engine on|off`, `speed <km/h>`,

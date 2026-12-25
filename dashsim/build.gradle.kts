@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "com.th4rv4.zukidashsim"
+    namespace = "in.zusuki.ridersim"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.th4rv4.zukidashsim"
+        applicationId = "in.zusuki.ridersim"
         minSdk = 29
         targetSdk = 35
         versionCode = 1
@@ -28,7 +28,7 @@ android {
     }
 
     // Speaks the same frames as the app: share its protocol code.
-    sourceSets["main"].java.srcDir("../app/src/main/java/com/th4rv4/zukinav/protocol")
+    sourceSets["main"].java.srcDir("../app/src/main/java/in/zusuki/rider/protocol")
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

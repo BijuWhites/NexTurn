@@ -19,11 +19,11 @@ fun signingValue(name: String): String? = System.getenv(name)?.takeIf { it.isNot
 val releaseStore: String? = signingValue("RELEASE_STORE_FILE")
 
 android {
-    namespace = "com.th4rv4.zukinav"
+    namespace = "in.zusuki.rider"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.th4rv4.zukinav"
+        applicationId = "in.zusuki.rider"
         minSdk = 29
         targetSdk = 35
         // CI passes -PappVersionName / -PappVersionCode from the git tag.

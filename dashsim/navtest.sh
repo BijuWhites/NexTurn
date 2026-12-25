@@ -22,8 +22,8 @@
 POCO=${POCO:-559HI7JVXOFEWGJR}
 REALME=${REALME:-e362d4f9}
 SPEED=${SPEED:-40}
-SIM=com.th4rv4.zukinav.sim
-DASH=com.th4rv4.zukidashsim
+SIM=in.zusuki.rider.sim
+DASH=in.zusuki.ridersim
 [ -n "$START" ] && [ -n "$DEST" ] || { echo "Set START=lat,lng and DEST=lat,lng"; exit 1; }
 
 RUN=$(date +%Y%m%d-%H%M%S)
@@ -39,7 +39,7 @@ dash() {
 }
 sim() {
     local cmd=$1; shift
-    adb -s "$POCO" shell am broadcast -n $SIM/com.th4rv4.zukinav.sim.SimControl --es cmd "$cmd" "$@" > /dev/null 2>&1
+    adb -s "$POCO" shell am broadcast -n $SIM/in.zusuki.rider.sim.SimControl --es cmd "$cmd" "$@" > /dev/null 2>&1
 }
 state() { adb -s "$REALME" shell run-as $DASH cat files/state.txt 2>/dev/null | tr -d '\r'; }
 get() { state | sed -n "s/^$1=//p"; }
@@ -95,7 +95,7 @@ adb devices | grep -q "^$POCO[[:space:]]*device" || die "POCO ($POCO) not on adb
 adb devices | grep -q "^$REALME[[:space:]]*device" || die "Realme ($REALME) not on adb"
 adb -s "$POCO" shell appops set $SIM android:mock_location allow
 adb -s "$REALME" shell am start -n $DASH/.MainActivity > /dev/null
-adb -s "$POCO" shell am start -n $SIM/com.th4rv4.zukinav.ui.MainActivity > /dev/null
+adb -s "$POCO" shell am start -n $SIM/in.zusuki.rider.ui.MainActivity > /dev/null
 sleep 3
 dash routeoff
 say "Run $RUN: from $START to $DEST at $SPEED km/h"

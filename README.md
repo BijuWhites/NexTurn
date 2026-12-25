@@ -12,6 +12,8 @@ Free, open source, no account, no ads. Everything stays on your phone.
 **Website:** [th4rv4.github.io/Zuki_Nav](https://th4rv4.github.io/Zuki_Nav/) ·
 **Download:** [latest release](https://github.com/th4rv4/Zuki_Nav/releases/latest)
 
+
+**ZuSuKi Rider** — Forked & customized by [bijuwhites](https://github.com/bijuwhites) · [Report bugs](https://github.com/bijuwhites/ZusukiRideApp/issues)
 Unofficial and not affiliated with Suzuki. Use at your own risk, and don't
 fiddle with your phone while riding.
 

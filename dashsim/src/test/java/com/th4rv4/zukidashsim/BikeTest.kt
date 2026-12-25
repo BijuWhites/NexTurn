@@ -1,7 +1,7 @@
-package com.th4rv4.zukidashsim
+package in.zusuki.ridersim
 
-import com.th4rv4.zukinav.protocol.BikeData
-import com.th4rv4.zukinav.protocol.SuzukiFrames
+import in.zusuki.rider.protocol.BikeData
+import in.zusuki.rider.protocol.SuzukiFrames
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

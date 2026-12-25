@@ -25,8 +25,8 @@ POCO=${POCO:-559HI7JVXOFEWGJR}
 REALME=${REALME:-e362d4f9}
 FROM=${1:-1}
 
-SIM=com.th4rv4.zukinav.sim
-DASH=com.th4rv4.zukidashsim
+SIM=in.zusuki.rider.sim
+DASH=in.zusuki.ridersim
 RUN=$(date +%Y%m%d-%H%M%S)
 OUT=simtest/$RUN
 mkdir -p "$OUT"
@@ -87,7 +87,7 @@ gone() { [ "$(adb -s "$1" get-state 2>/dev/null)" != "device" ]; }
 sim() { # sim <cmd> [--es key value ...]
     local cmd=$1; shift
     local r
-    r=$(adb -s "$POCO" shell am broadcast -n $SIM/com.th4rv4.zukinav.sim.SimControl --es cmd "$cmd" "$@" 2>&1 | tr -d '\r' | sed -n 's/.*data="\([^"]*\)".*/\1/p')
+    r=$(adb -s "$POCO" shell am broadcast -n $SIM/in.zusuki.rider.sim.SimControl --es cmd "$cmd" "$@" 2>&1 | tr -d '\r' | sed -n 's/.*data="\([^"]*\)".*/\1/p')
     [ "$r" = "ok" ] && return
     gone "$POCO" && die "POCO dropped off adb (cable pulled?)"
     say "  sim $cmd $*: ${r:-no answer}"
@@ -128,7 +128,7 @@ warm()         { [ "$(get engineC)" -ge 42 ] 2>/dev/null; }
 
 simlog() { adb -s "$POCO" shell run-as $SIM sh -c "'cat files/logs/log-*.txt'" 2>/dev/null | tr -d '\r'; }
 simask() { # simask <cmd>: Zuki Sim's answer
-    adb -s "$POCO" shell am broadcast -n $SIM/com.th4rv4.zukinav.sim.SimControl --es cmd "$1" 2>&1 | tr -d '\r' | sed -n 's/.*data="\([^"]*\)".*/\1/p'
+    adb -s "$POCO" shell am broadcast -n $SIM/in.zusuki.rider.sim.SimControl --es cmd "$1" 2>&1 | tr -d '\r' | sed -n 's/.*data="\([^"]*\)".*/\1/p'
 }
 # Zuki Sim's log since this run started has <pattern>.
 sim_says() { simlog | awk -v m="${RUN}_1" 'index($0, m) {f=1} f' | grep -q "$1"; }
@@ -217,7 +217,7 @@ step() { [ "$1" -ge "$FROM" ]; }
 adb devices | grep -q "^$POCO[[:space:]]*device" || die "POCO ($POCO) not on adb"
 adb devices | grep -q "^$REALME[[:space:]]*device" || die "Realme ($REALME) not on adb"
 adb -s "$REALME" shell am start -n $DASH/.MainActivity > /dev/null
-adb -s "$POCO" shell am start -n $SIM/com.th4rv4.zukinav.ui.MainActivity > /dev/null
+adb -s "$POCO" shell am start -n $SIM/in.zusuki.rider.ui.MainActivity > /dev/null
 sleep 3
 say "Run $RUN, from step $FROM"
 STATUS=$(simask status)
