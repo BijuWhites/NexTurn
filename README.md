@@ -1,7 +1,7 @@
-# Zuki Nav
+# ZuSuKi Rider
 
 **Google Maps turn-by-turn on your Suzuki's dash.** If your bike or scooter
-has **Suzuki Ride Connect**, Zuki Nav shows the next turn, the distance to it
+has **Suzuki Ride Connect**, ZuSuKi Rider shows the next turn, the distance to it
 and your arrival time on the dash, straight from the Google Maps you already
 use. It also keeps a diary of your rides, watches your engine temperature,
 learns your real fuel range and handles calls so you don't have to touch your
@@ -9,11 +9,11 @@ phone.
 
 Free, open source, no account, no ads. Everything stays on your phone.
 
-**Website:** [th4rv4.github.io/Zuki_Nav](https://th4rv4.github.io/Zuki_Nav/) ·
-**Download:** [latest release](https://github.com/th4rv4/Zuki_Nav/releases/latest)
+**Website:** [bijuwhites.github.io/ZusukiRideApp](https://bijuwhites.github.io/ZusukiRideApp) ·
+**Download:** [latest release](https://github.com/bijuwhites/ZusukiRideApp/releases/latest)
 
 
-**ZuSuKi Rider** — Forked & customized by [bijuwhites](https://github.com/bijuwhites) · [Report bugs](https://github.com/bijuwhites/ZusukiRideApp/issues)
+**Forked & customized by bijuwhites** · Based on [Zuki Nav](https://github.com/th4rv4/Zuki_Nav) by [th4rv4](https://github.com/th4rv4) · [Report bugs](https://github.com/bijuwhites/ZusukiRideApp/issues)
 Unofficial and not affiliated with Suzuki. Use at your own risk, and don't
 fiddle with your phone while riding.
 
@@ -69,14 +69,14 @@ Real screens from a phone connected to a Gixxer SF 250. Every number came from t
 <table>
   <tr>
     <td align="center" valign="top"><img src="docs/screens/real-message.webp" width="400" alt="A new SMS shown on the dash's message screen"><br><sub><b>A message, without picking up the phone</b></sub></td>
-    <td align="center" valign="top"><img src="docs/screens/real-widget.webp" width="400" alt="The square Zuki Nav widget on a home screen, showing 267 km of range, fuel bars and ODO"><br><sub><b>Range, fuel and ODO on your home screen</b></sub></td>
+    <td align="center" valign="top"><img src="docs/screens/real-widget.webp" width="400" alt="The square ZuSuKi Rider widget on a home screen, showing 267 km of range, fuel bars and ODO"><br><sub><b>Range, fuel and ODO on your home screen</b></sub></td>
   </tr>
 </table>
 
 ## Which bikes work
 
 Any bike or scooter that works with Suzuki Ride Connect in India: Gixxer,
-Gixxer SF, Gixxer 250 and SF 250, V-Strom SX, Access (including the TFT
+Gixxer SF, Gixxer 250 and SF 250, V Strom 250 SX, Access (including the TFT
 edition and e-ACCESS), Burgman Street (including EX and TFT) and Avenis.
 
 The author rides a Gixxer SF 250, and that's the only bike it has been tested
@@ -85,8 +85,8 @@ outside India use other connectivity systems and aren't supported.
 
 ## Getting started
 
-1. Install the APK from the [latest release](https://github.com/th4rv4/Zuki_Nav/releases/latest).
-2. Open Zuki Nav and follow the setup screen:
+1. Install the APK from the [latest release](https://github.com/bijuwhites/ZusukiRideApp/releases/latest).
+2. Open ZuSuKi Rider and follow the setup screen:
    - **Nearby Devices** and **Notification Access**. This is how it reads
      Google Maps, calls and messages. Nothing else is needed for them.
    - **Contacts** (optional): shows callers by the name you saved them under.
@@ -260,21 +260,24 @@ on the dash at the next ride: Never, 30 Min, 1 Hr or Always.
   names for your trips.
 - **Troubleshooting**: Dash Test, what's being sent, and the log to share.
 
-## Support The Developer
+## Support
 
-Zuki Nav is free and open source, built in spare time on real rides. If it
+ZuSuKi Rider is free and open source, built in spare time on real rides. If it
 made your trips better, you can support its development with a UPI tip:
 
-**UPI ID: `atharvaagnihotri@upi`**
+**UPI ID: `9895990272@pz`**
 
 Paste it into GPay, PhonePe, Paytm or any UPI app, or use **Pay With UPI**
-on the [website](https://th4rv4.github.io/Zuki_Nav/#support) or in the
+on the [website](https://bijuwhites.github.io/ZusukiRideApp/#support) or in the
 app (Settings > About & Support) from your phone. Stars, bug reports and test results from other models help just as
 much.
 
+Credit to the original author: [th4rv4](https://github.com/th4rv4) built
+[Zuki Nav](https://github.com/th4rv4/Zuki_Nav), which this project is forked from.
+
 ## For developers
 
-Suzuki Ride Connect only navigates with Mappls. Zuki Nav reads the guidance
+Suzuki Ride Connect only navigates with Mappls. ZuSuKi Rider reads the guidance
 notification Google Maps already shows and sends it to the cluster over
 Bluetooth LE, using the cluster's own protocol (see
 [docs/PROTOCOL.md](docs/PROTOCOL.md)). It was built from the Indian Suzuki
@@ -291,7 +294,7 @@ from the cluster's Bluetooth name (`S` + family letter + model code, e.g.
 |---|---|---|---|
 | Gixxer / Gixxer SF | Motorcycle | `BM11` | B |
 | Gixxer 250 / SF 250 / FFV | Motorcycle | `BM21`, `BM22` | B |
-| V-Strom SX | Motorcycle | `BM01` | B |
+| Gixxer SF 250 | Motorcycle | `BM01` | B |
 | Access 125 | Scooter | `AS01`, `AS02` | A |
 | Access | Scooter | `AS21`, `BS4x` | A / B |
 | Access TFT Edition | Scooter | `CS0x` | C |
@@ -320,12 +323,12 @@ especially results from **Dash Test → Cycle All**.
 ### How the turn arrow is chosen
 
 1. **The Maps arrow itself.** Google Maps ships its arrows as named drawables
-   (`maneuver_turn_sharp_left`, `maneuver_roundabout_enter_and_exit_cw_slight_right`, …).
-   On first use the app renders those from the installed Maps app and
-   fingerprints their shapes. Each notification arrow is matched to the
-   nearest one. No Google artwork is bundled.
+  (`maneuver_turn_sharp_left`, `maneuver_roundabout_enter_and_exit_cw_slight_right`, …).
+  On first use the app renders those from the installed Maps app and
+  fingerprints their shapes. Each notification arrow is matched to the
+  nearest one. No Google artwork is bundled.
 2. **The instruction text**, if Maps spells the maneuver out ("Sharp right",
-   "take the 2nd exit"). English only.
+  "take the 2nd exit"). English only.
 3. **The previous arrow**, if neither gives an answer.
 
 This approach, and the Maps notification layouts, follow

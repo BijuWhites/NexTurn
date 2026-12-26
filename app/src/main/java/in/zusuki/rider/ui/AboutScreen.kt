@@ -32,7 +32,8 @@ class AboutScreen(host: MainActivity) : Screen(host) {
             aboutCard(),
             ui.listCard(
                 linkRow(R.drawable.ic_code, "Source Code", "github.com/${Updater.REPO}", "https://github.com/${Updater.REPO}"),
-                linkRow(R.drawable.ic_globe, "Website", "th4rv4.github.io/Zuki_Nav", WEBSITE),
+                linkRow(R.drawable.ic_globe, "ZuSuKi Rider", "github.com/bijuwhites/ZusukiRideApp", WEBSITE),
+                linkRow(R.drawable.ic_globe, "Original App", "th4rv4.github.io/Zuki_Nav", "https://th4rv4.github.io/Zuki_Nav/"),
                 linkRow(R.drawable.ic_bug, "Report A Bug", "Opens GitHub Issues", "https://github.com/${Updater.REPO}/issues"),
             ),
             supportCard(),
@@ -126,7 +127,7 @@ class AboutScreen(host: MainActivity) : Screen(host) {
 
     private companion object {
         const val UPI_ID = "atharvaagnihotri@upi"
-        const val WEBSITE = "https://th4rv4.github.io/Zuki_Nav/"
+        const val WEBSITE = "https://github.com/bijuwhites/ZusukiRideApp"
         const val DEVELOPER = "Made by Atharva (th4rv4), a 21-year-old Android developer with a passion for riding, " +
             "currently rocking his Gixxer SF 250. He built ZuSuKi Rider to get Google Maps directions on his own " +
             "Ride Connect dash, and kept adding what he wanted on every ride since."

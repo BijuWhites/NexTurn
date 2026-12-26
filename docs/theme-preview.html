@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZuSuKi Rider — UI Theme Options</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0a0a0a;
+    color: #fff;
+    padding: 24px;
+    min-height: 100vh;
+  }
+  h1 {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .subtitle {
+    color: #888;
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 24px;
+  }
+  .theme-card {
+    background: #141414;
+    border: 1px solid #262626;
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .theme-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .theme-name {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .theme-badge {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #262626;
+    color: #aaa;
+    font-weight: 500;
+  }
+  .preview {
+    background: #0a0a0a;
+    border-radius: 32px;
+    padding: 20px 14px 14px;
+    border: 3px solid #1a1a1a;
+    min-height: 580px;
+    position: relative;
+    overflow: hidden;
+  }
+  .phone-notch {
+    width: 80px;
+    height: 4px;
+    background: #2a2a2a;
+    border-radius: 2px;
+    margin: 0 auto 16px;
+  }
+  .screen-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 18px;
+  }
+  .screen-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .status-pill {
+    font-size: 9px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .parked-card {
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+  .parked-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .parked-left {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .parked-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .parked-title {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .parked-sub {
+    font-size: 10px;
+    opacity: 0.7;
+  }
+  .gauge-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 160px;
+    position: relative;
+    margin: 10px 0;
+  }
+  .gauge-ring {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 10px solid;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .gauge-center {
+    text-align: center;
+  }
+  .gauge-speed {
+    font-size: 42px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .gauge-unit {
+    font-size: 10px;
+    opacity: 0.6;
+    margin-top: 2px;
+  }
+  .fuel-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    margin: 12px 0;
+    border-top: 1px solid;
+    border-bottom: 1px solid;
+  }
+  .fuel-bars {
+    display: flex;
+    gap: 4px;
+    flex: 1;
+  }
+  .fuel-bar {
+    height: 18px;
+    flex: 1;
+    border-radius: 3px;
+  }
+  .range-text {
+    font-size: 13px;
+    font-weight: 600;
+    margin-left: 10px;
+  }
+  .temp-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+  }
+  .temp-label {
+    font-size: 11px;
+    opacity: 0.6;
+  }
+  .temp-value {
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 14px 0;
+  }
+  .stat-box {
+    border-radius: 14px;
+    padding: 12px;
+    text-align: center;
+  }
+  .stat-label {
+    font-size: 9px;
+    opacity: 0.6;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .stat-value {
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .month-card {
+    border-radius: 14px;
+    padding: 14px;
+    margin: 12px 0;
+  }
+  .month-title {
+    font-size: 11px;
+    opacity: 0.6;
+    margin-bottom: 8px;
+  }
+  .month-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .connect-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 14px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .tab-bar {
+    position: absolute;
+    bottom: 8px;
+    left: 14px;
+    right: 14px;
+    height: 44px;
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+  }
+  .tab-item {
+    font-size: 9px;
+    font-weight: 600;
+    opacity: 0.6;
+  }
+  .tab-item.active {
+    opacity: 1;
+  }
+  .theme-meta {
+    margin-top: 12px;
+    font-size: 11px;
+    color: #666;
+    line-height: 1.5;
+  }
+  .theme-meta strong {
+    color: #999;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  /* ── THEME 1: Original (reference) ── */
+  .t-original {
+    --bg: #0a0a1a;
+    --card: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.06);
+    --text: #EEF2FF;
+    --muted: #7B82A0;
+    --accent-1: #3B5BFF;
+    --accent-2: #A855F7;
+    --accent-3: #EC4899;
+    --green: #4ADE9A;
+    --fuel-on: #4ADE9A;
+  }
+  /* ── THEME 2: Red + Teal (emblem) ── */
+  .t-redteal {
+    --bg: #0F172A;
+    --card: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.07);
+    --text: #F1F5F9;
+    --muted: #94A3B8;
+    --accent-1: #DC2626;
+    --accent-2: #00BCD4;
+    --accent-3: #00E5FF;
+    --green: #22C55E;
+    --fuel-on: #22C55E;
+  }
+  /* ── THEME 3: Amber + Slate ── */
+  .t-amber {
+    --bg: #0C0A09;
+    --card: rgba(255,255,255,0.035);
+    --border: rgba(255,255,255,0.06);
+    --text: #FAFAF9;
+    --muted: #A8A29E;
+    --accent-1: #F59E0B;
+    --accent-2: #FB923C;
+    --accent-3: #FBBF24;
+    --green: #34D399;
+    --fuel-on: #34D399;
+  }
+  /* ── THEME 4: Emerald + Lime ── */
+  .t-emerald {
+    --bg: #042F2E;
+    --card: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.07);
+    --text: #ECFDF5;
+    --muted: #6EE7B7;
+    --accent-1: #10B981;
+    --accent-2: #84CC16;
+    --accent-3: #A3E635;
+    --green: #FBBF24;
+    --fuel-on: #A3E635;
+  }
+  /* ── THEME 5: Rose + Indigo ── */
+  .t-rose {
+    --bg: #1A0A1E;
+    --card: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.07);
+    --text: #FDF2F8;
+    --muted: #F9A8D4;
+    --accent-1: #F43F5E;
+    --accent-2: #A855F7;
+    --accent-3: #EC4899;
+    --green: #34D399;
+    --fuel-on: #34D399;
+  }
+  /* ── THEME 6: Cyan + White (minimal) ── */
+  .t-cyan {
+    --bg: #000000;
+    --card: rgba(255,255,255,0.05);
+    --border: rgba(255,255,255,0.1);
+    --text: #FFFFFF;
+    --muted: #A5F3FC;
+    --accent-1: #06B6D4;
+    --accent-2: #67E8F9;
+    --accent-3: #FFFFFF;
+    --green: #4ADE80;
+    --fuel-on: #4ADE80;
+  }
+
+  /* Apply theme variables */
+  .preview { background: var(--bg); color: var(--text); }
+  .parked-card { background: var(--card); border: 1px solid var(--border); }
+  .parked-title { color: var(--text); }
+  .parked-sub { color: var(--muted); }
+  .gauge-ring { border-color: var(--border); }
+  .gauge-speed { color: var(--text); }
+  .gauge-unit { color: var(--muted); }
+  .fuel-row { border-color: var(--border); }
+  .range-text { color: var(--text); }
+  .temp-label { color: var(--muted); }
+  .temp-value { color: var(--text); }
+  .stat-box { background: var(--card); border: 1px solid var(--border); }
+  .stat-label { color: var(--muted); }
+  .stat-value { color: var(--text); }
+  .month-card { background: var(--card); border: 1px solid var(--border); }
+  .month-title { color: var(--muted); }
+  .connect-btn {
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    color: #fff;
+  }
+  .tab-bar { background: var(--card); border: 1px solid var(--border); }
+  .tab-item { color: var(--muted); }
+  .tab-item.active { color: var(--accent-2); }
+  .status-pill { background: var(--card); color: var(--green); border: 1px solid var(--border); }
+  .screen-title { color: var(--text); }
+
+  .font-1 { font-family: 'Inter', -apple-system, sans-serif; }
+  .font-2 { font-family: 'Space Grotesk', sans-serif; }
+  .font-3 { font-family: 'DM Sans', sans-serif; }
+  .font-4 { font-family: 'Plus Jakarta Sans', sans-serif; }
+  .font-5 { font-family: 'Manrope', sans-serif; }
+  .font-6 { font-family: 'Outfit', sans-serif; }
+</style>
+</head>
+<body>
+
+<h1>UI Theme Options</h1>
+<p class="subtitle">Six color schemes × six font pairings. Each card shows the Ride screen with a different look.</p>
+
+<div class="grid">
+
+  <!-- Theme 1: Original (reference) -->
+  <div class="theme-card">
+    <div class="theme-header">
+      <div class="theme-name">Original (Reference)</div>
+      <div class="theme-badge">Keep</div>
+    </div>
+    <div class="preview t-original font-1">
+      <div class="phone-notch"></div>
+      <div class="screen-header">
+        <div>
+          <div class="screen-title">Ride</div>
+          <div class="status-pill" style="margin-top:4px;display:inline-block">Stopped</div>
+        </div>
+      </div>
+      <div class="parked-card">
+        <div class="parked-row">
+          <div class="parked-left">
+            <div class="parked-icon" style="background:var(--accent-1);color:#fff">P</div>
+            <div>
+              <div class="parked-title">Parked · Sutrehr</div>
+              <div class="parked-sub">Open In Maps</div>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div class="parked-sub">Yesterday</div>
+            <div class="parked-sub">11:09 AM</div>
+          </div>
+        </div>
+      </div>
+      <div class="gauge-container">
+        <div class="gauge-ring" style="border-top-color:var(--accent-2);border-right-color:var(--accent-3)">
+          <div class="gauge-center">
+            <div class="gauge-speed">--</div>
+            <div class="gauge-unit">km/h</div>
+          </div>
+        </div>
+      </div>
+      <div class="fuel-row">
+        <div class="fuel-bars">
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:rgba(255,255,255,0.1)"></div>
+        </div>
+        <div class="range-text">≈ 264 km</div>
+      </div>
+      <div class="temp-row">
+        <div class="temp-label">🌡 Engine Temp</div>
+        <div class="temp-value">-- °C</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-label">ODO</div><div class="stat-value">3,578</div></div>
+        <div class="stat-box"><div class="stat-label">Trip A</div><div class="stat-value">361.0</div></div>
+        <div class="stat-box"><div class="stat-label">Trip B</div><div class="stat-value">757.4</div></div>
+      </div>
+      <div class="month-card">
+        <div class="month-title">December</div>
+        <div class="month-stats">
+          <div><div class="stat-value">126</div><div class="stat-label">km</div></div>
+          <div><div class="stat-value">24</div><div class="stat-label">Rides</div></div>
+          <div><div class="stat-value">5h 8m</div><div class="stat-label">Riding</div></div>
+        </div>
+      </div>
+      <button class="connect-btn">Connect</button>
+      <div class="tab-bar">
+        <div class="tab-item active">Ride</div>
+        <div class="tab-item">Trips</div>
+        <div class="tab-item">Bike</div>
+        <div class="tab-item">Settings</div>
+      </div>
+    </div>
+    <div class="theme-meta">
+      <strong>Current app look</strong>
+      Inter + Rajdhani · Blue-violet gradient · Familiar to existing users
+    </div>
+  </div>
+
+  <!-- Theme 2: Red + Teal (emblem colors) -->
+  <div class="theme-card">
+    <div class="theme-header">
+      <div class="theme-name">Red + Teal (Emblem)</div>
+      <div class="theme-badge" style="background:rgba(220,38,38,.15);color:#DC2626">Matches Icon</div>
+    </div>
+    <div class="preview t-redteal font-2">
+      <div class="phone-notch"></div>
+      <div class="screen-header">
+        <div>
+          <div class="screen-title">Ride</div>
+          <div class="status-pill" style="margin-top:4px;display:inline-block">Stopped</div>
+        </div>
+      </div>
+      <div class="parked-card">
+        <div class="parked-row">
+          <div class="parked-left">
+            <div class="parked-icon" style="background:var(--accent-1);color:#fff">P</div>
+            <div>
+              <div class="parked-title">Parked · Sutrehr</div>
+              <div class="parked-sub">Open In Maps</div>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div class="parked-sub">Yesterday</div>
+            <div class="parked-sub">11:09 AM</div>
+          </div>
+        </div>
+      </div>
+      <div class="gauge-container">
+        <div class="gauge-ring" style="border-top-color:var(--accent-2);border-right-color:var(--accent-3)">
+          <div class="gauge-center">
+            <div class="gauge-speed">--</div>
+            <div class="gauge-unit">km/h</div>
+          </div>
+        </div>
+      </div>
+      <div class="fuel-row">
+        <div class="fuel-bars">
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:rgba(255,255,255,0.1)"></div>
+        </div>
+        <div class="range-text">≈ 264 km</div>
+      </div>
+      <div class="temp-row">
+        <div class="temp-label">🌡 Engine Temp</div>
+        <div class="temp-value">-- °C</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-label">ODO</div><div class="stat-value">3,578</div></div>
+        <div class="stat-box"><div class="stat-label">Trip A</div><div class="stat-value">361.0</div></div>
+        <div class="stat-box"><div class="stat-label">Trip B</div><div class="stat-value">757.4</div></div>
+      </div>
+      <div class="month-card">
+        <div class="month-title">December</div>
+        <div class="month-stats">
+          <div><div class="stat-value">126</div><div class="stat-label">km</div></div>
+          <div><div class="stat-value">24</div><div class="stat-label">Rides</div></div>
+          <div><div class="stat-value">5h 8m</div><div class="stat-label">Riding</div></div>
+        </div>
+      </div>
+      <button class="connect-btn">Connect</button>
+      <div class="tab-bar">
+        <div class="tab-item active">Ride</div>
+        <div class="tab-item">Trips</div>
+        <div class="tab-item">Bike</div>
+        <div class="tab-item">Settings</div>
+      </div>
+    </div>
+    <div class="theme-meta">
+      <strong>Matches your emblem icon exactly</strong>
+      Space Grotesk · Red #DC2626 + Teal #00BCD4 · High contrast · Distinctive brand identity
+    </div>
+  </div>
+
+  <!-- Theme 3: Amber + Slate -->
+  <div class="theme-card">
+    <div class="theme-header">
+      <div class="theme-name">Amber + Slate</div>
+      <div class="theme-badge" style="background:rgba(245,158,11,.15);color:#F59E0B">Warm</div>
+    </div>
+    <div class="preview t-amber font-3">
+      <div class="phone-notch"></div>
+      <div class="screen-header">
+        <div>
+          <div class="screen-title">Ride</div>
+          <div class="status-pill" style="margin-top:4px;display:inline-block">Stopped</div>
+        </div>
+      </div>
+      <div class="parked-card">
+        <div class="parked-row">
+          <div class="parked-left">
+            <div class="parked-icon" style="background:var(--accent-1);color:#000">P</div>
+            <div>
+              <div class="parked-title">Parked · Sutrehr</div>
+              <div class="parked-sub">Open In Maps</div>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div class="parked-sub">Yesterday</div>
+            <div class="parked-sub">11:09 AM</div>
+          </div>
+        </div>
+      </div>
+      <div class="gauge-container">
+        <div class="gauge-ring" style="border-top-color:var(--accent-2);border-right-color:var(--accent-3)">
+          <div class="gauge-center">
+            <div class="gauge-speed">--</div>
+            <div class="gauge-unit">km/h</div>
+          </div>
+        </div>
+      </div>
+      <div class="fuel-row">
+        <div class="fuel-bars">
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:rgba(255,255,255,0.1)"></div>
+        </div>
+        <div class="range-text">≈ 264 km</div>
+      </div>
+      <div class="temp-row">
+        <div class="temp-label">🌡 Engine Temp</div>
+        <div class="temp-value">-- °C</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-label">ODO</div><div class="stat-value">3,578</div></div>
+        <div class="stat-box"><div class="stat-label">Trip A</div><div class="stat-value">361.0</div></div>
+        <div class="stat-box"><div class="stat-label">Trip B</div><div class="stat-value">757.4</div></div>
+      </div>
+      <div class="month-card">
+        <div class="month-title">December</div>
+        <div class="month-stats">
+          <div><div class="stat-value">126</div><div class="stat-label">km</div></div>
+          <div><div class="stat-value">24</div><div class="stat-label">Rides</div></div>
+          <div><div class="stat-value">5h 8m</div><div class="stat-label">Riding</div></div>
+        </div>
+      </div>
+      <button class="connect-btn">Connect</button>
+      <div class="tab-bar">
+        <div class="tab-item active">Ride</div>
+        <div class="tab-item">Trips</div>
+        <div class="tab-item">Bike</div>
+        <div class="tab-item">Settings</div>
+      </div>
+    </div>
+    <div class="theme-meta">
+      <strong>Warm, sporty feel</strong>
+      DM Sans · Amber #F59E0B + Slate · Easy on eyes in sunlight · Distinct from original
+    </div>
+  </div>
+
+  <!-- Theme 4: Emerald + Lime -->
+  <div class="theme-card">
+    <div class="theme-header">
+      <div class="theme-name">Emerald + Lime</div>
+      <div class="theme-badge" style="background:rgba(16,185,129,.15);color:#10B981">Fresh</div>
+    </div>
+    <div class="preview t-emerald font-4">
+      <div class="phone-notch"></div>
+      <div class="screen-header">
+        <div>
+          <div class="screen-title">Ride</div>
+          <div class="status-pill" style="margin-top:4px;display:inline-block">Stopped</div>
+        </div>
+      </div>
+      <div class="parked-card">
+        <div class="parked-row">
+          <div class="parked-left">
+            <div class="parked-icon" style="background:var(--accent-1);color:#000">P</div>
+            <div>
+              <div class="parked-title">Parked · Sutrehr</div>
+              <div class="parked-sub">Open In Maps</div>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div class="parked-sub">Yesterday</div>
+            <div class="parked-sub">11:09 AM</div>
+          </div>
+        </div>
+      </div>
+      <div class="gauge-container">
+        <div class="gauge-ring" style="border-top-color:var(--accent-2);border-right-color:var(--accent-3)">
+          <div class="gauge-center">
+            <div class="gauge-speed">--</div>
+            <div class="gauge-unit">km/h</div>
+          </div>
+        </div>
+      </div>
+      <div class="fuel-row">
+        <div class="fuel-bars">
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:rgba(255,255,255,0.1)"></div>
+        </div>
+        <div class="range-text">≈ 264 km</div>
+      </div>
+      <div class="temp-row">
+        <div class="temp-label">🌡 Engine Temp</div>
+        <div class="temp-value">-- °C</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-label">ODO</div><div class="stat-value">3,578</div></div>
+        <div class="stat-box"><div class="stat-label">Trip A</div><div class="stat-value">361.0</div></div>
+        <div class="stat-box"><div class="stat-label">Trip B</div><div class="stat-value">757.4</div></div>
+      </div>
+      <div class="month-card">
+        <div class="month-title">December</div>
+        <div class="month-stats">
+          <div><div class="stat-value">126</div><div class="stat-label">km</div></div>
+          <div><div class="stat-value">24</div><div class="stat-label">Rides</div></div>
+          <div><div class="stat-value">5h 8m</div><div class="stat-label">Riding</div></div>
+        </div>
+      </div>
+      <button class="connect-btn">Connect</button>
+      <div class="tab-bar">
+        <div class="tab-item active">Ride</div>
+        <div class="tab-item">Trips</div>
+        <div class="tab-item">Bike</div>
+        <div class="tab-item">Settings</div>
+      </div>
+    </div>
+    <div class="theme-meta">
+      <strong>Fresh, nature-inspired</strong>
+      Plus Jakarta Sans · Emerald #10B981 + Lime #84CC16 · Great for daylight visibility
+    </div>
+  </div>
+
+  <!-- Theme 5: Rose + Indigo -->
+  <div class="theme-card">
+    <div class="theme-header">
+      <div class="theme-name">Rose + Indigo</div>
+      <div class="theme-badge" style="background:rgba(244,63,94,.15);color:#F43F5E">Bold</div>
+    </div>
+    <div class="preview t-rose font-5">
+      <div class="phone-notch"></div>
+      <div class="screen-header">
+        <div>
+          <div class="screen-title">Ride</div>
+          <div class="status-pill" style="margin-top:4px;display:inline-block">Stopped</div>
+        </div>
+      </div>
+      <div class="parked-card">
+        <div class="parked-row">
+          <div class="parked-left">
+            <div class="parked-icon" style="background:var(--accent-1);color:#fff">P</div>
+            <div>
+              <div class="parked-title">Parked · Sutrehr</div>
+              <div class="parked-sub">Open In Maps</div>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div class="parked-sub">Yesterday</div>
+            <div class="parked-sub">11:09 AM</div>
+          </div>
+        </div>
+      </div>
+      <div class="gauge-container">
+        <div class="gauge-ring" style="border-top-color:var(--accent-2);border-right-color:var(--accent-3)">
+          <div class="gauge-center">
+            <div class="gauge-speed">--</div>
+            <div class="gauge-unit">km/h</div>
+          </div>
+        </div>
+      </div>
+      <div class="fuel-row">
+        <div class="fuel-bars">
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:rgba(255,255,255,0.1)"></div>
+        </div>
+        <div class="range-text">≈ 264 km</div>
+      </div>
+      <div class="temp-row">
+        <div class="temp-label">🌡 Engine Temp</div>
+        <div class="temp-value">-- °C</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-label">ODO</div><div class="stat-value">3,578</div></div>
+        <div class="stat-box"><div class="stat-label">Trip A</div><div class="stat-value">361.0</div></div>
+        <div class="stat-box"><div class="stat-label">Trip B</div><div class="stat-value">757.4</div></div>
+      </div>
+      <div class="month-card">
+        <div class="month-title">December</div>
+        <div class="month-stats">
+          <div><div class="stat-value">126</div><div class="stat-label">km</div></div>
+          <div><div class="stat-value">24</div><div class="stat-label">Rides</div></div>
+          <div><div class="stat-value">5h 8m</div><div class="stat-label">Riding</div></div>
+        </div>
+      </div>
+      <button class="connect-btn">Connect</button>
+      <div class="tab-bar">
+        <div class="tab-item active">Ride</div>
+        <div class="tab-item">Trips</div>
+        <div class="tab-item">Bike</div>
+        <div class="tab-item">Settings</div>
+      </div>
+    </div>
+    <div class="theme-meta">
+      <strong>Bold, premium feel</strong>
+      Manrope · Rose #F43F5E + Indigo #A855F7 · Stands out, high contrast
+    </div>
+  </div>
+
+  <!-- Theme 6: Cyan + White (minimal) -->
+  <div class="theme-card">
+    <div class="theme-header">
+      <div class="theme-name">Cyan + White</div>
+      <div class="theme-badge" style="background:rgba(6,182,212,.15);color:#06B6D4">Minimal</div>
+    </div>
+    <div class="preview t-cyan font-6">
+      <div class="phone-notch"></div>
+      <div class="screen-header">
+        <div>
+          <div class="screen-title">Ride</div>
+          <div class="status-pill" style="margin-top:4px;display:inline-block">Stopped</div>
+        </div>
+      </div>
+      <div class="parked-card">
+        <div class="parked-row">
+          <div class="parked-left">
+            <div class="parked-icon" style="background:var(--accent-1);color:#000">P</div>
+            <div>
+              <div class="parked-title">Parked · Sutrehr</div>
+              <div class="parked-sub">Open In Maps</div>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div class="parked-sub">Yesterday</div>
+            <div class="parked-sub">11:09 AM</div>
+          </div>
+        </div>
+      </div>
+      <div class="gauge-container">
+        <div class="gauge-ring" style="border-top-color:var(--accent-2);border-right-color:var(--accent-3)">
+          <div class="gauge-center">
+            <div class="gauge-speed">--</div>
+            <div class="gauge-unit">km/h</div>
+          </div>
+        </div>
+      </div>
+      <div class="fuel-row">
+        <div class="fuel-bars">
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:var(--fuel-on)"></div>
+          <div class="fuel-bar" style="background:rgba(255,255,255,0.15)"></div>
+        </div>
+        <div class="range-text">≈ 264 km</div>
+      </div>
+      <div class="temp-row">
+        <div class="temp-label">🌡 Engine Temp</div>
+        <div class="temp-value">-- °C</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-label">ODO</div><div class="stat-value">3,578</div></div>
+        <div class="stat-box"><div class="stat-label">Trip A</div><div class="stat-value">361.0</div></div>
+        <div class="stat-box"><div class="stat-label">Trip B</div><div class="stat-value">757.4</div></div>
+      </div>
+      <div class="month-card">
+        <div class="month-title">December</div>
+        <div class="month-stats">
+          <div><div class="stat-value">126</div><div class="stat-label">km</div></div>
+          <div><div class="stat-value">24</div><div class="stat-label">Rides</div></div>
+          <div><div class="stat-value">5h 8m</div><div class="stat-label">Riding</div></div>
+        </div>
+      </div>
+      <button class="connect-btn">Connect</button>
+      <div class="tab-bar">
+        <div class="tab-item active">Ride</div>
+        <div class="tab-item">Trips</div>
+        <div class="tab-item">Bike</div>
+        <div class="tab-item">Settings</div>
+      </div>
+    </div>
+    <div class="theme-meta">
+      <strong>Ultra-minimal, high contrast</strong>
+      Outfit · Cyan #06B6D4 on pure black · Clean, modern, AMOLED-friendly · Zero distraction
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
