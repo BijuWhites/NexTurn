@@ -79,7 +79,7 @@ Any bike or scooter that works with Suzuki Ride Connect in India: Gixxer,
 Gixxer SF, Gixxer 250 and SF 250, V Strom 250 SX, Access (including the TFT
 edition and e-ACCESS), Burgman Street (including EX and TFT) and Avenis.
 
-The author rides a Gixxer SF 250, and that's the only bike it has been tested
+The author rides a V Strom 250 SX, and that's the only bike it has been tested
 on so far. If you try another model, please share how it went. Bikes sold
 outside India use other connectivity systems and aren't supported.
 
