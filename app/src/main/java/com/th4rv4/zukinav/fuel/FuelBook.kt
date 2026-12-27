@@ -1,5 +1,6 @@
 package com.th4rv4.zukinav.fuel
 
+import kotlin.math.abs
 import kotlin.math.max
 
 /**
@@ -90,6 +91,9 @@ object FuelBook {
     /** No real bar lasts longer than this; longer samples are ignored. */
     private const val MAX_BAR_KM = 400
 
+    /** A noticed refill and one added by hand this close together can be the same one. */
+    private const val SAME_REFILL_KM = 5
+
     /**
      * Model defaults. Tank sizes are Suzuki's; reserves are the amount left
      * when the last bar blinks, as listed in published specs. All can be
@@ -159,6 +163,45 @@ object FuelBook {
             segStartKm = odoKm,
             segClean = live && shown - bars == 1,
         ) to null
+    }
+
+    /**
+     * Joins a refill the app noticed with the same one added by hand, so its
+     * litres aren't counted twice and a skipped prompt doesn't leave a hole
+     * in the mileage. They are the same when their ODO is within
+     * [SAME_REFILL_KM] (the gauge can take a while to rise) and nothing the
+     * rider typed disagrees. Two refills with different litres or amounts are
+     * a real top-up and both stay.
+     */
+    fun joinSame(refills: List<Refill>): List<Refill> {
+        val out = refills.toMutableList()
+        for (typed in refills.filter { it.manual }.sortedBy { it.at }) {
+            val seen = out.filter { !it.manual && sameRefill(it, typed) }
+                .minByOrNull { abs(it.odoKm - typed.odoKm) } ?: continue
+            val typedHasLitres = typed.litres != null && !typed.litresEstimated
+            val seenHasLitres = seen.litres != null && !seen.litresEstimated
+            val litresFrom = if (typedHasLitres || (!seenHasLitres && typed.litres != null)) typed else seen
+            out.remove(typed)
+            // The noticed one keeps its time and ODO: the rider may have typed theirs in days later.
+            out[out.indexOf(seen)] = seen.copy(
+                litres = litresFrom.litres,
+                litresEstimated = litresFrom.litresEstimated,
+                amount = typed.amount ?: seen.amount,
+                full = typed.full || seen.full,
+                answered = true,
+            )
+        }
+        return if (out.size == refills.size) refills else out.sortedByDescending { it.at }
+    }
+
+    private fun sameRefill(seen: Refill, typed: Refill): Boolean {
+        if (abs(seen.odoKm - typed.odoKm) > SAME_REFILL_KM) return false
+        val a = seen.litres?.takeIf { !seen.litresEstimated }
+        val b = typed.litres?.takeIf { !typed.litresEstimated }
+        if (a != null && b != null && abs(a - b) > 0.1) return false
+        val x = seen.amount
+        val y = typed.amount
+        return x == null || y == null || abs(x - y) <= 1.0
     }
 
     /** Km/l from full tank to full tank, counting every refill in between. */

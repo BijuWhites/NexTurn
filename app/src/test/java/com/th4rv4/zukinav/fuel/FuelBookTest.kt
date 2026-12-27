@@ -159,4 +159,39 @@ class FuelBookTest {
         assertTrue((1..6).none { FuelBook.segmentLit(null, it) })
         assertFalse(FuelBook.reserveLit(null))
     }
+
+    private fun seen(at: Long, odo: Int, litres: Double? = null, amount: Double? = null, full: Boolean = false) =
+        Refill(at = at, odoKm = odo, barsBefore = 1, barsAfter = 6, litres = litres, amount = amount, full = full)
+
+    private fun typed(at: Long, odo: Int, litres: Double? = null, amount: Double? = null, full: Boolean = true) =
+        Refill(at = at, odoKm = odo, barsBefore = -1, barsAfter = -1, litres = litres, amount = amount, full = full, answered = true)
+
+    private fun kmplWith(vararg middle: Refill) =
+        FuelBook.mileage(FuelBook.joinSame(listOf(typed(1, 1000, 10.0), *middle, typed(99, 1600, 10.0)))).perTank
+
+    @Test fun refillNoticedAndTypedCountsOnce() {
+        // Same litres on both, and only one marked full.
+        assertEquals(listOf(30.0, 30.0), kmplWith(seen(2, 1300, 10.0), typed(3, 1300, 10.0)))
+        // The prompt was skipped and the refill typed in later.
+        assertEquals(listOf(30.0, 30.0), kmplWith(seen(2, 1300), typed(3, 1300, 10.0)))
+        // Typed in at the pump, noticed a km down the road.
+        assertEquals(listOf(30.0, 30.0), kmplWith(typed(2, 1300, 10.0), seen(3, 1301)).map { Math.round(it).toDouble() })
+    }
+
+    @Test fun joinedRefillKeepsWhatWasTyped() {
+        val one = FuelBook.joinSame(listOf(typed(3, 1301, 10.0, 1000.0), seen(2, 1300))).single()
+        assertEquals(2L, one.id)
+        assertEquals(1300, one.odoKm)
+        assertEquals(10.0, one.litres!!, 0.0)
+        assertEquals(1000.0, one.amount!!, 0.0)
+        assertTrue(one.full && one.answered && !one.manual)
+    }
+
+    @Test fun realTopUpsStaySeparate() {
+        // Different litres or amounts at the same pump, two typed ones, or another pump down the road.
+        assertEquals(2, FuelBook.joinSame(listOf(seen(2, 1300, 7.0), typed(3, 1300, 3.0))).size)
+        assertEquals(2, FuelBook.joinSame(listOf(seen(2, 1300, amount = 700.0), typed(3, 1300, amount = 300.0))).size)
+        assertEquals(2, FuelBook.joinSame(listOf(typed(2, 1300, 5.0), typed(3, 1300, 5.0))).size)
+        assertEquals(2, FuelBook.joinSame(listOf(seen(2, 1300), typed(3, 1310, 5.0))).size)
+    }
 }
