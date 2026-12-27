@@ -43,7 +43,7 @@ class AboutScreen(host: MainActivity) : Screen(host) {
 
     private fun aboutCard(): LinearLayout {
         val icon = android.widget.ImageView(ui.ctx).apply {
-            setImageResource(R.drawable.ic_launcher)
+            setImageResource(R.drawable.ic_about_emblem)
             contentDescription = null
             outlineProvider = object : android.view.ViewOutlineProvider() {
                 override fun getOutline(v: View, outline: android.graphics.Outline) {
@@ -62,7 +62,7 @@ class AboutScreen(host: MainActivity) : Screen(host) {
                 2,
                 ui.text("ZuSuKi Rider", 18f, Palette.TEXT, Ui.Weight.BOLD).apply { gravity = Gravity.CENTER },
                 ui.text("v${host.versionName()} · Free and open source · MIT licence", 12f, Palette.MUTED).apply { gravity = Gravity.CENTER },
-                ui.text("Forked from ZuSuKi Rider by th4rv4", 11f, Palette.ACCENT).apply { gravity = Gravity.CENTER },
+                ui.text("Forked from Zuki Nav by th4rv4", 11f, Palette.ACCENT).apply { gravity = Gravity.CENTER },
             ),
             ui.text(DEVELOPER, 13f, Palette.TEXT_SOFT).apply { gravity = Gravity.CENTER },
             gapDp = 10,

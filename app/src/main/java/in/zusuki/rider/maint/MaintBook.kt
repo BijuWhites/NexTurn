@@ -4,13 +4,14 @@ import java.util.Calendar
 import java.util.Locale
 
 /**
- * One maintenance job, due every [everyKm] (by the dash's ODO) and/or every
- * [everyMonths], counted from when it was last done.
+ * One maintenance job, due every [everyKm] (by the dash's ODO), every
+ * [everyDays], and/or every [everyMonths], counted from when it was last done.
  */
 data class Reminder(
     val id: Long,
     val name: String,
     val everyKm: Int = 0,
+    val everyDays: Int = 0,
     val everyMonths: Int = 0,
     /** ODO when it was last done; null until the first ODO reading. */
     val lastKm: Int? = null,
@@ -24,7 +25,7 @@ data class Reminder(
     val enabled: Boolean = true,
 ) {
     /** Has an interval set, so it can come due. */
-    val active: Boolean get() = everyKm > 0 || everyMonths > 0
+    val active: Boolean get() = everyKm > 0 || everyDays > 0 || everyMonths > 0
 }
 
 data class MaintState(
@@ -60,12 +61,13 @@ object MaintBook {
     fun defaults(): List<Reminder> = listOf(
         // Off until the rider turns them on, so they start counting from the
         // right moment rather than from the day the app was installed.
-        Reminder(CHAIN_ID, "Chain Maintenance", everyKm = 500, enabled = false),
-        Reminder(SERVICE_ID, "General Service", enabled = false),
+        Reminder(CHAIN_ID, "Chain Maintenance", everyKm = 500, everyDays = 60, enabled = false),
+        Reminder(SERVICE_ID, "General Service", everyKm = 5000, everyDays = 182, enabled = false),
     )
 
     fun dueAt(r: Reminder): Long? {
         val from = r.lastAt ?: return null
+        if (r.everyDays > 0) return from + r.everyDays * DAY
         if (r.everyMonths <= 0) return null
         return Calendar.getInstance().apply {
             timeInMillis = from
@@ -136,16 +138,29 @@ object MaintBook {
     fun km(v: Int): String = String.format(Locale.US, "%,d", v)
 
     /** Short state for the chip: "Due In 54 km", "486 km Over", "Due In 5 Days", "2,514 km". */
-    fun chip(r: Reminder, st: Status): String = when {
-        !r.active -> "Set Interval"
-        !r.enabled -> "Off"
-        st.leftKm != null && st.leftKm <= 0 -> if (st.leftKm == 0) "Due Now" else "${km(-st.leftKm)} km Over"
-        st.due -> "Overdue"
-        st.soonByKm -> "Due In ${km(st.leftKm!!)} km"
-        st.soon -> "Due In ${days(st.leftDays!!)}"
-        st.leftKm != null -> "${km(st.leftKm)} km"
-        st.leftDays != null -> "In ${days(st.leftDays)}"
-        else -> "Waiting For Odo"
+    fun chip(r: Reminder, st: Status): String {
+        val kmTime = when {
+            st.leftKm != null && r.everyKm > 0 -> st.leftKm.toFloat() / r.everyKm
+            else -> Float.MAX_VALUE
+        }
+        val daysLeft = st.leftDays
+        val timeTime = when {
+            daysLeft != null && r.everyDays > 0 -> daysLeft.toFloat() / r.everyDays
+            else -> Float.MAX_VALUE
+        }
+        val byTime = timeTime < kmTime
+        return when {
+            !r.active -> "Set Interval"
+            !r.enabled -> "Off"
+            st.leftKm != null && st.leftKm <= 0 -> if (st.leftKm == 0) "Due Now" else "${km(-st.leftKm)} km Over"
+            st.due -> "Overdue"
+            byTime && daysLeft != null -> if (st.soon) "Due In ${days(daysLeft)}" else "In ${days(daysLeft)}"
+            st.soonByKm -> "Due In ${km(st.leftKm!!)} km"
+            st.soon -> "Due In ${days(st.leftDays!!)}"
+            st.leftKm != null -> "${km(st.leftKm)} km"
+            st.leftDays != null -> "In ${days(st.leftDays)}"
+            else -> "Waiting For Odo"
+        }
     }
 
     private fun days(d: Int): String = if (d == 1) "1 Day" else "$d Days"
@@ -166,6 +181,7 @@ object MaintBook {
     fun detail(r: Reminder, st: Status): String = when {
         st.leftKm != null && st.leftKm < 0 -> "${km(-st.leftKm)} km past due. Last done at ${km(r.lastKm ?: 0)} km."
         r.lastKm != null && r.everyKm > 0 -> "Last done at ${km(r.lastKm)} km."
+        r.everyDays > 0 -> "It has been ${r.everyDays} days since it was last done."
         else -> "It has been ${r.everyMonths} months since it was last done."
     }
 }

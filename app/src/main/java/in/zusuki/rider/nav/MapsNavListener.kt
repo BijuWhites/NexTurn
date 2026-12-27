@@ -75,7 +75,7 @@ class MapsNavListener : NotificationListenerService() {
     }
 
     /**
-     * Zuki Sim's Fake Alerts: a made-up call or message notice, taken the
+     * Zusuki Sim's Fake Alerts: a made-up call or message notice, taken the
      * same way as a real one from here on (auto-reply and Reject Unknown
      * Callers aside, which need a real notification to act on).
      */

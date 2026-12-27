@@ -7,7 +7,7 @@ import in.zusuki.rider.ui.SettingsScreen
 import in.zusuki.rider.ui.SetupChecklist
 import in.zusuki.rider.util.SimHooks
 
-/** Runs when Zuki Sim starts, before anything else, and plugs in [SimLink]. */
+/** Runs when Zusuki Sim starts, before anything else, and plugs in [SimLink]. */
 class SimInit : ContentProvider() {
     override fun onCreate(): Boolean {
         val ctx = context?.applicationContext ?: return false

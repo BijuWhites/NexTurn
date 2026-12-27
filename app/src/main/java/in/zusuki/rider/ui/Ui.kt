@@ -123,6 +123,12 @@ object Palette {
         v.ACCENT_BG?.let { ACCENT_BG = it }; v.ACCENT_GLOW?.let { ACCENT_GLOW = it }
         v.BG_GLOW_1?.let { BG_GLOW_1 = it }; v.BG_GLOW_2?.let { BG_GLOW_2 = it }
         v.TILE?.let { TILE = it }; v.DIVIDER?.let { DIVIDER = it }; v.RIPPLE?.let { RIPPLE = it }
+        // The variant may have replaced ACCENT/ACCENT_END after the base values
+        // were derived: recompute the button gradient and on-accent text.
+        if (v.ACCENT != null || v.ACCENT_END != null) {
+            BUTTON_END = Accents.blend(ACCENT, ACCENT_END, 0.45f)
+            ON_ACCENT = if (Accents.luminance(ACCENT) > 0.42) 0xFF101010.toInt() else android.graphics.Color.WHITE
+        }
     }
 
     /** Older callers: Dark or Light with the default accent, no variant. */

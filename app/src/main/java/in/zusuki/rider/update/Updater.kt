@@ -64,9 +64,9 @@ object Updater {
     /** Looks for a newer release than [installed]. */
     fun check(installed: String) {
         if (busy) return
-        // The Zuki Sim test build is built locally and isn't on GitHub.
+        // The Zusuki Sim test build is built locally and isn't on GitHub.
         if (in.zusuki.rider.util.SimHooks.isSim) {
-            set(State.Failed("Zuki Sim is a test build; it doesn't update from GitHub"))
+            set(State.Failed("Zusuki Sim is a test build; it doesn't update from GitHub"))
             return
         }
         set(State.Checking)
@@ -110,7 +110,7 @@ object Updater {
                     val conn = open(release.apkUrl)
                     val total = conn.contentLengthLong.takeIf { it > 0 } ?: release.apkSize
                     conn.inputStream.use { input ->
-                        session.openWrite("zuki-nav.apk", 0, total.takeIf { it > 0 } ?: -1).use { out ->
+                        session.openWrite("zusuki-rider.apk", 0, total.takeIf { it > 0 } ?: -1).use { out ->
                             val buf = ByteArray(64 * 1024)
                             var done = 0L
                             var lastShown = 0L

@@ -1,5 +1,5 @@
-// Zuki Dash Sim: runs on a spare phone and pretends to be the Gixxer SF 250's
-// dash, so Zuki Sim can be tested at home. Debug build only:
+// Zusuki Dash Sim: runs on a spare phone and pretends to be the Gixxer SF 250's
+// dash, so Zusuki Sim can be tested at home. Debug build only:
 //   ./gradlew :dashsim:assembleDebug
 plugins {
     id("com.android.application")

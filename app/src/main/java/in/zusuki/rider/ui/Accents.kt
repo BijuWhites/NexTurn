@@ -156,7 +156,7 @@ object Variants {
         ACCENT_END  = 0xFFECFEFF,
         ACCENT_SOFT = 0xFF67E8F9,
         ACCENT_BG   = 0x3306B6D4,
-        ACCENT_GLOW = 0x0067E8F9,
+        ACCENT_GLOW = 0x9967E8F9,
         BG_GLOW_1   = 0,
         BG_GLOW_2   = 0,
         TILE        = 0x14FFFFFF,

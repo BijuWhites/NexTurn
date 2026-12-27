@@ -1,22 +1,22 @@
-# Zuki Dash Sim
+# Zusuki Dash Sim
 
-A spare phone pretending to be the Gixxer SF 250's dash, so Zuki Nav can be
-tested at home. It talks to **Zuki Sim**, a test build of Zuki Nav that
+A spare phone pretending to be the Gixxer SF 250's dash, so ZuSuKi Rider can be
+tested at home. It talks to **Zusuki Sim**, a test build of Zuki Nav that
 installs next to the real app and keeps its own settings, rides and log.
 
 ## Build
 
-    ./gradlew assembleSim              # Zuki Sim, for the main phone
-    ./gradlew :dashsim:assembleDebug   # Zuki Dash Sim, for the spare phone
+    ./gradlew assembleSim              # Zusuki Sim, for the main phone
+    ./gradlew :dashsim:assembleDebug   # Zusuki Dash Sim, for the spare phone
 
 ## Set up
 
-1. Install Zuki Dash Sim on the spare phone and open it. It renames that
+1. Install Zusuki Dash Sim on the spare phone and open it. It renames that
    phone's Bluetooth to `SBM21SIMDASH`.
-2. Install Zuki Sim on the main phone.
-3. Developer options > Select mock location app > Zuki Sim, so the made-up
+2. Install Zusuki Sim on the main phone.
+3. Developer options > Select mock location app > Zusuki Sim, so the made-up
    ride's position is used as GPS.
-4. In Zuki Dash Sim press Ignition, then in Zuki Sim scan and pick
+4. In Zusuki Dash Sim press Ignition, then in Zusuki Sim scan and pick
    `SBM21SIMDASH`.
 
 ## Controls
@@ -36,8 +36,8 @@ after Ignition off, still moving at the last speed after Drop Link.
 
 ## Test script
 
-With both phones on adb and everything set up (paired, Zuki Dash Sim chosen
-in Zuki Sim):
+With both phones on adb and everything set up (paired, Zusuki Dash Sim chosen
+in Zusuki Sim):
 
     bash dashsim/simtest.sh        # the whole ride, about 6 minutes
     bash dashsim/simtest.sh 7      # from step 7 on
@@ -55,11 +55,11 @@ The adb controls can also be used by hand:
     adb shell am broadcast -n in.zusuki.rider.sim/in.zusuki.rider.sim.SimControl \
         --es cmd call --es caller saved --es end missed --ei secs 15
 
-Zuki Dash Sim: `ignition on|off`, `engine on|off`, `speed <km/h>`,
+Zusuki Dash Sim: `ignition on|off`, `engine on|off`, `speed <km/h>`,
 `timex 1|10|60`, `skip`, `drop`, `silent on|off`, `fuel <litres>`,
 `route <lat,lng/lat,lng/...>` (ride that road instead of the loop, and stop at its
 end) and `routeoff`.
-Zuki Sim: `call` (caller saved|unknown|cnap|whatsapp, end
+Zusuki Sim: `call` (caller saved|unknown|cnap|whatsapp, end
 missed|answered|rejected, secs), `hangup`, `message` (from
 saved|unknown|group|own, app whatsapp|sms), `clear`, `parked` (value
 never|30|60|always, for calls|messages), `status`, and
@@ -69,4 +69,4 @@ never|30|60|always, for calls|messages), `status`, and
 Google Maps route with made-up GPS, turns off it to force a re-route, then
 arrives, and checks the dash got Rerouting and Arrived.
 
-Zuki Sim also has the same calls and messages under Settings › Fake Alerts.
+Zusuki Sim also has the same calls and messages under Settings › Fake Alerts.

@@ -19,12 +19,12 @@ object SetupChecklist {
         val ok: Boolean,
         val needed: Boolean,
         val fixLabel: String,
-        /** Only in the Zuki Sim test build: shown in its own Test Build section. */
+        /** Only in the Zusuki Sim test build: shown in its own Test Build section. */
         val test: Boolean = false,
         val fix: () -> Unit,
     )
 
-    /** Extra checks the Zuki Sim test build adds; null in the real app. */
+    /** Extra checks the Zusuki Sim test build adds; null in the real app. */
     @Volatile var testChecks: ((MainActivity) -> List<Item>)? = null
 
     fun items(host: MainActivity, onWake: () -> Unit): List<Item> {

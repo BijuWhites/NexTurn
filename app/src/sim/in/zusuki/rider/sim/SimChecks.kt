@@ -10,10 +10,10 @@ import in.zusuki.rider.ui.MainActivity
 import in.zusuki.rider.ui.SetupChecklist
 import in.zusuki.rider.util.Prefs
 
-/** Zuki Sim's own Setup Checklist items: the Test Build section. */
+/** Zusuki Sim's own Setup Checklist items: the Test Build section. */
 object SimChecks {
 
-    /** What Zuki Dash Sim calls itself. */
+    /** What Zusuki Dash Sim calls itself. */
     const val DASH_NAME = "SBM21SIMDASH"
 
     fun items(host: MainActivity): List<SetupChecklist.Item> {
@@ -23,8 +23,8 @@ object SimChecks {
         return listOf(
             SetupChecklist.Item(
                 "Mock Location App",
-                if (mock) "Zuki Sim is set, so the ride's GPS comes from Zuki Dash Sim"
-                else "Pick Zuki Sim in Developer options, for the ride's GPS",
+                if (mock) "Zusuki Sim is set, so the ride's GPS comes from Zusuki Dash Sim"
+                else "Pick Zusuki Sim in Developer options, for the ride's GPS",
                 mock, true, "Open", test = true,
                 fix = {
                     try {
@@ -45,7 +45,7 @@ object SimChecks {
             // like a real one: reconnects and Wake On Ignition then work.
             SetupChecklist.Item(
                 "Phones Paired",
-                if (bonded) "Zuki Dash Sim keeps one address, like a real dash"
+                if (bonded) "Zusuki Dash Sim keeps one address, like a real dash"
                 else "Pair with SBM21SIMDASH in Bluetooth settings, then pick it again in Change Bike",
                 bonded, true, "Open", test = true,
                 fix = { host.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) },

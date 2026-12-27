@@ -15,7 +15,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Zuki Sim's made-up calls and messages. They go through the same code as
+ * Zusuki Sim's made-up calls and messages. They go through the same code as
  * real ones from the moment a notification would arrive, so what the dash
  * shows can be tested without anyone calling. (Reading Android's real call
  * screen and WhatsApp notifications is what they skip; real rides cover that.)
@@ -229,8 +229,8 @@ object FakeAlerts {
     }
 
     private fun noAccess(): String {
-        AppLog.d("Sim", "Fake alert not sent: Zuki Sim has no notification access")
-        return "Zuki Sim needs Notification Access first (Setup Checklist)."
+        AppLog.d("Sim", "Fake alert not sent: Zusuki Sim has no notification access")
+        return "Zusuki Sim needs Notification Access first (Setup Checklist)."
     }
 
     private fun note(line: String) {

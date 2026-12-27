@@ -71,7 +71,7 @@ class DashPeripheral(context: Context, private val events: Events) {
         val a = adapter ?: return events.log("This phone has no Bluetooth")
         if (Build.VERSION.SDK_INT >= 31 &&
             ctx.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
-        ) return events.log("Allow Nearby Devices for Zuki Dash Sim first")
+        ) return events.log("Allow Nearby Devices for Zusuki Dash Sim first")
         if (!a.isEnabled) {
             if (resetting) return
             resetting = true

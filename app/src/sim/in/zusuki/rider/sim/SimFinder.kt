@@ -12,9 +12,9 @@ import android.os.Looper
 import in.zusuki.rider.util.AppLog
 
 /**
- * Finds Zuki Dash Sim by name. A phone playing the dash advertises from a
+ * Finds Zusuki Dash Sim by name. A phone playing the dash advertises from a
  * new private Bluetooth address every few minutes and after every Ignition
- * on (a real dash keeps one), so Zuki Sim looks it up before connecting.
+ * on (a real dash keeps one), so Zusuki Sim looks it up before connecting.
  */
 @SuppressLint("MissingPermission")
 object SimFinder {
@@ -45,7 +45,7 @@ object SimFinder {
             }
 
             override fun onScanFailed(errorCode: Int) {
-                AppLog.d("Sim", "Couldn't look for Zuki Dash Sim (scan error $errorCode)")
+                AppLog.d("Sim", "Couldn't look for Zusuki Dash Sim (scan error $errorCode)")
                 main.post { finish(null) }
             }
         }
@@ -54,7 +54,7 @@ object SimFinder {
         try {
             scanner.startScan(listOf(filter), settings, callback)
         } catch (e: Exception) {
-            AppLog.d("Sim", "Couldn't look for Zuki Dash Sim: ${e.javaClass.simpleName}")
+            AppLog.d("Sim", "Couldn't look for Zusuki Dash Sim: ${e.javaClass.simpleName}")
             done(null)
             return
         }

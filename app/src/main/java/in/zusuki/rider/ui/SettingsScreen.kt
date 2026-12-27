@@ -111,7 +111,7 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
                 menuRow(PAGE_UPDATES, R.drawable.ic_sec_download, "Updates"),
             ),
             *listOfNotNull(
-                // Zuki Sim only.
+                // Zusuki Sim only.
                 fakeAlertsPage?.let { ui.listCard(menuRow(PAGE_FAKE_ALERTS, R.drawable.ic_sec_phone, "Fake Alerts")) },
             ).toTypedArray(),
             ui.listCard(
@@ -825,7 +825,7 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
         const val PAGE_CHECKLIST = "checklist"
         const val PAGE_FAKE_ALERTS = "fake_alerts"
 
-        /** Zuki Sim's Fake Alerts page; null in the real app. */
+        /** Zusuki Sim's Fake Alerts page; null in the real app. */
         @Volatile var fakeAlertsPage: ((MainActivity) -> SettingsPage)? = null
     }
 }

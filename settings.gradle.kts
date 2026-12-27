@@ -14,5 +14,5 @@ dependencyResolutionManagement {
 }
 rootProject.name = "ZusukiRideApp"
 include(":app")
-// Zuki Dash Sim: a spare phone pretending to be the dash, for testing at home.
+// Zusuki Dash Sim: a spare phone pretending to be the dash, for testing at home.
 include(":dashsim")

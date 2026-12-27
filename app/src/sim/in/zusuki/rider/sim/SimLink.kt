@@ -13,7 +13,7 @@ import in.zusuki.rider.util.AppLog
 import in.zusuki.rider.util.Clock
 
 /**
- * Zuki Sim's side of Zuki Dash Sim: takes the simulated dash's 'Z' frames,
+ * Zusuki Sim's side of Zusuki Dash Sim: takes the simulated dash's 'Z' frames,
  * runs the ride clock at its speed, and feeds its made-up position in as GPS.
  *
  * The GPS keeps going when the simulated dash goes quiet, like a phone in
@@ -42,7 +42,7 @@ object SimLink {
         val f = SimFrame.parse(frame) ?: return
         appCtx = ctx.applicationContext
         if (f.speedUp != lastSpeedUp) {
-            AppLog.d("Sim", "Ride time running ${f.speedUp.toInt()}× (from Zuki Dash Sim)")
+            AppLog.d("Sim", "Ride time running ${f.speedUp.toInt()}× (from Zusuki Dash Sim)")
             lastSpeedUp = f.speedUp
         }
         Clock.sync(f.rideTime, f.speedUp)
@@ -81,8 +81,8 @@ object SimLink {
     }
 
     /**
-     * Gives the phone its real GPS back: Zuki Dash Sim quiet for 2 min, the
-     * dash link stopped, or Zuki Sim starting up after being stopped. Android
+     * Gives the phone its real GPS back: Zusuki Dash Sim quiet for 2 min, the
+     * dash link stopped, or Zusuki Sim starting up after being stopped. Android
      * keeps a made-up GPS until it's removed, for every app on the phone.
      */
     fun giveBack(ctx: Context) {
@@ -96,11 +96,11 @@ object SimLink {
             ctx.getSystemService(LocationManager::class.java)?.removeTestProvider(LocationManager.GPS_PROVIDER)
             AppLog.d("Sim", "The phone's real GPS is back")
         } catch (_: Exception) {
-            // No made-up GPS in place, or Zuki Sim isn't the mock location app.
+            // No made-up GPS in place, or Zusuki Sim isn't the mock location app.
         }
     }
 
-    /** The made-up position, as the phone's GPS. Needs Zuki Sim picked as the mock location app. */
+    /** The made-up position, as the phone's GPS. Needs Zusuki Sim picked as the mock location app. */
     private fun mock(lat: Double, lng: Double, kmh: Int, heading: Int) {
         val lm = appCtx?.getSystemService(LocationManager::class.java) ?: return
         try {
@@ -126,7 +126,7 @@ object SimLink {
                 }
                 lm.setTestProviderEnabled(LocationManager.GPS_PROVIDER, true)
                 mockReady = true
-                AppLog.d("Sim", "Using Zuki Dash Sim's position as GPS")
+                AppLog.d("Sim", "Using Zusuki Dash Sim's position as GPS")
             }
             val loc = Location(LocationManager.GPS_PROVIDER).apply {
                 latitude = lat
@@ -142,7 +142,7 @@ object SimLink {
             mockReady = false
             if (!mockWarned) {
                 mockWarned = true
-                AppLog.d("Sim", "No made-up GPS: pick Zuki Sim as the mock location app in Developer options")
+                AppLog.d("Sim", "No made-up GPS: pick Zusuki Sim as the mock location app in Developer options")
             }
         } catch (e: Exception) {
             mockReady = false

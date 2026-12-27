@@ -1,7 +1,7 @@
 package in.zusuki.rider.protocol
 
 /**
- * A frame only Zuki Dash Sim sends (type 'Z'), never a real dash: the
+ * A frame only Zusuki Dash Sim sends (type 'Z'), never a real dash: the
  * simulated ride's time, how much faster than real it runs, and a made-up
  * position. Same 30-byte shape as the dash's frames:
  *

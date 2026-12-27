@@ -4,7 +4,7 @@ import android.os.SystemClock
 
 /**
  * The time rides, stops and alerts are judged by. On the real app this is
- * always the phone's clock. The Zuki Sim test build lets a simulated dash
+ * always the phone's clock. The Zusuki Sim test build lets a simulated dash
  * run it faster, so a long ride with breaks can be tested in minutes.
  */
 object Clock {

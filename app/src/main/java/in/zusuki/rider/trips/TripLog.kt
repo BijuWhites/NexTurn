@@ -94,7 +94,7 @@ object TripLog {
         val routeOpen = RouteWatch.isOpen(ctx, now)
         val here = RouteRecorder.lastPoint?.takeIf { now - it.at < 60_000L }?.let { it.lat to it.lng }
         val stopsBefore = recorder.active?.stops?.size ?: 0
-        // Fast-forwarded in Zuki Sim, readings land further apart in ride time.
+        // Fast-forwarded in Zusuki Sim, readings land further apart in ride time.
         val maxStep = (TripRecorder.MAX_STEP_MS * maxOf(1.0, Clock.speed / 5)).toLong()
         recorder.onReading(d, now, routeOpen, here, gapWasRiding, maxStep)?.let { save(ctx, it) }
         if (recorder.justStarted) {

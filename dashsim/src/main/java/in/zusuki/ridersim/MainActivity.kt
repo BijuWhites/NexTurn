@@ -27,7 +27,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Zuki Dash Sim: this phone plays the Gixxer SF 250's dash for Zuki Sim on
+ * Zusuki Dash Sim: this phone plays the Gixxer SF 250's dash for Zusuki Sim on
  * the other phone. Switch the ignition on, start the engine, pick a speed,
  * and fast-forward to cover a long ride in a few minutes.
  */
@@ -130,13 +130,13 @@ class MainActivity : Activity(), DashPeripheral.Events {
     }
 
     private fun sendReading() {
-        // Ride time first, so Zuki Sim stamps the reading with it (not its own
+        // Ride time first, so Zusuki Sim stamps the reading with it (not its own
         // clock, which can be hours behind after Skip 2 h or a restart).
         dash.send(bike.simFrame(rideTime, speedUp))
         dash.send(bike.reading())
     }
 
-    /** Ride time and position only, so Zuki Sim hears about a change straight away. */
+    /** Ride time and position only, so Zusuki Sim hears about a change straight away. */
     private fun sendSim() {
         if (bike.ignitionOn && !silent) dash.send(bike.simFrame(rideTime, speedUp))
     }
@@ -146,7 +146,7 @@ class MainActivity : Activity(), DashPeripheral.Events {
     private fun toggleIgnition() {
         if (bike.ignitionOn) {
             bike.ignitionOn = false
-            // Tell Zuki Sim the bike is off before the link goes.
+            // Tell Zusuki Sim the bike is off before the link goes.
             dash.send(bike.simFrame(rideTime, speedUp))
             log("Ignition off")
             main.postDelayed({ if (!bike.ignitionOn) dash.powerOff() }, 300)
@@ -345,7 +345,7 @@ class MainActivity : Activity(), DashPeripheral.Events {
         }
 
         col.addView(TextView(this).apply {
-            text = "Zuki Dash Sim"
+            text = "Zusuki Dash Sim"
             textSize = 24f
             typeface = Typeface.DEFAULT_BOLD
         })
@@ -423,7 +423,7 @@ class MainActivity : Activity(), DashPeripheral.Events {
 
     private fun copyLog() {
         val cm = getSystemService(ClipboardManager::class.java) ?: return
-        cm.setPrimaryClip(ClipData.newPlainText("Zuki Dash Sim log", logLines.reversed().joinToString("\n")))
+        cm.setPrimaryClip(ClipData.newPlainText("Zusuki Dash Sim log", logLines.reversed().joinToString("\n")))
         toast("Log copied")
     }
 

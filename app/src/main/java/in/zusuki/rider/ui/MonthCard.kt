@@ -105,9 +105,13 @@ class MonthCard(private val host: MainActivity) {
             reminderBar.color = color
             reminderLeft.setTextColor(color)
             reminderIcon.imageTintList = android.content.res.ColorStateList.valueOf(color)
+            val kmPressure = st.leftKm?.let { it.toFloat() / r.everyKm } ?: Float.MAX_VALUE
+            val dayPressure = st.leftDays?.takeIf { r.everyDays > 0 }?.let { it.toFloat() / r.everyDays } ?: Float.MAX_VALUE
             reminderLeft.text = when {
                 st.due -> "Due Now"
-                st.leftKm != null && (st.leftDays == null || st.soonByKm || st.leftDays >= MaintBook.SOON_DAYS) -> "${st.leftKm} km"
+                dayPressure < kmPressure && st.leftDays != null ->
+                    if (st.leftDays == 1) "1 day" else "${st.leftDays} days"
+                st.leftKm != null -> "${st.leftKm} km"
                 st.leftDays != null -> if (st.leftDays == 1) "1 day" else "${st.leftDays} days"
                 else -> ""
             }

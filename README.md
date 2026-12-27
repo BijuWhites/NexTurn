@@ -31,6 +31,9 @@ fiddle with your phone while riding.
   alerts on the dash.
 - **Fuel range that learns.** It works out how far each fuel bar really takes
   you, so the range gets better with every tank.
+- **Maintenance reminders.** Chain every 500 km or 60 days, General Service
+  every 5,000 km or 182 days, plus your own reminders with km, day or month
+  intervals — whichever comes first.
 - **Share your ride.** Turn any ride into a route poster for Instagram or
   WhatsApp.
 - **Easy on the battery.** With **Wake On Ignition** the app doesn't run at

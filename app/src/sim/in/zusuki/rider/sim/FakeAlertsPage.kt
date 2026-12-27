@@ -6,7 +6,7 @@ import in.zusuki.rider.ui.Palette
 import in.zusuki.rider.ui.SettingsPage
 import in.zusuki.rider.ui.Ui
 
-/** Settings › Fake Alerts, in Zuki Sim only. */
+/** Settings › Fake Alerts, in Zusuki Sim only. */
 object FakeAlertsPage {
 
     private var caller = FakeAlerts.Caller.SAVED

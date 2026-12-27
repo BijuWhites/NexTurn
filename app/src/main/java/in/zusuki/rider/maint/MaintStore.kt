@@ -134,6 +134,7 @@ object MaintStore {
                     put("id", r.id)
                     put("name", r.name)
                     put("km", r.everyKm)
+                    put("days", r.everyDays)
                     put("months", r.everyMonths)
                     r.lastKm?.let { put("lastKm", it) }
                     r.lastAt?.let { put("lastAt", it) }
@@ -149,13 +150,25 @@ object MaintStore {
         val arr = o.optJSONArray("reminders") ?: JSONArray()
         val list = (0 until arr.length()).map { i ->
             val r = arr.getJSONObject(i)
+            val id = r.getLong("id")
+            // Reminders saved before day intervals existed: give the built-in
+            // Chain Maintenance its 60 days and General Service its 182 days
+            // (and the 5,000 km interval), unless a custom value was saved.
+            val savedKm = r.optInt("km", 0)
+            val km = if (!r.has("days") && id == MaintBook.SERVICE_ID && savedKm == 0) 5000 else savedKm
+            val days = if (r.has("days")) r.optInt("days", 0) else when (id) {
+                MaintBook.CHAIN_ID -> 60
+                MaintBook.SERVICE_ID -> 182
+                else -> 0
+            }
             val rem = Reminder(
-                id = r.getLong("id"),
+                id = id,
                 // v1.5.0 called the chain reminder Chain Clean & Lube.
                 name = r.optString("name", "Reminder").let {
                     if (it == "Chain Clean & Lube" && r.optLong("id") == MaintBook.CHAIN_ID) "Chain Maintenance" else it
                 },
-                everyKm = r.optInt("km", 0),
+                everyKm = km,
+                everyDays = days,
                 everyMonths = r.optInt("months", 0),
                 lastKm = if (r.has("lastKm")) r.getInt("lastKm") else null,
                 lastAt = if (r.has("lastAt")) r.getLong("lastAt") else null,

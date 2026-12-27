@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import in.zusuki.rider.alerts.Alert
 import in.zusuki.rider.alerts.ParkedAlerts
 import in.zusuki.rider.protocol.BikeData
+import in.zusuki.rider.ui.Variants
 
 /** All user settings, in one SharedPreferences file. */
 class Prefs(context: Context) {

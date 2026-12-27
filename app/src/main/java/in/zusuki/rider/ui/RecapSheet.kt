@@ -74,7 +74,7 @@ class RecapSheet(private val host: MainActivity, private val recap: MonthRecap) 
 
         lateinit var dialog: android.app.Dialog
         val save = ui.button("Save", Ui.Btn.SECONDARY, 48) {
-            val ok = ShareImage.save(host, image(), "zuki-nav-${recap.month}")
+            val ok = ShareImage.save(host, image(), "zusuki-rider-${recap.month}")
             host.toast(if (ok) "Saved to Pictures/ZuSuKi Rider" else "Couldn't save the image")
         }
         val share = ui.button("Share", Ui.Btn.PRIMARY, 48) {

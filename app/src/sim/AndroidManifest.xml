@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Lets Zuki Sim be picked as the mock location app, for the made-up GPS from Zuki Dash Sim. -->
+    <!-- Lets Zusuki Sim be picked as the mock location app, for the made-up GPS from Zusuki Dash Sim. -->
     <uses-permission android:name="android.permission.ACCESS_MOCK_LOCATION"
         tools:ignore="MockLocation,ProtectedPermissions" />
 

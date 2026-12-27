@@ -46,7 +46,7 @@ class MaintenanceScreen(host: MainActivity) : Screen(host) {
                 host.showInfo(
                     "How Reminders Count",
                     "Reminders count from the ODO on your dash, so km ridden without the app still count: they're " +
-                        "caught up the next time the bike connects. Month-based reminders arrive even when it isn't connected.",
+                        "caught up the next time the bike connects. Day and month reminders use the calendar, so they arrive even when the bike isn't connected.",
                 )
             },
         )
@@ -145,13 +145,23 @@ class MaintenanceScreen(host: MainActivity) : Screen(host) {
     private fun describe(r: Reminder): String {
         val every = listOfNotNull(
             r.everyKm.takeIf { it > 0 }?.let { "${MaintBook.km(it)} km" },
+            r.everyDays.takeIf { it > 0 }?.let { if (it == 1) "1 day" else "$it days" },
             r.everyMonths.takeIf { it > 0 }?.let { if (it == 1) "1 month" else "$it months" },
         )
         if (every.isEmpty()) return "No interval set yet"
         if (!r.enabled) return "Every ${every.joinToString(" or ")}\nOff. Turn on to start counting from now"
-        val last = r.lastKm?.let { " · last at ${MaintBook.km(it)}" }.orEmpty()
-        return "Every ${every.joinToString(" or ")}$last"
+        val last = listOfNotNull(
+            r.lastKm?.let { "last at ${MaintBook.km(it)} km" },
+            r.lastAt?.let { "last done ${date(it)}" },
+        ).joinToString(" · ")
+        val dueAt = MaintBook.dueAt(r)
+        val due = dueAt?.let { " · due ${date(it)}" }.orEmpty()
+        return ("Every ${every.joinToString(" or ")}" + (if (last.isNotEmpty()) " · $last" else "") + due).trim()
     }
+
+    private fun date(ms: Long): String =
+        java.time.Instant.ofEpochMilli(ms).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+            .format(java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", java.util.Locale.US))
 
     private fun bar(fraction: Float, color: Int): View = LinearLayout(ui.ctx).apply {
         orientation = LinearLayout.HORIZONTAL
@@ -164,14 +174,14 @@ class MaintenanceScreen(host: MainActivity) : Screen(host) {
 
     private fun confirmDone(r: Reminder) {
         val odo = MaintStore.state(host).odoKm
-        if (odo == null) {
+        if (odo == null && r.everyDays <= 0 && r.everyMonths <= 0) {
             host.toast("Connect the bike once so the ODO is known, or use Edit to type Last Done At")
             return
         }
         MaintStore.markDone(host, r.id)
         host.getSystemService(android.app.NotificationManager::class.java)
             .cancel(in.zusuki.rider.maint.MaintNotifier.notifyId(r.id))
-        host.toast("${r.name} marked done at ${MaintBook.km(odo)} km")
+        host.toast(if (odo != null) "${r.name} marked done at ${MaintBook.km(odo)} km" else "${r.name} marked done today")
     }
 }
 
@@ -183,6 +193,7 @@ class ReminderSheet(private val host: MainActivity, private val reminder: Remind
         val r = reminder
         val name = field(r?.name ?: "", "Air Filter", numeric = false)
         val km = field(r?.everyKm?.takeIf { it > 0 }?.toString() ?: "", "Off", numeric = true)
+        val days = field(r?.everyDays?.takeIf { it > 0 }?.toString() ?: "", "Off", numeric = true)
         val months = field(r?.everyMonths?.takeIf { it > 0 }?.toString() ?: "", "Off", numeric = true)
         val last = field(r?.lastKm?.toString() ?: "", if (r != null && !r.enabled) "When turned on" else "Current ODO", numeric = true)
 
@@ -190,14 +201,18 @@ class ReminderSheet(private val host: MainActivity, private val reminder: Remind
         views += ui.vstack(
             2,
             ui.text(if (r == null) "Add Reminder" else "Edit Reminder", 18f, Palette.TEXT, Ui.Weight.BOLD),
-            ui.text("Set km, months or both; whichever comes first.", 13f, Palette.MUTED),
+            ui.text("Set km, days or months; whichever comes first.", 13f, Palette.MUTED),
         )
         views += labelled("Name", name)
-        views += ui.hstack(10, labelled("Every km", km), labelled("Or Every Months", months), weighted = true)
+        views += ui.hstack(8,
+            labelled("Every km", km),
+            labelled("Or Days", days),
+            labelled("Or Months", months),
+            weighted = true)
         views += labelled("Last Done At (ODO km)", last)
 
         lateinit var dialog: Dialog
-        val save = ui.button("Save", Ui.Btn.PRIMARY, 48) { if (save(name, km, months, last)) dialog.dismiss() }
+        val save = ui.button("Save", Ui.Btn.PRIMARY, 48) { if (save(name, km, days, months, last)) dialog.dismiss() }
         val second = if (r == null) {
             ui.button("Cancel", Ui.Btn.SECONDARY, 48) { dialog.dismiss() }
         } else {
@@ -214,10 +229,11 @@ class ReminderSheet(private val host: MainActivity, private val reminder: Remind
         dialog = ui.sheet(*views.toTypedArray())
     }
 
-    private fun save(name: EditText, km: EditText, months: EditText, last: EditText): Boolean {
+    private fun save(name: EditText, km: EditText, days: EditText, months: EditText, last: EditText): Boolean {
         val n = name.text.toString().trim()
         if (n.isEmpty()) { host.toast("Give the reminder a name"); return false }
         val everyKm = km.text.toString().trim().toIntOrNull()?.coerceIn(0, 100_000) ?: 0
+        val everyDays = days.text.toString().trim().toIntOrNull()?.coerceIn(0, 3650) ?: 0
         val everyMonths = months.text.toString().trim().toIntOrNull()?.coerceIn(0, 120) ?: 0
         val odo = MaintStore.state(host).odoKm
         val typedLast = last.text.toString().trim().toIntOrNull()
@@ -236,6 +252,7 @@ class ReminderSheet(private val host: MainActivity, private val reminder: Remind
                 id = r?.id ?: MaintStore.newId(host),
                 name = n,
                 everyKm = everyKm,
+                everyDays = everyDays,
                 everyMonths = everyMonths,
                 lastKm = lastKm,
                 lastAt = if (restart) System.currentTimeMillis() else r?.lastAt,

@@ -228,7 +228,7 @@ object ShareImage {
         false
     }
 
-    private const val FILE_NAME = "zuki-nav-ride.png"
+    private const val FILE_NAME = "zusuki-rider-ride.png"
 }
 
 /** Hands a shared ride image or log file to other apps, read-only, from the app's cache. */

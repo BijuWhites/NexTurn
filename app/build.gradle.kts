@@ -53,8 +53,8 @@ android {
     }
 
     buildTypes {
-        // "Zuki Sim": a test build of the same app, installed next to the real
-        // one, for testing against Zuki Dash Sim (a phone pretending to be the
+        // "Zusuki Sim": a test build of the same app, installed next to the real
+        // one, for testing against Zusuki Dash Sim (a phone pretending to be the
         // dash). Its own name, settings, rides and log. Built locally only:
         //   ./gradlew assembleSim
         create("sim") {

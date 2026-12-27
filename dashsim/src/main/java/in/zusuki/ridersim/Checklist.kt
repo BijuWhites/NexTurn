@@ -95,7 +95,7 @@ class Checklist(
                 when {
                     on -> "On"
                     offWithIgnition -> "Off with the ignition, like the real dash; Ignition turns it on"
-                    else -> "Off, so Zuki Sim can't find the dash"
+                    else -> "Off, so Zusuki Sim can't find the dash"
                 },
                 on || offWithIgnition, true, if (offWithIgnition) null else "Turn On",
             ) {
@@ -106,7 +106,7 @@ class Checklist(
                 when {
                     !known -> "Turn Bluetooth on first"
                     named -> "Bluetooth name is ${DashPeripheral.NAME}"
-                    else -> "Bluetooth name is \"$lastName\", Zuki Sim looks for ${DashPeripheral.NAME}"
+                    else -> "Bluetooth name is \"$lastName\", Zusuki Sim looks for ${DashPeripheral.NAME}"
                 },
                 named, true, if (on) "Set" else null,
             ) {
@@ -125,7 +125,7 @@ class Checklist(
             Item(
                 "Paired With The Phone",
                 if (pairedPhones.isNotEmpty()) "Paired with ${pairedPhones.joinToString()}: the dash keeps one address"
-                else "Not paired: this phone's address changes every few minutes, so Zuki Sim loses it. Pair from the other phone.",
+                else "Not paired: this phone's address changes every few minutes, so Zusuki Sim loses it. Pair from the other phone.",
                 pairedPhones.isNotEmpty(), true, "Open",
             ) {
                 host.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))

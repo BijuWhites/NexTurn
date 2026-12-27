@@ -223,7 +223,7 @@ class DashService : Service(), ClusterLink.Listener {
     private fun connectIfNeeded() {
         if (link.state != ClusterLink.State.DISCONNECTED) return
         if (bluetoothOff || setupHold) return
-        // Zuki Sim pairs with the phone playing the dash on purpose (see SimChecks).
+        // Zusuki Sim pairs with the phone playing the dash on purpose (see SimChecks).
         if (isBikeBonded(this) && !bondLogged && !SimHooks.isSim) {
             AppLog.d("Dash", "The bike is paired in Android's Bluetooth settings; the dash refuses the app while it is. Forget it there.")
             bondLogged = true
@@ -263,7 +263,7 @@ class DashService : Service(), ClusterLink.Listener {
             AppLog.d("Dash", "No bike for ${DEEP_SLEEP_MS / 60_000} min, deep sleep: low-power wait only")
             deepLogged = true
         }
-        // Zuki Sim: the simulated dash moves address, so find it by name first.
+        // Zusuki Sim: the simulated dash moves address, so find it by name first.
         SimHooks.findDash?.let { find ->
             if (simSearching) return
             simSearching = true
@@ -272,7 +272,7 @@ class DashService : Service(), ClusterLink.Listener {
                     simSearching = false
                     if (link.state != ClusterLink.State.DISCONNECTED || instance == null) return@post
                     if (found != null && !found.equals(prefs.clusterAddress, ignoreCase = true)) {
-                        AppLog.d("Sim", "Zuki Dash Sim is now at $found")
+                        AppLog.d("Sim", "Zusuki Dash Sim is now at $found")
                         prefs.clusterAddress = found
                     }
                     lastConnectWasBackground = false
@@ -291,7 +291,7 @@ class DashService : Service(), ClusterLink.Listener {
         main.postDelayed(connectTimeout, if (background) SLOW_WAIT_MS else CONNECT_TIMEOUT_MS)
     }
 
-    /** Zuki Sim is looking for the simulated dash (see [SimHooks.findDash]). */
+    /** Zusuki Sim is looking for the simulated dash (see [SimHooks.findDash]). */
     private var simSearching = false
 
     private fun isSaving(): Boolean =
@@ -506,7 +506,7 @@ class DashService : Service(), ClusterLink.Listener {
     }
 
     private fun onBikeData(data: BikeData) {
-        // Link health runs on real time, not ride time (which Zuki Sim can skip ahead).
+        // Link health runs on real time, not ride time (which Zusuki Sim can skip ahead).
         lastReadingAt = SystemClock.elapsedRealtime()
         TripLog.onReading(this, data)
         data.fuelBars?.let { bars -> FuelStore.onReading(this, data.odoKm, bars)?.let { askAboutRefill(it) } }

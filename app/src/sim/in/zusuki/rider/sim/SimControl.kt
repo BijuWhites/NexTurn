@@ -11,7 +11,7 @@ import in.zusuki.rider.util.AppLog
 import in.zusuki.rider.util.Prefs
 
 /**
- * Lets the test script drive Zuki Sim over adb, e.g.
+ * Lets the test script drive Zusuki Sim over adb, e.g.
  *   adb shell am broadcast -n in.zusuki.rider.sim/in.zusuki.rider.sim.SimControl \
  *       --es cmd call --es caller saved --es end missed --ei secs 15
  * Commands: call (caller saved|unknown|cnap|whatsapp, end missed|answered|rejected, secs),

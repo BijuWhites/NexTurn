@@ -759,10 +759,10 @@ class MainActivity : Activity() {
      * off after a few hundred lines.
      */
     fun shareLog() {
-        val name = "zuki-nav-log-" + java.text.SimpleDateFormat("yyyy-MM-dd_HH-mm", java.util.Locale.US).format(java.util.Date()) + ".txt"
+        val name = "zusuki-rider-log-" + java.text.SimpleDateFormat("yyyy-MM-dd_HH-mm", java.util.Locale.US).format(java.util.Date()) + ".txt"
         try {
             val dir = java.io.File(cacheDir, "share").apply { mkdirs() }
-            dir.listFiles { f -> f.name.startsWith("zuki-nav-log-") }?.forEach { it.delete() }
+            dir.listFiles { f -> f.name.startsWith("zusuki-rider-log-") }?.forEach { it.delete() }
             // Everything kept, up to the last few days, not only what's on screen.
             java.io.File(dir, name).writeText(AppLog.full())
             val uri = android.net.Uri.parse("content://${ShareFileProvider.authority(this)}/$name")

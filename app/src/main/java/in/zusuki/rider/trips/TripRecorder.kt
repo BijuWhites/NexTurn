@@ -193,7 +193,7 @@ class TripRecorder {
         here: Pair<Double, Double>? = null,
         /** The dash was lost while riding since the last reading: the gap was riding, not a stop. */
         gapWasRiding: Boolean = false,
-        /** Longest step between readings that still counts as riding (longer in Zuki Sim at fast-forward). */
+        /** Longest step between readings that still counts as riding (longer in Zusuki Sim at fast-forward). */
         maxStepMs: Long = MAX_STEP_MS,
     ): Trip? {
         val finished = finishIfIdle(now, routeOpen)

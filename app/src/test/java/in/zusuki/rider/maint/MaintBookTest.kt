@@ -89,10 +89,30 @@ class MaintBookTest {
     }
 
     @Test fun serviceWithoutIntervalNeverAlerts() {
-        var s = MaintBook.onOdo(on(), 12_000, t0)
-        s = MaintBook.onOdo(s, 99_000, t0 + 900 * day)
+        // A custom reminder with no km and no days never alerts (only date-based ones can).
+        val r = Reminder(9, "No interval")
+        val s = MaintState(listOf(r), 12_000)
         val alerts = MaintBook.check(s, t0 + 900 * day, 50).second
-        assertTrue(alerts.none { it.reminder.id == MaintBook.SERVICE_ID })
+        assertTrue(alerts.none { it.reminder.id == 9L })
+    }
+
+    @Test fun builtInIntervalsComeDue() {
+        val s = MaintBook.onOdo(on(), 12_000, t0)
+        val chain = chain(s)
+        assertEquals(500, chain.everyKm)
+        assertEquals(60, chain.everyDays)
+        val service = s.reminders.first { it.id == MaintBook.SERVICE_ID }
+        assertEquals(5000, service.everyKm)
+        assertEquals(182, service.everyDays)
+
+        // Chain comes due by days after 60 days even with no riding.
+        val afterDays = MaintBook.status(chain, 12_000, t0 + 61 * day, 50)
+        assertTrue(afterDays.due)
+        // Service is due after 5,000 km.
+        val afterKm = MaintBook.status(service, 17_000, t0, 50)
+        assertTrue(afterKm.due)
+        val beforeKm = MaintBook.status(service, 16_900, t0, 50)
+        assertTrue(!beforeKm.due)
     }
 
     @Test fun turnedOffSendsNothing() {

@@ -13,7 +13,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * The app's log: shown in Troubleshooting, mirrored to logcat under
- * "ZukiNav", and kept in a file per day for the last [KEEP_DAYS] days, so it
+ * "ZusukiRider", and kept in a file per day for the last [KEEP_DAYS] days, so it
  * survives the app being closed, the phone restarting or an update.
  */
 object AppLog {
@@ -36,12 +36,12 @@ object AppLog {
     /** Where the files go, once known; lines before that wait in [pending]. */
     @Volatile private var dir: File? = null
     private val pending = ArrayList<Pair<Long, String>>()
-    private val writer: Handler by lazy { Handler(HandlerThread("ZukiNavLog").apply { start() }.looper) }
+    private val writer: Handler by lazy { Handler(HandlerThread("ZusukiRiderLog").apply { start() }.looper) }
     private val toWrite = ArrayList<Pair<Long, String>>()
     private var flushQueued = false
 
     fun d(tag: String, msg: String) {
-        Log.d("ZukiNav", "[$tag] $msg")
+        Log.d("ZusukiRider", "[$tag] $msg")
         val now = System.currentTimeMillis()
         val line = "${synchronized(fmt) { fmt.format(Date(now)) }} [$tag] $msg"
         synchronized(lines) {
@@ -137,7 +137,7 @@ object AppLog {
                 if (file.length() < MAX_FILE_BYTES) file.appendText(day.joinToString("") { it.second + "\n" })
             }
         } catch (e: Exception) {
-            Log.d("ZukiNav", "Could not write the log: $e")
+            Log.d("ZusukiRider", "Could not write the log: $e")
         }
     }
 

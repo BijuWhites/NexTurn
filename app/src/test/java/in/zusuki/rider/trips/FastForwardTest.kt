@@ -4,7 +4,7 @@ import in.zusuki.rider.protocol.BikeData
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Zuki Sim at 60×: readings come 15 to 20 s apart in ride time. */
+/** Zusuki Sim at 60×: readings come 15 to 20 s apart in ride time. */
 class FastForwardTest {
 
     private fun ride(maxStepMs: Long): Trip {

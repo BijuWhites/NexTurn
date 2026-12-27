@@ -1,7 +1,7 @@
 package in.zusuki.rider.util
 
 /**
- * Where the Zuki Sim test build plugs in. Unset in the real app, so a frame
+ * Where the Zusuki Sim test build plugs in. Unset in the real app, so a frame
  * the real dash never sends is simply ignored there.
  */
 object SimHooks {
@@ -9,7 +9,7 @@ object SimHooks {
     /** A simulated dash's own frame (type 'Z'): ride time, speed-up and a made-up GPS position. */
     @Volatile var onSimFrame: ((ByteArray) -> Unit)? = null
 
-    /** The dash link has stopped (bike off for 5 min, Stop Searching): Zuki Sim gives the GPS back. */
+    /** The dash link has stopped (bike off for 5 min, Stop Searching): Zusuki Sim gives the GPS back. */
     @Volatile var onDashGone: (() -> Unit)? = null
 
     /**
@@ -20,7 +20,7 @@ object SimHooks {
      */
     @Volatile var findDash: (((String?) -> Unit) -> Unit)? = null
 
-    /** Zuki Sim's Fake Alerts: the phone's call state while a made-up call rings or is answered. */
+    /** Zusuki Sim's Fake Alerts: the phone's call state while a made-up call rings or is answered. */
     @Volatile var fakePhoneState: in.zusuki.rider.alerts.AlertTracker.PhoneState? = null
 
     /** True in the test build. */
