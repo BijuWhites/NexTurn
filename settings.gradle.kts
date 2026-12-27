@@ -12,7 +12,7 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "ZusukiRideApp"
+rootProject.name = "NexTurn"
 include(":app")
-// Zusuki Dash Sim: a spare phone pretending to be the dash, for testing at home.
+// NexTurn Dash Sim: a spare phone pretending to be the dash, for testing at home.
 include(":dashsim")

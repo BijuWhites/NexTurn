@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rides Zusuki Sim against Zusuki Dash Sim over adb, start to finish, and saves
+# Rides NexTurn Sim against NexTurn Dash Sim over adb, start to finish, and saves
 # what happened into simtest/<date-time>/ for a look afterwards.
 #
 #   bash dashsim/simtest.sh            # the whole ride, about 5 min
@@ -18,15 +18,15 @@
 # doesn't pick up a phone playing the dash the way it does the dash.
 #
 # Both phones on adb, both test apps installed and set up (paired, bike
-# chosen in Zusuki Sim). Override the phones with
+# chosen in NexTurn Sim). Override the phones with
 # POCO=<serial> REALME=<serial> if they change.
 
 POCO=${POCO:-559HI7JVXOFEWGJR}
 REALME=${REALME:-e362d4f9}
 FROM=${1:-1}
 
-SIM=in.zusuki.rider.sim
-DASH=in.zusuki.ridersim
+SIM=in.NexTurn.sim
+DASH=in.NexTurn.ridersim
 RUN=$(date +%Y%m%d-%H%M%S)
 OUT=simtest/$RUN
 mkdir -p "$OUT"
@@ -87,7 +87,7 @@ gone() { [ "$(adb -s "$1" get-state 2>/dev/null)" != "device" ]; }
 sim() { # sim <cmd> [--es key value ...]
     local cmd=$1; shift
     local r
-    r=$(adb -s "$POCO" shell am broadcast -n $SIM/in.zusuki.rider.sim.SimControl --es cmd "$cmd" "$@" 2>&1 | tr -d '\r' | sed -n 's/.*data="\([^"]*\)".*/\1/p')
+    r=$(adb -s "$POCO" shell am broadcast -n $SIM/in.NexTurn.sim.SimControl --es cmd "$cmd" "$@" 2>&1 | tr -d '\r' | sed -n 's/.*data="\([^"]*\)".*/\1/p')
     [ "$r" = "ok" ] && return
     gone "$POCO" && die "POCO dropped off adb (cable pulled?)"
     say "  sim $cmd $*: ${r:-no answer}"
@@ -127,15 +127,15 @@ engine_off()   { [ "$(get engine)" = "false" ]; }
 warm()         { [ "$(get engineC)" -ge 42 ] 2>/dev/null; }
 
 simlog() { adb -s "$POCO" shell run-as $SIM sh -c "'cat files/logs/log-*.txt'" 2>/dev/null | tr -d '\r'; }
-simask() { # simask <cmd>: Zusuki Sim's answer
-    adb -s "$POCO" shell am broadcast -n $SIM/in.zusuki.rider.sim.SimControl --es cmd "$1" 2>&1 | tr -d '\r' | sed -n 's/.*data="\([^"]*\)".*/\1/p'
+simask() { # simask <cmd>: NexTurn Sim's answer
+    adb -s "$POCO" shell am broadcast -n $SIM/in.NexTurn.sim.SimControl --es cmd "$1" 2>&1 | tr -d '\r' | sed -n 's/.*data="\([^"]*\)".*/\1/p'
 }
-# Zusuki Sim's log since this run started has <pattern>.
+# NexTurn Sim's log since this run started has <pattern>.
 sim_says() { simlog | awk -v m="${RUN}_1" 'index($0, m) {f=1} f' | grep -q "$1"; }
 sim_says_since() { simlog | awk -v m="${RUN}_$1" 'index($0, m) {f=1} f' | grep -q "$2"; }
 
 # expect <step|all> <want> <pattern> <what> [sim|dash]: checked at the end
-# against Zusuki Sim's (or Zusuki Dash Sim's) log for that step, once it's all
+# against NexTurn Sim's (or NexTurn Dash Sim's) log for that step, once it's all
 # written out. <want>: yes, no, a number (at least that many) or =<number>.
 EXPECT=()
 expect() { EXPECT+=("$1"$'\t'"$2"$'\t'"$3"$'\t'"$4"$'\t'"${5:-sim}"); }
@@ -159,7 +159,7 @@ checks() {
     local e n want pat what log file count ok
     for e in "${EXPECT[@]}"; do
         IFS=$'\t' read -r n want pat what log <<< "$e"
-        file=$OUT/zusuki-sim-log.txt; [ "$log" = dash ] && file=$OUT/dash-sim-log.txt
+        file=$OUT/nexturn-sim-log.txt; [ "$log" = dash ] && file=$OUT/dash-sim-log.txt
         count=$(section "$n" "$file" | grep -c -- "$pat")
         case "$want" in
             yes) ok=$((count > 0)) ;;
@@ -175,12 +175,12 @@ checks() {
     say "Checks: $PASS OK, $FAIL to look at"
 }
 
-# The ride from step 1, as Zusuki Sim saved it.
+# The ride from step 1, as NexTurn Sim saved it.
 trip_checks() {
     [ "$FROM" = 1 ] || return
     local odo ride
-    odo=$(section 1 "$OUT/zusuki-sim-log.txt" | grep -m1 -o 'ODO [0-9]*' | cut -d' ' -f2)
-    ride=$(tr -d '\n\r ' < "$OUT/zusuki-sim-trips.json" | sed 's/{"start"/\n{"start"/g' | grep "\"odo0\":${odo:-x}," | head -1)
+    odo=$(section 1 "$OUT/nexturn-sim-log.txt" | grep -m1 -o 'ODO [0-9]*' | cut -d' ' -f2)
+    ride=$(tr -d '\n\r ' < "$OUT/nexturn-sim-trips.json" | sed 's/{"start"/\n{"start"/g' | grep "\"odo0\":${odo:-x}," | head -1)
     if [ -z "$ride" ]; then report 0 "ride" "the ride from step 1 was saved"; return; fi
     tf() { printf '%s' "$ride" | grep -o "\"$1\":[^,}]*" | head -1 | cut -d: -f2; }
     report "$([ "$(tf warmUp)" = true ] && echo 1 || echo 0)" "ride" "Engine Warm Up recorded ($(tf warm0) to $(tf warm1) °C)"
@@ -194,15 +194,15 @@ trip_checks() {
 crash_checks() {
     adb -s "$POCO" logcat -b crash -d 2>/dev/null | tr -d '\r' > "$OUT/crashes-poco.txt"
     adb -s "$REALME" logcat -b crash -d 2>/dev/null | tr -d '\r' > "$OUT/crashes-realme.txt"
-    report "$(grep -q "$SIM" "$OUT/crashes-poco.txt" && echo 0 || echo 1)" "whole run" "Zusuki Sim didn't crash"
-    report "$(grep -q "$DASH" "$OUT/crashes-realme.txt" && echo 0 || echo 1)" "whole run" "Zusuki Dash Sim didn't crash"
+    report "$(grep -q "$SIM" "$OUT/crashes-poco.txt" && echo 0 || echo 1)" "whole run" "NexTurn Sim didn't crash"
+    report "$(grep -q "$DASH" "$OUT/crashes-realme.txt" && echo 0 || echo 1)" "whole run" "NexTurn Dash Sim didn't crash"
 }
 
 collect() {
     say "Collecting logs into $OUT"
-    pause 6 "saving logs" # Zusuki Sim writes its log in batches
-    simlog > "$OUT/zusuki-sim-log.txt"
-    adb -s "$POCO" shell run-as $SIM cat files/trips.json 2>/dev/null | tr -d '\r' > "$OUT/zusuki-sim-trips.json"
+    pause 6 "saving logs" # NexTurn Sim writes its log in batches
+    simlog > "$OUT/nexturn-sim-log.txt"
+    adb -s "$POCO" shell run-as $SIM cat files/trips.json 2>/dev/null | tr -d '\r' > "$OUT/nexturn-sim-trips.json"
     adb -s "$REALME" shell run-as $DASH cat files/dash-log.txt 2>/dev/null | tr -d '\r' > "$OUT/dash-sim-log.txt"
     state > "$OUT/dash-sim-state.txt"
     checks
@@ -217,19 +217,19 @@ step() { [ "$1" -ge "$FROM" ]; }
 adb devices | grep -q "^$POCO[[:space:]]*device" || die "POCO ($POCO) not on adb"
 adb devices | grep -q "^$REALME[[:space:]]*device" || die "Realme ($REALME) not on adb"
 adb -s "$REALME" shell am start -n $DASH/.MainActivity > /dev/null
-adb -s "$POCO" shell am start -n $SIM/in.zusuki.rider.ui.MainActivity > /dev/null
+adb -s "$POCO" shell am start -n $SIM/in.NexTurn.ui.MainActivity > /dev/null
 sleep 3
 say "Run $RUN, from step $FROM"
 STATUS=$(simask status)
-say "Zusuki Sim: ${STATUS:-no answer}"
-case "$STATUS" in *notifications=off*) say "  Zusuki Sim has no notification access: the fake calls and messages won't work";; esac
-# A reinstall can drop Zusuki Sim as the mock location app: set it again.
+say "NexTurn Sim: ${STATUS:-no answer}"
+case "$STATUS" in *notifications=off*) say "  NexTurn Sim has no notification access: the fake calls and messages won't work";; esac
+# A reinstall can drop NexTurn Sim as the mock location app: set it again.
 case "$STATUS" in *mock=off*)
     adb -s "$POCO" shell appops set $SIM android:mock_location allow
     STATUS=$(simask status)
     case "$STATUS" in
-        *mock=on*) say "  Made Zusuki Sim the mock location app again" ;;
-        *) say "  Zusuki Sim isn't the mock location app: no made-up GPS, so drops are judged without it" ;;
+        *mock=on*) say "  Made NexTurn Sim the mock location app again" ;;
+        *) say "  NexTurn Sim isn't the mock location app: no made-up GPS, so drops are judged without it" ;;
     esac ;;
 esac
 dash routeoff   # a road left over from navtest.sh would hold the bike still
@@ -243,7 +243,7 @@ if [ "$FROM" -gt 1 ]; then
     say "  Getting the bike riding for step $FROM"
     dash timex 1; dash fuel 12; dash ignition off; pause 3 "bike off"
     dash ignition on; dash engine on
-    wait_until 90 "connected" connected || die "Zusuki Sim didn't connect"
+    wait_until 90 "connected" connected || die "NexTurn Sim didn't connect"
     dash speed 60; pause 5 riding
 fi
 
@@ -253,7 +253,7 @@ if step 1; then
     # Start cold: with the engine off, Skip 2 h lets it cool right down.
     dash engine off; dash ignition off; dash skip
     dash ignition on
-    wait_until 90 "connected" connected || die "Zusuki Sim didn't connect"
+    wait_until 90 "connected" connected || die "NexTurn Sim didn't connect"
     dash engine on; dash timex 10
     wait_until 60 "engine warm (42 °C)" warm
     pause 4 "warming"   # 60+ s of ride time standing still
@@ -297,7 +297,7 @@ if step 5; then
     # While the dash is out: held, then shown when it's back.
     message saved
     call saved missed 1
-    # Zusuki Sim's own word that the link is ready: the dash can see the phone
+    # NexTurn Sim's own word that the link is ready: the dash can see the phone
     # before the link is fully set up.
     wait_until 90 "link back after Drop Link" sim_says_since 5 "Link READY"
     pause 20 "alerts from the dropout" # the call 12 s after connecting, the message 5 s later
@@ -341,13 +341,13 @@ if step 7; then
     dash speed 0; dash timex 10; pause 3
     dash engine off; dash ignition off
     wait_until 30 "dash gone" disconnected
-    # Zusuki Sim may only notice after 20 s of silence, when the phone playing the dash doesn't drop the link.
-    wait_until 60 "Zusuki Sim saw it go" sim_says_since 7 "Link DISCONNECTED"
+    # NexTurn Sim may only notice after 20 s of silence, when the phone playing the dash doesn't drop the link.
+    wait_until 60 "NexTurn Sim saw it go" sim_says_since 7 "Link DISCONNECTED"
     pause 8 "bike off"   # at 10x the app decides "switched off" in a few seconds
     call saved missed 4; pause 6 "missed call at the tea stop"
     message saved; pause 2
     dash ignition on; dash engine on
-    wait_until 60 "back on" connected || die "Zusuki Sim didn't reconnect after the tea stop"
+    wait_until 60 "back on" connected || die "NexTurn Sim didn't reconnect after the tea stop"
     pause 20 "alerts from the tea stop" # the call 12 s after connecting, the message 5 s later
     expect 7 yes "Bike switched off" "tea stop seen as the bike off"
     expect 7 2 "Bike off, keeping it for the next ride" "tea stop missed call and message kept"
@@ -362,7 +362,7 @@ if step 8; then
     dash speed 0; dash timex 10; pause 3
     dash engine off; dash ignition off
     wait_until 30 "dash gone" disconnected
-    wait_until 60 "Zusuki Sim saw it go" sim_says_since 8 "Link DISCONNECTED"
+    wait_until 60 "NexTurn Sim saw it go" sim_says_since 8 "Link DISCONNECTED"
     pause 8 "bike off"
     # Parked: calls on 30 Min (kept, but 2 h later too old for the dash),
     # messages on Never (left on the phone).
@@ -385,7 +385,7 @@ if step 9; then
     # dash hides its address in a way Android's watching doesn't pick up.
     # So tap Connect, as after Stop Searching For Bike.
     sim connect
-    wait_until 60 "connected again" connected || die "Zusuki Sim didn't come back"
+    wait_until 60 "connected again" connected || die "NexTurn Sim didn't come back"
     pause 20 "nothing from lunch" # held ones would show 12 to 17 s after connecting
     expect 9 yes "Missed call from while parked is too old" "lunch missed call too old after 2 h"
     expect 9 no "Message from while parked" "lunch message left on the phone (messages on Never)"
@@ -404,7 +404,7 @@ if step 10; then
     wait_until 60 "ran dry, engine stopped" engine_off
     pause 2
     expect 10 yes "Out of fuel: the engine stopped" "the dash ran dry" dash
-    expect 10 yes "-> 0 bars" "Zusuki Sim saw the gauge hit empty"
+    expect 10 yes "-> 0 bars" "NexTurn Sim saw the gauge hit empty"
 fi
 
 # ---- 11. Park, then off and on -------------------------------------------------

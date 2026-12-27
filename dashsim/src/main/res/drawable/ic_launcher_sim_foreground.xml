@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ZuSuKi Rider's emblem, lifted a little, with a "SIM" tag underneath. -->
+<!-- NexTurn's emblem, lifted a little, with a "SIM" tag underneath. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@drawable/ic_launcher_sim_art" />
     <item android:drawable="@drawable/ic_launcher_sim_tag" />

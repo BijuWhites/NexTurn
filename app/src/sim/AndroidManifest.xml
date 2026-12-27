@@ -2,19 +2,19 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Lets Zusuki Sim be picked as the mock location app, for the made-up GPS from Zusuki Dash Sim. -->
+    <!-- Lets NexTurn Sim be picked as the mock location app, for the made-up GPS from NexTurn Dash Sim. -->
     <uses-permission android:name="android.permission.ACCESS_MOCK_LOCATION"
         tools:ignore="MockLocation,ProtectedPermissions" />
 
     <application>
         <!-- Starts with the app and plugs the test hooks in. -->
         <provider
-            android:name="in.zusuki.rider.sim.SimInit"
+            android:name="in.NexTurn.sim.SimInit"
             android:authorities="${applicationId}.siminit"
             android:exported="false" />
         <!-- The test script's controls over adb; only the shell may send them (DUMP). -->
         <receiver
-            android:name="in.zusuki.rider.sim.SimControl"
+            android:name="in.NexTurn.sim.SimControl"
             android:exported="true"
             android:permission="android.permission.DUMP" />
     </application>

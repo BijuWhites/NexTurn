@@ -63,18 +63,18 @@ jobs:
             echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
             export RELEASE_STORE_FILE="$RUNNER_TEMP/release.jks"
             ./gradlew --no-daemon :app:testReleaseUnitTest :app:assembleRelease $VERSION_ARGS
-            cp app/build/outputs/apk/release/app-release.apk "dist/zusuki-rider-${{ github.ref_name }}.apk"
+            cp app/build/outputs/apk/release/app-release.apk "dist/nexturn-${{ github.ref_name }}.apk"
             rm -f "$RUNNER_TEMP/release.jks"
           else
             echo "::warning::No release key set: building the debug APK"
             ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug $VERSION_ARGS
-            cp app/build/outputs/apk/debug/app-debug.apk "dist/zusuki-rider-${{ github.ref_name }}.apk"
+            cp app/build/outputs/apk/debug/app-debug.apk "dist/nexturn-${{ github.ref_name }}.apk"
           fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: zusuki-rider-${{ github.ref_name }}
+          name: nexturn-${{ github.ref_name }}
           path: dist/*.apk
 
       - name: Upload test reports
@@ -97,11 +97,11 @@ jobs:
             RANGE="${TAG}"
             HEADER="Changes"
           fi
-          # Commits for the test tools (Zusuki Sim, Zusuki Dash Sim, the test
+          # Commits for the test tools (NexTurn Sim, NexTurn Dash Sim, the test
           # script) and the release notes themselves go in their own
           # section, as "+" bullets: GitHub shows them, the app's What's
           # New only reads the "-" ones.
-          TOOLS='^(Zusuki Sim|Zusuki Dash Sim|Test |Release notes)'
+          TOOLS='^(NexTurn Sim|NexTurn Dash Sim|Test |Release notes)'
           git log --no-merges --reverse --pretty=tformat:'%s (%h)' "$RANGE" > commits.txt
           {
             echo "## ${HEADER}"
@@ -111,7 +111,7 @@ jobs:
               echo
               echo "### Test Tools"
               echo
-              echo "For testing without the bike. Not part of ZuSuKi Rider."
+              echo "For testing without the bike. Not part of NexTurn."
               echo
               grep -E "$TOOLS" commits.txt | sed 's/^/+ /'
             fi
@@ -139,6 +139,6 @@ jobs:
         if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
-          name: ZuSuKi Rider ${{ github.ref_name }}
+          name: NexTurn ${{ github.ref_name }}
           body_path: release-notes.md
           files: dist/*.apk

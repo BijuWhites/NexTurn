@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.ZusukiRider" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.NexTurn" parent="android:Theme.Material.NoActionBar">
         <item name="android:colorAccent">#FF2D6BFF</item>
         <item name="android:colorPrimary">#FF0E1116</item>
         <item name="android:statusBarColor">#FF0E1116</item>
@@ -8,7 +8,7 @@
         <item name="android:windowBackground">@android:color/black</item>
     </style>
 
-    <style name="Theme.ZusukiRider.Light" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.NexTurn.Light" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:colorAccent">#FF2D6BFF</item>
         <item name="android:colorPrimary">#FFF3F5F8</item>
         <item name="android:statusBarColor">#FFF3F5F8</item>

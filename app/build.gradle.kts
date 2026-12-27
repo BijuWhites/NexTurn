@@ -19,11 +19,11 @@ fun signingValue(name: String): String? = System.getenv(name)?.takeIf { it.isNot
 val releaseStore: String? = signingValue("RELEASE_STORE_FILE")
 
 android {
-    namespace = "in.zusuki.rider"
+    namespace = "in.NexTurn"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "in.zusuki.rider"
+        applicationId = "in.NexTurn"
         minSdk = 29
         targetSdk = 35
         // CI passes -PappVersionName / -PappVersionCode from the git tag.
@@ -53,8 +53,8 @@ android {
     }
 
     buildTypes {
-        // "Zusuki Sim": a test build of the same app, installed next to the real
-        // one, for testing against Zusuki Dash Sim (a phone pretending to be the
+        // "NexTurn Sim": a test build of the same app, installed next to the real
+        // one, for testing against NexTurn Dash Sim (a phone pretending to be the
         // dash). Its own name, settings, rides and log. Built locally only:
         //   ./gradlew assembleSim
         create("sim") {
