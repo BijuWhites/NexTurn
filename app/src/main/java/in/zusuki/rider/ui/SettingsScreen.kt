@@ -203,7 +203,8 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
             "rejecting unknown".takeIf { prefs.rejectUnknown },
         ).joinToString(" · ")
         summaries[PAGE_MESSAGES]?.text = if (prefs.messageAlerts) "On · WhatsApp and SMS" else "Off"
-        summaries[PAGE_APPEARANCE]?.text = themeName(prefs.theme) + " · " + Accents.name(prefs.accent)
+        summaries[PAGE_APPEARANCE]?.text =
+            themeName(prefs.theme) + " · " + Variants.name(prefs.variant) + " · " + Accents.name(prefs.accent)
         summaries[PAGE_UPDATES]?.text = "Installed v${host.versionName()}"
         summaries[PAGE_BACKUP]?.text = if (prefs.backupLastAt > 0) "Last backup " + whenText(prefs.backupLastAt) else "No backup yet"
         summaries[PAGE_TROUBLESHOOTING]?.text = "Dash Test, arrows, logs"
@@ -622,6 +623,15 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
                 },
                 ui.vstack(
                     2,
+                    ui.text("Variant", 15f, Palette.TEXT, Ui.Weight.MEDIUM),
+                    ui.text("Full colour personality — changes backgrounds, surfaces and accents together.", 12f, Palette.MUTED),
+                ),
+                ui.segmented(Variants.allKeys().map { Variants.label(it) }, Variants.allKeys().indexOf(prefs.variant).coerceAtLeast(0), padDp = 5, fill = true) { i ->
+                    val key = Variants.allKeys().getOrNull(i) ?: Variants.DEFAULT
+                    host.setVariantChoice(key)
+                },
+                ui.vstack(
+                    2,
                     ui.text("Accent", 15f, Palette.TEXT, Ui.Weight.MEDIUM),
                     ui.text(
                         if (Accents.wallpaperSupported) "Colours for the gauge, rings and buttons. Wallpaper takes them from your phone's wallpaper."
@@ -631,6 +641,12 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
                 ),
                 ui.accentPicker(prefs.accent) { host.setAccentChoice(it) },
                 ui.text("Fuel and warning colours stay the same in every accent.", 12f, Palette.MUTED),
+                ui.switchRow("Reduce Motion", "Disable gauge needle animation", prefs.reduceMotion) {
+                    prefs.reduceMotion = it
+                },
+                ui.switchRow("Ride Summary Notification", "Post a notification when a ride is saved", prefs.rideSummaryNotif) {
+                    prefs.rideSummaryNotif = it
+                },
                 gapDp = 14,
             ),
         ),

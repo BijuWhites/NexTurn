@@ -62,7 +62,7 @@ object Palette {
 
     init { apply(null, Mode.DARK, Accents.DEFAULT) }
 
-    fun apply(ctx: Context?, mode: Mode, accentKey: String) {
+    fun apply(ctx: Context?, mode: Mode, accentKey: String, variantKey: String = Variants.DEFAULT) {
         val light = mode == Mode.LIGHT
         val amoled = mode == Mode.AMOLED
         isLight = light
@@ -113,9 +113,19 @@ object Palette {
         ACCENT_GLOW = if (light) 0 else Accents.withAlpha(ACCENT_MID, 0x8C)
         BG_GLOW_1 = when (mode) { Mode.DARK -> Accents.withAlpha(ACCENT, 0x61); Mode.LIGHT -> Accents.withAlpha(ACCENT, 0x29); Mode.AMOLED -> 0 }
         BG_GLOW_2 = when (mode) { Mode.DARK -> Accents.withAlpha(ACCENT_END, 0x29); Mode.LIGHT -> Accents.withAlpha(ACCENT_END, 0x1A); Mode.AMOLED -> 0 }
+
+        // Variant overrides on top of everything else.
+        val v = Variants.overrides(variantKey)
+        v.BG?.let { BG = it }; v.SURFACE?.let { SURFACE = it }; v.BORDER?.let { BORDER = it }
+        v.NAV_BG?.let { NAV_BG = it }; v.TEXT?.let { TEXT = it }; v.TEXT_SOFT?.let { TEXT_SOFT = it }
+        v.MUTED?.let { MUTED = it }; v.ACCENT?.let { ACCENT = it }; v.ACCENT_MID?.let { ACCENT_MID = it }
+        v.ACCENT_END?.let { ACCENT_END = it }; v.ACCENT_SOFT?.let { ACCENT_SOFT = it }
+        v.ACCENT_BG?.let { ACCENT_BG = it }; v.ACCENT_GLOW?.let { ACCENT_GLOW = it }
+        v.BG_GLOW_1?.let { BG_GLOW_1 = it }; v.BG_GLOW_2?.let { BG_GLOW_2 = it }
+        v.TILE?.let { TILE = it }; v.DIVIDER?.let { DIVIDER = it }; v.RIPPLE?.let { RIPPLE = it }
     }
 
-    /** Older callers: Dark or Light with the default accent. */
+    /** Older callers: Dark or Light with the default accent, no variant. */
     fun apply(light: Boolean) = apply(null, if (light) Mode.LIGHT else Mode.DARK, Accents.DEFAULT)
 }
 
@@ -129,6 +139,11 @@ class Ui(val ctx: Context) {
     private val medium: Typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
 
     fun dp(v: Int): Int = (v * density + 0.5f).toInt()
+
+    /** Short haptic tap for toggles, segmented controls and the tab bar. */
+    fun haptic(v: View) {
+        v.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+    }
 
     fun rounded(color: Int, radiusDp: Int, stroke: Int? = null): GradientDrawable =
         GradientDrawable().apply {
@@ -299,7 +314,7 @@ class Ui(val ctx: Context) {
             )
             setOnCheckedChangeListener { _, c -> onChange(c) }
         }
-        return row(title, subtitle, sw).apply { setOnClickListener { sw.toggle() } }
+        return row(title, subtitle, sw).apply { setOnClickListener { haptic(it); sw.toggle() } }
     }
 
     fun button(label: String, style: Btn = Btn.PRIMARY, heightDp: Int = 52, onClick: () -> Unit): Button =
@@ -321,7 +336,7 @@ class Ui(val ctx: Context) {
             }
             background = if (style == Btn.PRIMARY) accentPressable(16) else pressable(bg, 16, stroke)
             setTextColor(fg)
-            setOnClickListener { onClick() }
+            setOnClickListener { haptic(it); onClick() }
         }
 
     /** Small rounded label, e.g. "Connected". */
@@ -429,7 +444,7 @@ class Ui(val ctx: Context) {
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
         ).apply { marginEnd = dp(8) })
         addView(text(label, 13f, Palette.ACCENT_SOFT, Weight.MEDIUM))
-        setOnClickListener { onClick() }
+        setOnClickListener { haptic(it); onClick() }
     }
 
     /** Segmented control; [onPick] gets the index of the chosen option. */
@@ -458,7 +473,7 @@ class Ui(val ctx: Context) {
             }
         }
         buttons.forEachIndexed { i, b ->
-            b.setOnClickListener { if (stay) paint(i); onPick(i) }
+            b.setOnClickListener { haptic(b); if (stay) paint(i); onPick(i) }
             if (fill) {
                 box.addView(b, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             } else {

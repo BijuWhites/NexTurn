@@ -58,6 +58,11 @@ object SetupChecklist {
                 !host.rideConnectInstalled(), true, "Uninstall",
             ) { host.uninstallRideConnect() },
             Item(
+                "Zuki Nav Removed",
+                if (host.zukiNavInstalled()) "The original app is still installed: it also talks to the dash" else "Not installed",
+                !host.zukiNavInstalled(), true, "Uninstall",
+            ) { host.uninstallZukiNav() },
+            Item(
                 "Notifications", "Reminders, refills and the ride notification",
                 host.hasNotificationPermission(), false, "Allow",
             ) { host.requestNotificationPermission() },

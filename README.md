@@ -93,6 +93,9 @@ outside India use other connectivity systems and aren't supported.
      Read on the phone only.
    - **Remove Suzuki Ride Connect.** The dash talks to one app at a time, and
      Suzuki's app can take it back mid-ride. Setup has an Uninstall button.
+   - **Remove Zuki Nav.** If the original Zuki Nav is still installed, Setup
+     offers to uninstall it too — it talks to the same dash, and only one app
+     can hold the link at a time.
    - **Your Name** for the greeting (optional).
 3. Switch the ignition on, pick your bike from the list and tap **Finish Setup**.
 4. Start a route in Google Maps and ride.

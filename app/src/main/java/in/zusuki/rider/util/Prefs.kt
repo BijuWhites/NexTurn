@@ -172,6 +172,26 @@ class Prefs(context: Context) {
         get() = sp.getString(K_ACCENT, null) ?: "aurora"
         set(v) = sp.edit().putString(K_ACCENT, v).apply()
 
+    /** Variant key, see Variants; overrides palette colours on top of the chosen theme and accent. */
+    var variant: String
+        get() = sp.getString(K_VARIANT, Variants.DEFAULT) ?: Variants.DEFAULT
+        set(v) = sp.edit().putString(K_VARIANT, v).apply()
+
+    /** True once the first-launch coach marks have been shown on the Ride tab. */
+    var coachMarksSeen: Boolean
+        get() = sp.getBoolean(K_COACH_SEEN, false)
+        set(v) = sp.edit().putBoolean(K_COACH_SEEN, v).apply()
+
+    /** Show a dismissible notification with the ride summary when a ride is saved. */
+    var rideSummaryNotif: Boolean
+        get() = sp.getBoolean(K_RIDE_NOTIF, true)
+        set(v) = sp.edit().putBoolean(K_RIDE_NOTIF, v).apply()
+
+    /** Disable gauge needle and other non-essential animations. */
+    var reduceMotion: Boolean
+        get() = sp.getBoolean(K_REDUCE_MOTION, false)
+        set(v) = sp.edit().putBoolean(K_REDUCE_MOTION, v).apply()
+
     /** Look for a new release when the app opens, at most once a day. */
     var checkUpdatesOnLaunch: Boolean
         get() = sp.getBoolean(K_UPDATE_AUTO, true)
@@ -427,6 +447,10 @@ class Prefs(context: Context) {
         const val THEME_DARK = 2
         const val THEME_AMOLED = 3
         private const val K_ACCENT = "accent"
+        private const val K_VARIANT = "variant"
+        private const val K_COACH_SEEN = "coach_marks_seen"
+        private const val K_RIDE_NOTIF = "ride_summary_notif"
+        private const val K_REDUCE_MOTION = "reduce_motion"
         private const val K_AVATAR = "avatar"
         private const val K_FUEL_TANK = "fuel_tank"
         private const val K_ENGINE_WARM = "engine_warm_c"

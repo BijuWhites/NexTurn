@@ -12,6 +12,197 @@ import android.graphics.drawable.Drawable
 import android.os.Build
 
 /**
+ * Full colour personalities the user can switch between.
+ *
+ * Each variant overrides the base [Palette] colours produced by the current
+ * Mode (System / Light / Dark / AMOLED) and Accent preset.
+ *
+ * Storage keys are stable strings so existing preferences keep working.
+ */
+object Variants {
+
+    const val DEFAULT    = "default"
+    const val RED_TEAL   = "red_teal"
+    const val AMBER      = "amber"
+    const val EMERALD    = "emerald"
+    const val CYAN       = "cyan"
+    const val ROSE       = "rose"
+
+    private val KEY_ORDER = listOf(DEFAULT, RED_TEAL, AMBER, EMERALD, CYAN, ROSE)
+
+    /** Short display name for each key. */
+    fun name(key: String): String = when (key) {
+        RED_TEAL -> "Red + Teal"
+        AMBER    -> "Amber"
+        EMERALD  -> "Emerald"
+        CYAN     -> "Cyan"
+        ROSE     -> "Rose"
+        else     -> "Default"
+    }
+
+    /** Emoji-like label shown in the segmented control. */
+    fun label(key: String): String = when (key) {
+        RED_TEAL -> "🔴 Teal"
+        AMBER    -> "🟡 Warm"
+        EMERALD  -> "🟢 Fresh"
+        CYAN     -> "⚪ Mono"
+        ROSE     -> "🩷 Bold"
+        else     -> "⚙ Default"
+    }
+
+    fun allKeys(): List<String> = KEY_ORDER
+
+    /**
+     * Overrides for the base [Palette] colours. Only non-null fields are
+     * applied — everything else keeps the value from [Palette.apply].
+     */
+    data class Overrides(
+        val BG: Int?          = null,
+        val SURFACE: Int?     = null,
+        val BORDER: Int?      = null,
+        val NAV_BG: Int?      = null,
+        val TEXT: Int?        = null,
+        val TEXT_SOFT: Int?   = null,
+        val MUTED: Int?       = null,
+        val ACCENT: Int?      = null,
+        val ACCENT_MID: Int?  = null,
+        val ACCENT_END: Int?  = null,
+        val ACCENT_SOFT: Int? = null,
+        val ACCENT_BG: Int?   = null,
+        val ACCENT_GLOW: Int? = null,
+        val BG_GLOW_1: Int?   = null,
+        val BG_GLOW_2: Int?   = null,
+        val TILE: Int?        = null,
+        val DIVIDER: Int?     = null,
+        val RIPPLE: Int?      = null,
+    )
+
+    /** Overrides for the default (blue-violet) Dark / Light / AMOLED. */
+    private val defaultOverrides = Overrides()
+
+    private val redTealOverrides = Overrides(
+        BG          = 0xFF0F172A,
+        SURFACE     = 0x0CFFFFFF,
+        BORDER      = 0x12FFFFFF,
+        NAV_BG      = 0xFF0B1220,
+        TEXT        = 0xFFF1F5F9,
+        TEXT_SOFT   = 0xFFCBD5E1,
+        MUTED       = 0xFF94A3B8,
+        ACCENT      = 0xFFDC2626,
+        ACCENT_MID  = 0xFF00BCD4,
+        ACCENT_END  = 0xFF00E5FF,
+        ACCENT_SOFT = 0xFF00BCD4,
+        ACCENT_BG   = 0x33DC2626,
+        ACCENT_GLOW = 0x9900BCD4,
+        BG_GLOW_1   = 0x99DC2626,
+        BG_GLOW_2   = 0x3300BCD4,
+        TILE        = 0x18FFFFFF,
+        DIVIDER     = 0x14FFFFFF,
+        RIPPLE      = 0x22FFFFFF,
+    )
+
+    private val amberOverrides = Overrides(
+        BG          = 0xFF0C0A09,
+        SURFACE     = 0x0CFFFFFF,
+        BORDER      = 0x12FFFFFF,
+        NAV_BG      = 0xFF090807,
+        TEXT        = 0xFFFAFAF9,
+        TEXT_SOFT   = 0xFFD6D3D1,
+        MUTED       = 0xFFA8A29E,
+        ACCENT      = 0xFFF59E0B,
+        ACCENT_MID  = 0xFFFB923C,
+        ACCENT_END  = 0xFFFBBF24,
+        ACCENT_SOFT = 0xFFFB923C,
+        ACCENT_BG   = 0x33F59E0B,
+        ACCENT_GLOW = 0x99FB923C,
+        BG_GLOW_1   = 0x61F59E0B,
+        BG_GLOW_2   = 0x29FB923C,
+        TILE        = 0x18FFFFFF,
+        DIVIDER     = 0x14FFFFFF,
+        RIPPLE      = 0x22FFFFFF,
+    )
+
+    private val emeraldOverrides = Overrides(
+        BG          = 0xFF042F2E,
+        SURFACE     = 0x0CFFFFFF,
+        BORDER      = 0x12FFFFFF,
+        NAV_BG      = 0xFF031F1E,
+        TEXT        = 0xFFECFDF5,
+        TEXT_SOFT   = 0xFFA7F3D0,
+        MUTED       = 0xFF6EE7B7,
+        ACCENT      = 0xFF10B981,
+        ACCENT_MID  = 0xFF84CC16,
+        ACCENT_END  = 0xFFA3E635,
+        ACCENT_SOFT = 0xFF84CC16,
+        ACCENT_BG   = 0x3310B981,
+        ACCENT_GLOW = 0x9984CC16,
+        BG_GLOW_1   = 0x6110B981,
+        BG_GLOW_2   = 0x2984CC16,
+        TILE        = 0x18FFFFFF,
+        DIVIDER     = 0x14FFFFFF,
+        RIPPLE      = 0x22FFFFFF,
+    )
+
+    private val cyanOverrides = Overrides(
+        BG          = 0xFF000000,
+        SURFACE     = 0x14FFFFFF,
+        BORDER      = 0x1AFFFFFF,
+        NAV_BG      = 0xFF000000,
+        TEXT        = 0xFFFFFFFF,
+        TEXT_SOFT   = 0xFFE0FEFF,
+        MUTED       = 0xFFA5F3FC,
+        ACCENT      = 0xFF06B6D4,
+        ACCENT_MID  = 0xFF67E8F9,
+        ACCENT_END  = 0xFFECFEFF,
+        ACCENT_SOFT = 0xFF67E8F9,
+        ACCENT_BG   = 0x3306B6D4,
+        ACCENT_GLOW = 0x0067E8F9,
+        BG_GLOW_1   = 0,
+        BG_GLOW_2   = 0,
+        TILE        = 0x14FFFFFF,
+        DIVIDER     = 0x1AFFFFFF,
+        RIPPLE      = 0x1AFFFFFF,
+    )
+
+    private val roseOverrides = Overrides(
+        BG          = 0xFF1A0A1E,
+        SURFACE     = 0x0CFFFFFF,
+        BORDER      = 0x12FFFFFF,
+        NAV_BG      = 0xFF14071A,
+        TEXT        = 0xFFFDF2F8,
+        TEXT_SOFT   = 0xFFFBCFE8,
+        MUTED       = 0xFFF9A8D4,
+        ACCENT      = 0xFFF43F5E,
+        ACCENT_MID  = 0xFFA855F7,
+        ACCENT_END  = 0xFFEC4899,
+        ACCENT_SOFT = 0xFFA855F7,
+        ACCENT_BG   = 0x33F43F5E,
+        ACCENT_GLOW = 0x99A855F7,
+        BG_GLOW_1   = 0x61F43F5E,
+        BG_GLOW_2   = 0x33A855F7,
+        TILE        = 0x18FFFFFF,
+        DIVIDER     = 0x14FFFFFF,
+        RIPPLE      = 0x22FFFFFF,
+    )
+
+    fun overrides(key: String): Overrides = when (key) {
+        DEFAULT    -> defaultOverrides
+        RED_TEAL   -> redTealOverrides
+        AMBER      -> amberOverrides
+        EMERALD    -> emeraldOverrides
+        CYAN       -> cyanOverrides
+        ROSE       -> roseOverrides
+        else       -> defaultOverrides
+    }
+
+    fun isValid(key: String): Boolean = key in KEY_ORDER
+}
+
+// ---------------------------------------------------------------------------
+// Accents (unchanged below)
+// ---------------------------------------------------------------------------
+
+/**
  * Accent colour presets. Each has three colours that run along the speed
  * gauge (start, middle, end); buttons use start to a blend towards end. The
  * light theme gets deeper versions so they hold up on a pale background.

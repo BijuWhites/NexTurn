@@ -27,6 +27,7 @@ import in.zusuki.rider.update.Updater
 import in.zusuki.rider.util.AppLog
 import in.zusuki.rider.util.Places
 import in.zusuki.rider.util.Prefs
+import kotlin.math.abs
 
 /**
  * Hosts the five tabs (Ride, Trips, Fuel, Test, Settings) and the first-run Setup
@@ -68,7 +69,7 @@ class MainActivity : Activity() {
         prefs = Prefs(this)
         val mode = themeMode()
         val light = mode == Palette.Mode.LIGHT
-        Palette.apply(this, mode, prefs.accent)
+        Palette.apply(this, mode, prefs.accent, prefs.variant)
         setTheme(if (light) R.style.Theme_ZusukiRider_Light else R.style.Theme_ZusukiRider)
         super.onCreate(savedInstanceState)
         ui = Ui(this)
@@ -145,6 +146,13 @@ class MainActivity : Activity() {
     fun setAccentChoice(key: String) {
         if (prefs.accent == key) return
         prefs.accent = key
+        recreate()
+    }
+
+    /** Switches the colour variant; the screen is rebuilt in it. */
+    fun setVariantChoice(key: String) {
+        if (prefs.variant == key) return
+        prefs.variant = key
         recreate()
     }
 
@@ -310,8 +318,36 @@ class MainActivity : Activity() {
 
     // ---- layout -------------------------------------------------------------
 
+    /** FrameLayout that observes horizontal swipes passively (never steals touches). */
+    private inner class SwipeFrame(ctx: android.content.Context) : FrameLayout(ctx) {
+        private var downX = 0f
+        private var downY = 0f
+
+        override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+            when (ev.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    downX = ev.x; downY = ev.y
+                }
+                android.view.MotionEvent.ACTION_UP -> {
+                    val dx = ev.x - downX
+                    val dy = ev.y - downY
+                    val threshold = ui.dp(64)
+                    if (currentTab != null && abs(dx) > abs(dy) * 1.8f && abs(dx) > threshold) {
+                        val tabs = Tab.entries
+                        val idx = tabs.indexOf(currentTab)
+                        val next = if (dx < 0) idx + 1 else idx - 1
+                        if (next in tabs.indices && next != idx) {
+                            ui.haptic(this); showTab(tabs[next])
+                        }
+                    }
+                }
+            }
+            return super.dispatchTouchEvent(ev)
+        }
+    }
+
     private fun buildRoot(): View {
-        content = FrameLayout(this)
+        content = SwipeFrame(this)
         tabBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             background = ui.rounded(Palette.NAV_BG, 24, Palette.BORDER)
@@ -327,14 +363,15 @@ class MainActivity : Activity() {
             val item = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setPadding(0, ui.dp(6), 0, ui.dp(6))
+                setPadding(0, ui.dp(8), 0, ui.dp(8))
+                minimumHeight = ui.dp(56)
                 isClickable = true
                 isFocusable = true
                 contentDescription = tab.label
                 background = ui.pressable(Palette.NAV_BG, 20)
-                addView(ui.icon(tab.icon, 22, Palette.MUTED), LinearLayout.LayoutParams(ui.dp(22), ui.dp(22)))
+                addView(ui.icon(tab.icon, 24, Palette.MUTED), LinearLayout.LayoutParams(ui.dp(24), ui.dp(24)))
                 addView(ui.text(tab.label, 11f, Palette.MUTED, Ui.Weight.MEDIUM).apply { gravity = Gravity.CENTER })
-                setOnClickListener { showTab(tab) }
+                setOnClickListener { ui.haptic(item); showTab(tab) }
             }
             tabBar.addView(item, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             tabViews += tab to item
@@ -364,12 +401,45 @@ class MainActivity : Activity() {
         val column = ui.vstack(14, *views).apply {
             setPadding(ui.dp(16), ui.dp(20), ui.dp(16), ui.dp(24))
         }
-        return ScrollView(this).apply {
-            isFillViewport = true
-            isVerticalScrollBarEnabled = false
-            addView(column)
+        val scroll = object : ScrollView(this) {
+            private var downY = 0f
+            private var pulled = 0f
+            init {
+                isFillViewport = true
+                isVerticalScrollBarEnabled = false
+                addView(column)
+                setOnTouchListener { _, ev ->
+                    when (ev.actionMasked) {
+                        android.view.MotionEvent.ACTION_DOWN -> {
+                            downY = ev.y; pulled = 0f
+                        }
+                        android.view.MotionEvent.ACTION_MOVE -> {
+                            if (scrollY == 0 && ev.y > downY) {
+                                pulled = (ev.y - downY).coerceAtMost(ui.dp(140).toFloat())
+                                alpha = 1f - (pulled / ui.dp(300))
+                                if (pulled > ui.dp(72) && !refreshing) {
+                                    refreshing = true
+                                    ui.haptic(this)
+                                    postDelayed({
+                                        refreshing = false
+                                        alpha = 1f
+                                        refreshScreen()
+                                    }, 300)
+                                }
+                            }
+                        }
+                        android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                            if (!refreshing) alpha = 1f
+                            pulled = 0f
+                        }
+                    }
+                    false
+                }
+            }
         }
+        return scroll
     }
+    private var refreshing = false
 
     private fun screen(key: String, make: () -> Screen): Screen = screens.getOrPut(key, make)
 
@@ -638,12 +708,24 @@ class MainActivity : Activity() {
     /** Suzuki Ride Connect is on the phone; it holds the dash and can cut ZuSuKi Rider off mid-ride. */
     fun rideConnectInstalled(): Boolean = isInstalled(RIDE_CONNECT_PKG)
 
+    /** The original Zuki Nav is still on the phone; it also talks to the dash over Bluetooth. */
+    fun zukiNavInstalled(): Boolean = isInstalled(ZUKI_NAV_PKG)
+
     /** Android's uninstall prompt for Suzuki Ride Connect, or its App Info page where that fails. */
     fun uninstallRideConnect() {
         try {
             startActivity(Intent(Intent.ACTION_DELETE, android.net.Uri.parse("package:$RIDE_CONNECT_PKG")))
         } catch (e: Exception) {
             openAppInfo(RIDE_CONNECT_PKG)
+        }
+    }
+
+    /** Android's uninstall prompt for the original Zuki Nav, or its App Info page where that fails. */
+    fun uninstallZukiNav() {
+        try {
+            startActivity(Intent(Intent.ACTION_DELETE, android.net.Uri.parse("package:$ZUKI_NAV_PKG")))
+        } catch (e: Exception) {
+            openAppInfo(ZUKI_NAV_PKG)
         }
     }
 
@@ -928,6 +1010,8 @@ class MainActivity : Activity() {
         private const val REQ_NOTIFICATIONS = 9
         private const val REQ_CONTACTS = 10
         const val RIDE_CONNECT_PKG = "suzuki.com.suzuki"
+        /** The original Zuki Nav app: same dash, same Bluetooth link — only one can talk to the dash. */
+        const val ZUKI_NAV_PKG = "com.th4rv4.zukinav"
         const val BIKE_FUEL = 0
         const val BIKE_THERMALS = 1
         const val BIKE_SERVICE = 2

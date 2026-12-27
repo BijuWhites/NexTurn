@@ -186,7 +186,7 @@ class TripsScreen(host: MainActivity) : Screen(host) {
         empty.text = when {
             starredOnly && all.isNotEmpty() -> "No starred trips. Star a trip to keep it; older trips are removed after 300 rides."
             !prefs.recordTrips -> "Trip recording is off. Turn on Record Trips in Settings."
-            else -> "No trips yet. Rides are saved when the dash is connected, from ignition on to ignition off."
+            else -> "No trips yet. Start riding — the app saves each ride automatically while connected."
         }
     }
 

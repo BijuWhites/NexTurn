@@ -224,6 +224,7 @@ object TripLog {
         val app = ctx.applicationContext
         TripStore.add(app, trip)
         in.zusuki.rider.backup.Backup.afterTrip(app)
+        if (prefs.rideSummaryNotif) TripNotifier.notifyRideSaved(app, trip)
         if (trip.startLat != null || trip.endLat != null) {
             Thread {
                 val withNames = trip.copy(

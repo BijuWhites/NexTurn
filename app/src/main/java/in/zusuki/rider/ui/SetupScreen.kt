@@ -124,6 +124,7 @@ class SetupScreen(host: MainActivity) : Screen(host) {
         val listener = host.hasListenerAccess()
         val maps = host.mapsInstalled()
         val rcInstalled = host.rideConnectInstalled()
+        val zukiInstalled = host.zukiNavInstalled()
         val contacts = host.hasContactsPermission()
 
         val paired = prefs.clusterAddress != null
@@ -167,6 +168,22 @@ class SetupScreen(host: MainActivity) : Screen(host) {
             ).apply {
                 // The reason in yellow while it's installed.
                 if (rcInstalled) ((getChildAt(1) as? LinearLayout)?.getChildAt(1) as? android.widget.TextView)?.setTextColor(Palette.WARN)
+            },
+            ui.row(
+                "Remove Zuki Nav",
+                if (zukiInstalled) "The original Zuki Nav is still installed. It talks to the same dash, so only one works at a time"
+                else "Not installed",
+                if (zukiInstalled) {
+                    ui.button("Uninstall", Ui.Btn.WARN, 36) { host.uninstallZukiNav() }.apply {
+                        textSize = 13f
+                        setPadding(ui.dp(12), 0, ui.dp(12), 0)
+                    }
+                } else {
+                    ui.text("Not Installed", 13f, Palette.OK)
+                },
+                ui.badge(if (zukiInstalled) Ui.Badge.Todo else Ui.Badge.Done),
+            ).apply {
+                if (zukiInstalled) ((getChildAt(1) as? LinearLayout)?.getChildAt(1) as? android.widget.TextView)?.setTextColor(Palette.WARN)
             },
         )
         checklist.addView(card)

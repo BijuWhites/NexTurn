@@ -36,7 +36,7 @@ private fun withAlpha(color: Int, alpha: Float) =
  * Speedometer: a 270° arc that fills through the three accent colours, with a
  * soft glow, and the speed in large digits. Null speed shows "--".
  */
-class SpeedGaugeView(ctx: Context) : View(ctx) {
+class SpeedGaugeView(private val ctx: Context) : View(ctx) {
 
     private val stroke = ctx.dpf(10f)
     private val track = strokePaint(stroke)
@@ -62,11 +62,15 @@ class SpeedGaugeView(ctx: Context) : View(ctx) {
         speed = kmh
         val target = (kmh ?: 0).toFloat()
         animator?.cancel()
-        animator = ValueAnimator.ofFloat(shown, target).apply {
-            duration = 450
-            interpolator = DecelerateInterpolator()
-            addUpdateListener { shown = it.animatedValue as Float; invalidate() }
-            start()
+        if (in.zusuki.rider.util.Prefs(ctx).reduceMotion) {
+            shown = target; invalidate()
+        } else {
+            animator = ValueAnimator.ofFloat(shown, target).apply {
+                duration = 450
+                interpolator = DecelerateInterpolator()
+                addUpdateListener { shown = it.animatedValue as Float; invalidate() }
+                start()
+            }
         }
         contentDescription = if (kmh == null) "Speed unknown" else "$kmh km/h"
     }

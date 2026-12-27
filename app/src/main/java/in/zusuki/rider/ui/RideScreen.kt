@@ -172,6 +172,7 @@ class RideScreen(host: MainActivity) : Screen(host) {
         reloadMonth()
         refresh()
         view.postDelayed(clockTick, 30_000)
+        view.post { CoachMarks.showIfNeeded(host, prefs) }
     }
 
     override fun onHide() {

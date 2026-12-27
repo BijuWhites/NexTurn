@@ -112,7 +112,7 @@ class DashPanel(private val host: MainActivity) {
             background = android.graphics.drawable.RippleDrawable(
                 android.content.res.ColorStateList.valueOf(Palette.RIPPLE), null, ui.rounded(android.graphics.Color.WHITE, 10),
             )
-            setOnClickListener { host.showFuel() }
+            setOnClickListener { ui.haptic(it); RefillSheet(host, null).show() }
         }
         content.addView(fuelRow)
         content.addView(reserveBanner, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = ui.dp(6) })
@@ -245,7 +245,18 @@ class DashPanel(private val host: MainActivity) {
             android.content.res.ColorStateList.valueOf(Palette.RIPPLE), null, ui.rounded(android.graphics.Color.WHITE, 12),
         )
         topRow.contentDescription = "Parked" + (p.place?.let { " near $it" } ?: "") + ". Opens walking directions in Google Maps."
-        topRow.setOnClickListener { openParked(p) }
+        topRow.setOnClickListener { ui.haptic(topRow); openParked(p) }
+        topRow.setOnLongClickListener {
+            ui.haptic(topRow)
+            val share = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(android.content.Intent.EXTRA_TEXT,
+                    "My bike is parked here: https://maps.google.com/?q=${p.lat},${p.lng}")
+            }
+            try { host.startActivity(android.content.Intent.createChooser(share, "Share Parked Location")) }
+            catch (_: Exception) { host.toast("No share app found") }
+            true
+        }
     }
 
     private fun openParked(p: in.zusuki.rider.trips.Parked) {
