@@ -4,6 +4,7 @@ import android.os.Handler
 import android.os.Looper
 import com.th4rv4.zukinav.protocol.ClusterIcon
 import com.th4rv4.zukinav.protocol.SuzukiFrames
+import com.th4rv4.zukinav.util.Clock
 import java.time.LocalTime
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -29,9 +30,15 @@ object NavRepository {
     @Volatile var current: NavSnapshot? = null
         private set
 
+    val countdown = TurnCountdown()
+
+    /** Metres to the turn: what Maps says, or counted down from what it last said. */
+    fun metersToTurn(s: NavSnapshot): Double? = s.metersToTurn ?: countdown.metersToTurn(Clock.now())
+
     private val listeners = CopyOnWriteArrayList<(NavSnapshot?) -> Unit>()
     private val main = Handler(Looper.getMainLooper())
     private val endRunnable = Runnable {
+        countdown.clear()
         current = null
         listeners.forEach { it(null) }
     }

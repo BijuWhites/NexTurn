@@ -441,6 +441,7 @@ class MapsNavListener : NotificationListenerService() {
         )
         val toTurn = parsed.metersToTurn ?: barToTurn
         val remaining = parsed.remainingMeters ?: barRemaining
+        NavRepository.countdown.onMaps(toTurn, parsed.instruction, barRemaining, Clock.now())
 
         var source = "none"
         var icon: ClusterIcon? = null

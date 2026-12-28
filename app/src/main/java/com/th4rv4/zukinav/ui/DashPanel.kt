@@ -9,6 +9,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.th4rv4.zukinav.R
 import com.th4rv4.zukinav.fuel.Range
+import com.th4rv4.zukinav.nav.NavRepository
 import com.th4rv4.zukinav.nav.NavSnapshot
 import com.th4rv4.zukinav.protocol.BikeData
 import com.th4rv4.zukinav.protocol.EngineState
@@ -172,9 +173,10 @@ class DashPanel(private val host: MainActivity) {
         this.syncedAt.contentDescription = syncedAt?.let { "Last synced " + it.replace('\n', ' ') }
 
         val art = nav?.let { TurnArt.of(it.icon) }
-        turn.set(art, nav?.metersToTurn)
+        val toTurn = nav?.let { NavRepository.metersToTurn(it) }
+        turn.set(art, toTurn)
         turn.contentDescription = nav?.icon?.label ?: "No route"
-        distance.text = nav?.metersToTurn?.let { formatDistance(it) } ?: "--"
+        distance.text = toTurn?.let { formatDistance(it) } ?: "--"
         distance.setTextColor(if (nav == null) Palette.MUTED else Palette.TEXT)
         val text = when {
             nav == null -> "Start a route in Google Maps"

@@ -579,6 +579,7 @@ class DashService : Service(), ClusterLink.Listener {
         // Link health runs on real time, not ride time (which Zuki Sim can skip ahead).
         lastReadingAt = SystemClock.elapsedRealtime()
         com.th4rv4.zukinav.motion.MotionRecorder.onDash(data.speedKmh)
+        NavRepository.countdown.onSpeed(data.speedKmh, Clock.now())
         TripLog.onReading(this, data)
         com.th4rv4.zukinav.trips.Parking.onSpeed(this, data.speedKmh)
         data.fuelBars?.let { bars -> FuelStore.onReading(this, data.odoKm, bars)?.let { askAboutRefill(it) } }
@@ -952,7 +953,7 @@ class DashService : Service(), ClusterLink.Listener {
     private fun navFrame(nav: NavSnapshot, model: ClusterModel): ByteArray =
         SuzukiFrames.navigation(
             iconId = model.adjustIcon((nav.icon ?: ClusterIcon.STRAIGHT).id),
-            toTurn = nav.metersToTurn?.let { DashDistance.fromMeters(it, roundDownTo10 = true) } ?: DashDistance.ZERO,
+            toTurn = NavRepository.metersToTurn(nav)?.let { DashDistance.fromMeters(it, roundDownTo10 = true) } ?: DashDistance.ZERO,
             eta = SuzukiFrames.etaField(nav.eta),
             remaining = nav.remainingMeters?.let { DashDistance.fromMeters(it) } ?: DashDistance.ZERO,
             status = nav.status,
