@@ -58,6 +58,7 @@ class TripDetailScreen(host: MainActivity, private val id: Long) : Screen(host) 
     // Route map: the line, its colour choice and legend, and Open In Google Maps.
     private val routeMap = RouteView(ui.ctx)
     private var route: List<RoutePoint> = emptyList()
+    private var played = false
     private val legendLow = ui.text("Slow", 11f, Palette.MUTED)
     private val legendHigh = ui.text("Fast", 11f, Palette.MUTED)
     private val legendBar = View(ui.ctx)
@@ -298,6 +299,11 @@ class TripDetailScreen(host: MainActivity, private val id: Long) : Screen(host) 
         routeCard.visibility = if (has) View.VISIBLE else View.GONE
         mapsCard.visibility = if (has) View.VISIBLE else View.GONE
         showRoute()
+        // Once per visit: not again when the app is only brought back to the front.
+        if (!played) {
+            played = true
+            routeMap.play()
+        }
     }
 
     /** Speed / Engine Temp / (Motion) / Plain, for the modes this ride has. */
@@ -313,6 +319,7 @@ class TripDetailScreen(host: MainActivity, private val id: Long) : Screen(host) 
         return ui.segmented(names, modes.indexOf(shownMode()).coerceAtLeast(0), fill = true) {
             prefs.routeColours = modes[it]
             showRoute()
+            routeMap.play()
         }
     }
 
@@ -326,6 +333,7 @@ class TripDetailScreen(host: MainActivity, private val id: Long) : Screen(host) 
         map.events = if (m == null) emptyList() else com.th4rv4.zukinav.motion.RideMotion.events(motionLines)
         map.maxLeft = m?.leftDeg ?: 0.0
         map.maxRight = m?.rightDeg ?: 0.0
+        map.maxEngineC = trip()?.maxEngineC
     }
 
     private fun showRoute() {
@@ -346,6 +354,7 @@ class TripDetailScreen(host: MainActivity, private val id: Long) : Screen(host) 
     private fun showFullMap() {
         val full = RouteView(ui.ctx, zoomable = true).apply { set(route, shownMode(), prefs.engineWarmC, prefs.engineHotC) }
         motionOn(full)
+        full.stops = routeMap.stops
         val dialog = android.app.Dialog(host, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
         val close = ui.text("✕", 22f, android.graphics.Color.WHITE).apply {
             background = ui.rounded(android.graphics.Color.argb(200, 11, 11, 13), 22)

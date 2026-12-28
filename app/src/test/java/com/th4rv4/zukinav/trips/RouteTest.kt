@@ -51,4 +51,21 @@ class RouteTest {
         val pts = listOf(p(1.0, 1.0, 1_000), p(1.0, 1.1, 50_000), p(1.0, 1.2, 200_000))
         assertEquals(2, Route.trim(pts, 1_000, 55_000).size)
     }
+
+    @Test fun paceFollowsTheRideButSkipsWaits() {
+        // 1 s, 1 s, a three-minute red light, 2 s.
+        val at = listOf(0L, 1_000L, 2_000L, 182_000L, 184_000L)
+        val t = Route.pace(at.mapIndexed { i, ms -> p(28.0 + i * 0.001, 77.0, ms) })
+        assertEquals(0f, t.first(), 0f)
+        assertEquals(1f, t.last(), 0f)
+        assertEquals(0.125f, t[1], 0.001f)
+        assertEquals(0.75f, t[3], 0.001f)
+        assertEquals(0, Route.pace(emptyList()).size)
+    }
+
+    @Test fun hottestSkipsPointsWithoutAReading() {
+        val pts = listOf(60, null, 88, 80).mapIndexed { i, c -> RoutePoint(28.0, 77.0, i.toLong(), 30, c) }
+        assertEquals(2, Route.hottest(pts))
+        assertEquals(-1, Route.hottest(pts.map { it.copy(engineC = null) }))
+    }
 }

@@ -1,5 +1,6 @@
 package com.th4rv4.zukinav.ui
 
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
@@ -21,7 +22,8 @@ import com.th4rv4.zukinav.util.Prefs
  * A ride's route on a plain dark background, Strava style: coloured by
  * speed, by engine temperature, by lean (with hard braking and launches
  * marked), or in the accent colour. [zoomable] lets
- * the full-screen view pinch, pan and double-tap to reset.
+ * the full-screen view pinch, pan and double-tap to reset, and [play] draws
+ * the route from start to finish at the pace it was ridden.
  */
 class RouteView(ctx: Context, private val thumbnail: Boolean = false, private val zoomable: Boolean = false) : View(ctx) {
 
@@ -45,6 +47,7 @@ class RouteView(ctx: Context, private val thumbnail: Boolean = false, private va
         strokeJoin = Paint.Join.ROUND
     }
     private val dot = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val leader = Paint(Paint.ANTI_ALIAS_FLAG)
     private val label = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; textSize = 11 * d }
     private val pill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val path = Path()
@@ -85,7 +88,62 @@ class RouteView(ctx: Context, private val thumbnail: Boolean = false, private va
         this.warmC = warmC
         this.hotC = hotC
         contentDescription = if (points.size < 2) "No route recorded" else "Route of this ride"
+        pace = Route.pace(points)
+        colours = null
         invalidate()
+    }
+
+    /** When each point is reached while the route draws itself, 0 to 1. */
+    private var pace = FloatArray(0)
+    /** The colour of each stretch, worked out once per ride and view instead of on every frame. */
+    private var colours: IntArray? = null
+    /** How long the route has been drawing itself, in ms; null when it is all there. */
+    private var drawing: Float? = null
+    private var player: ValueAnimator? = null
+
+    /** Draws the route from start to finish; the pins pop up as the line reaches them. */
+    fun play() {
+        player?.cancel()
+        if (points.size < 2) { drawing = null; return }
+        val all = DRAW_MS + POP_MS
+        drawing = 0f
+        player = ValueAnimator.ofFloat(0f, all).apply {
+            duration = all.toLong()
+            interpolator = null
+            addUpdateListener {
+                val ms = it.animatedValue as Float
+                drawing = ms.takeIf { ms < all }
+                invalidate()
+            }
+            start()
+        }
+        invalidate()
+    }
+
+    override fun onDetachedFromWindow() {
+        player?.cancel()
+        player = null
+        drawing = null
+        super.onDetachedFromWindow()
+    }
+
+    /** How far point [i]'s pin has popped up: 0 hidden, a little past 1, then 1. */
+    private fun pop(i: Int): Float {
+        val ms = drawing ?: return 1f
+        val x = (ms - (pace.getOrNull(i) ?: 0f) * DRAW_MS) / POP_MS
+        if (x <= 0f) return 0f
+        if (x >= 1f) return 1f
+        val y = x - 1f
+        return 1f + 2.7f * y * y * y + 1.7f * y * y
+    }
+
+    /** Runs [draw] grown to [size] around ([x], [y]). */
+    private inline fun popped(canvas: Canvas, size: Float, x: Float, y: Float, draw: () -> Unit) {
+        if (size <= 0f) return
+        canvas.save()
+        canvas.scale(size, size, x, y)
+        draw()
+        canvas.restore()
     }
 
     /** Where the trip stopped, drawn as amber dots. */
@@ -96,7 +154,7 @@ class RouteView(ctx: Context, private val thumbnail: Boolean = false, private va
 
     /** The ride's lean once a second (time, degrees, right positive), for the Motion colouring. */
     var leans: List<Pair<Long, Double>> = emptyList()
-        set(v) { field = v; invalidate() }
+        set(v) { field = v; colours = null; invalidate() }
 
     /** Hard brakings and launches, marked B and A in the Motion view. */
     var events: List<RideMotion.Event> = emptyList()
@@ -105,6 +163,9 @@ class RouteView(ctx: Context, private val thumbnail: Boolean = false, private va
     /** The held max lean each side, written on the Max L / Max R pins. */
     var maxLeft = 0.0
     var maxRight = 0.0
+
+    /** The ride's highest engine temperature, written on the Max pin in the Thermals view. */
+    var maxEngineC: Int? = null
 
     /** Lean at [at], from the nearest reading within 2 s; null when nothing was measured then. */
     private fun leanAt(at: Long): Double? {
@@ -163,9 +224,31 @@ class RouteView(ctx: Context, private val thumbnail: Boolean = false, private va
         if (zoomable) view.mapPoints(pts)
 
         val w = (if (thumbnail) 3f else 4f) * d
+        // While it draws itself: the last point reached, and where the tip is on the way to the next.
+        val at = drawing?.let { (it / DRAW_MS).coerceAtMost(1f) } ?: 1f
+        var end = xy.size - 1
+        if (at < 1f) {
+            end = 0
+            while (end < xy.size - 2 && pace[end + 1] <= at) end++
+        }
+        val part = if (at < 1f) ((at - pace[end]) / (pace[end + 1] - pace[end]).coerceAtLeast(1e-6f)).coerceIn(0f, 1f) else 0f
+        val next = (end + 1).coerceAtMost(xy.size - 1)
+        val tipX = pts[2 * end] + (pts[2 * next] - pts[2 * end]) * part
+        val tipY = pts[2 * end + 1] + (pts[2 * next + 1] - pts[2 * end + 1]) * part
+
+        if (at < 1f) {
+            // The rest of the route, faint, so the map is never empty.
+            path.reset()
+            path.moveTo(pts[0], pts[1])
+            for (i in 1 until xy.size) path.lineTo(pts[2 * i], pts[2 * i + 1])
+            line.strokeWidth = w
+            line.color = if (Palette.isLight) Color.argb(28, 0, 0, 0) else Color.argb(24, 255, 255, 255)
+            canvas.drawPath(path, line)
+        }
         path.reset()
         path.moveTo(pts[0], pts[1])
-        for (i in 1 until xy.size) path.lineTo(pts[2 * i], pts[2 * i + 1])
+        for (i in 1..end) path.lineTo(pts[2 * i], pts[2 * i + 1])
+        path.lineTo(tipX, tipY)
         if (!thumbnail) {
             shadow.strokeWidth = w + 3 * d
             canvas.drawPath(path, shadow)
@@ -176,15 +259,14 @@ class RouteView(ctx: Context, private val thumbnail: Boolean = false, private va
             line.color = Palette.ACCENT
             canvas.drawPath(path, line)
         } else {
-            val top = (points.maxOf { it.speedKmh }).coerceAtLeast(30)
-            for (i in 1 until xy.size) {
-                val p = points[i]
-                line.color = when {
-                    motion -> leanAt(p.at)?.let { leanColor(kotlin.math.abs(it)) } ?: Palette.MUTED
-                    mode == Prefs.ROUTE_SPEED -> speedColor(p.speedKmh, top)
-                    else -> engineColor(p.engineC)
-                }
+            val c = colours ?: stretchColours(motion).also { colours = it }
+            for (i in 1..end) {
+                line.color = c[i]
                 canvas.drawLine(pts[2 * i - 2], pts[2 * i - 1], pts[2 * i], pts[2 * i + 1], line)
+            }
+            if (at < 1f) {
+                line.color = c[next]
+                canvas.drawLine(pts[2 * end], pts[2 * end + 1], tipX, tipY, line)
             }
         }
         if (thumbnail) return
@@ -195,17 +277,24 @@ class RouteView(ctx: Context, private val thumbnail: Boolean = false, private va
         canvas.drawCircle(pts[0], pts[1], r + 2 * d, dot)
         dot.color = Palette.OK
         canvas.drawCircle(pts[0], pts[1], r, dot)
-        val ex = pts[pts.size - 2]
-        val ey = pts[pts.size - 1]
-        dot.color = Color.rgb(18, 19, 24)
-        canvas.drawCircle(ex, ey, r + 2 * d, dot)
-        dot.color = Color.WHITE
-        canvas.drawCircle(ex, ey, r, dot)
-        dot.color = Color.rgb(18, 19, 24)
-        canvas.drawCircle(ex, ey, r * 0.4f, dot)
+        if (at < 1f) {
+            dot.color = Color.argb(70, 255, 255, 255)
+            canvas.drawCircle(tipX, tipY, r + 3 * d, dot)
+            dot.color = Color.WHITE
+            canvas.drawCircle(tipX, tipY, r * 0.75f, dot)
+        } else {
+            val ex = pts[pts.size - 2]
+            val ey = pts[pts.size - 1]
+            dot.color = Color.rgb(18, 19, 24)
+            canvas.drawCircle(ex, ey, r + 2 * d, dot)
+            dot.color = Color.WHITE
+            canvas.drawCircle(ex, ey, r, dot)
+            dot.color = Color.rgb(18, 19, 24)
+            canvas.drawCircle(ex, ey, r * 0.4f, dot)
+        }
 
-        // Stops of a merged trip.
-        if (stops.isNotEmpty()) {
+        // Stops of a merged trip, once the route is drawn.
+        if (stops.isNotEmpty() && at >= 1f) {
             // Same flat projection as the route itself.
             val lat0 = (points.minOf { it.lat } + points.maxOf { it.lat }) / 2
             val k = Math.cos(Math.toRadians(lat0)) * 111_320.0
@@ -229,85 +318,140 @@ class RouteView(ctx: Context, private val thumbnail: Boolean = false, private va
             return
         }
 
-        // Top speed marker.
-        val f = Route.fastest(points)
-        if (f >= 0 && points[f].speedKmh > 0) {
-            val fx = pts[2 * f]
-            val fy = pts[2 * f + 1]
-            val text = "${points[f].speedKmh} km/h"
-            label.textSize = 11 * d
-            val tw = label.measureText(text)
-            val by = (fy - 14 * d).coerceAtLeast(14 * d)
-            val box = RectF(fx - tw / 2 - 8 * d, by - 12 * d, fx + tw / 2 + 8 * d, by + 6 * d)
-            pill.color = Color.argb(210, 11, 11, 13)
-            canvas.drawRoundRect(box, 9 * d, 9 * d, pill)
-            label.color = Color.rgb(255, 138, 138)
-            canvas.drawText(text, fx, by + 1 * d, label)
-            dot.color = Color.rgb(255, 138, 138)
-            canvas.drawCircle(fx, fy, 3 * d, dot)
+        // Where the engine was hottest in the Thermals view, else the top speed.
+        val hot = mode == Prefs.ROUTE_ENGINE && hasEngine()
+        val f = if (hot) Route.hottest(points) else Route.fastest(points)
+        if (f >= 0 && (hot || points[f].speedKmh > 0)) {
+            val text = if (hot) "Max ${maxEngineC ?: points[f].engineC} °C" else "Top ${points[f].speedKmh} km/h"
+            val tint = if (hot) engineColor(points[f].engineC) else SPEED_COLORS.last()
+            drawMarks(canvas, listOf(Mark(pts[2 * f], pts[2 * f + 1], pop(f), tint, null, text)))
         }
     }
 
-    /** Max L and Max R where the deepest lean each side was, and B / A pins at hard brakings and launches. */
+    /** The colour of the stretch ending at each point, for the view being shown. */
+    private fun stretchColours(motion: Boolean): IntArray {
+        val top = (points.maxOf { it.speedKmh }).coerceAtLeast(30)
+        return IntArray(points.size) { i ->
+            val p = points[i]
+            when {
+                motion -> leanAt(p.at)?.let { leanColor(kotlin.math.abs(it)) } ?: Palette.MUTED
+                mode == Prefs.ROUTE_SPEED -> speedColor(p.speedKmh, top)
+                else -> engineColor(p.engineC)
+            }
+        }
+    }
+
+    /** One marked place: a dot on the route and the label its line leads to. */
+    private class Mark(val x: Float, val y: Float, val pop: Float, val color: Int, val letter: String?, val text: String)
+
+    /**
+     * Max L and Max R where the deepest lean each side was, and hard brakings
+     * (B) and launches (A).
+     */
     private fun drawMotionMarks(canvas: Canvas, pts: FloatArray, s: Double, ox: Double, oy: Double) {
-        val left = leans.filter { it.second < 0 }.minByOrNull { it.second }
-        val right = leans.filter { it.second > 0 }.maxByOrNull { it.second }
-        left?.let { pin(canvas, pts, indexAt(it.first), "Max L ${maxLeft.toInt()}°", toLeft = true) }
-        right?.let { pin(canvas, pts, indexAt(it.first), "Max R ${maxRight.toInt()}°", toLeft = false) }
+        val marks = ArrayList<Mark>()
+        fun lean(at: Long, text: String) {
+            val i = indexAt(at)
+            marks += Mark(pts[2 * i], pts[2 * i + 1], pop(i), LEAN_COLORS.last(), null, text)
+        }
+        leans.filter { it.second < 0 }.minByOrNull { it.second }?.let { lean(it.first, "Max L ${maxLeft.toInt()}°") }
+        leans.filter { it.second > 0 }.maxByOrNull { it.second }?.let { lean(it.first, "Max R ${maxRight.toInt()}°") }
 
-        // Only those whose place was kept.
-        val events = this.events.filter { it.lat != null && it.lng != null }
-        if (events.isEmpty()) return
-        val lat0 = (points.minOf { it.lat } + points.maxOf { it.lat }) / 2
-        val k = Math.cos(Math.toRadians(lat0)) * 111_320.0
-        val ep = FloatArray(events.size * 2)
-        events.forEachIndexed { i, e ->
-            ep[2 * i] = (e.lng!! * k * s + ox).toFloat()
-            ep[2 * i + 1] = (-e.lat!! * 111_320.0 * s + oy).toFloat()
+        // Only those whose place was kept, hardest first: on a very busy ride the mildest get a dot but no label.
+        val events = this.events.filter { it.lat != null && it.lng != null }.sortedByDescending { kotlin.math.abs(it.g) }
+        if (events.isNotEmpty()) {
+            val lat0 = (points.minOf { it.lat } + points.maxOf { it.lat }) / 2
+            val k = Math.cos(Math.toRadians(lat0)) * 111_320.0
+            val ep = FloatArray(events.size * 2)
+            events.forEachIndexed { i, e ->
+                ep[2 * i] = (e.lng!! * k * s + ox).toFloat()
+                ep[2 * i + 1] = (-e.lat!! * 111_320.0 * s + oy).toFloat()
+            }
+            if (zoomable) view.mapPoints(ep)
+            events.forEachIndexed { i, e ->
+                marks += Mark(
+                    ep[2 * i], ep[2 * i + 1], pop(indexAt(e.at)),
+                    if (e.braking) Color.rgb(255, 90, 110) else Color.rgb(52, 199, 120),
+                    if (e.braking) "B" else "A", e.speedText.orEmpty(),
+                )
+            }
         }
-        if (zoomable) view.mapPoints(ep)
-        val r = 10 * d
-        label.textSize = 11 * d
-        label.typeface = android.graphics.Typeface.DEFAULT_BOLD
-        events.forEachIndexed { i, e ->
-            val x = ep[2 * i]; val y = ep[2 * i + 1]
-            dot.color = Color.WHITE
-            canvas.drawCircle(x, y, r + 2 * d, dot)
-            dot.color = if (e.braking) Color.rgb(255, 90, 110) else Color.rgb(52, 199, 120)
-            canvas.drawCircle(x, y, r, dot)
-            label.color = Color.WHITE
-            canvas.drawText(if (e.braking) "B" else "A", x, y + 4 * d, label)
-            e.speedText?.let { speedPill(canvas, x, y, it) }
-        }
+        drawMarks(canvas, marks)
+    }
+
+    /**
+     * Drawn like a labelled diagram: small dots on the route, labels down both
+     * sides, a line from each to its dot. The ones that matter most come first.
+     */
+    private fun drawMarks(canvas: Canvas, all: List<Mark>) {
+        // Zoomed in, only what is on the screen.
+        val marks = all.filter { it.x >= 0 && it.x <= width && it.y >= 0 && it.y <= height }
+
+        // Measured in the same font it is drawn in: some phones swap the system font in only when one is set.
         label.typeface = android.graphics.Typeface.DEFAULT
+        label.textSize = 11 * d
+        val edge = 6 * d
+        val half = 10 * d
+        val widths = marks.map { labelWidth(it) }
+        val places = LabelColumns.place(
+            marks.mapIndexed { i, m -> LabelColumns.Spot(m.x - edge, m.y, widths[i]) },
+            width = width - 2 * edge,
+            // Clear of the close button and hint in full screen, and of Expand on the card.
+            top = if (zoomable) 92 * d else 4 * d,
+            bottomLeft = height - (if (zoomable) 60 * d else 4 * d),
+            bottomRight = height - (if (zoomable) 60 * d else 48 * d),
+            step = 26 * d,
+            line = 14 * d,
+        )
+
+        // All the lines first, then the dots, then the labels, so nothing is crossed out.
+        leader.strokeWidth = 1.2f * d
+        marks.forEachIndexed { i, m ->
+            val p = places[i] ?: return@forEachIndexed
+            val lx = if (p.left) edge + widths[i] else width - edge - widths[i]
+            val f = m.pop.coerceAtMost(1f)
+            leader.color = m.color
+            leader.alpha = 200
+            if (f > 0f) canvas.drawLine(m.x, m.y, m.x + (lx - m.x) * f, m.y + (p.y - m.y) * f, leader)
+        }
+        for (m in marks) popped(canvas, m.pop, m.x, m.y) {
+            dot.color = Color.WHITE
+            canvas.drawCircle(m.x, m.y, 5.5f * d, dot)
+            dot.color = m.color
+            canvas.drawCircle(m.x, m.y, 4 * d, dot)
+        }
+        marks.forEachIndexed { i, m ->
+            val p = places[i] ?: return@forEachIndexed
+            val left = if (p.left) edge else width - edge - widths[i]
+            val box = RectF(left, p.y - half, left + widths[i], p.y + half)
+            popped(canvas, m.pop, if (p.left) box.right else box.left, p.y) { drawLabel(canvas, m, box) }
+        }
     }
 
-    /** "73 → 27 km/h in 4 s" beside a hard braking or launch pin, on whichever side has room. */
-    private fun speedPill(canvas: Canvas, x: Float, y: Float, text: String) {
-        label.textSize = 11 * d
-        val w = label.measureText(text) + 16 * d
-        val bx = if (x + 14 * d + w <= width) x + 14 * d else (x - 14 * d - w).coerceAtLeast(2 * d)
-        val box = RectF(bx, y - 11 * d, bx + w, y + 9 * d)
-        pill.color = Color.argb(220, 11, 11, 13)
-        canvas.drawRoundRect(box, 10 * d, 10 * d, pill)
-        label.color = Color.WHITE
-        canvas.drawText(text, box.centerX(), y + 3 * d, label)
+    private fun labelWidth(m: Mark): Float {
+        val text = if (m.text.isEmpty()) 0f else label.measureText(m.text) + 14 * d
+        // A letter alone is a round badge.
+        return if (m.letter == null) text + 2 * d else 20 * d + (if (text > 0f) text - 4 * d else 0f)
     }
 
-    private fun pin(canvas: Canvas, pts: FloatArray, i: Int, text: String, toLeft: Boolean) {
-        val x = pts[2 * i]; val y = pts[2 * i + 1]
-        dot.color = Color.WHITE
-        canvas.drawCircle(x, y, 7 * d, dot)
-        dot.color = LEAN_COLORS.last()
-        canvas.drawCircle(x, y, 5 * d, dot)
-        label.textSize = 11 * d
-        val tw = label.measureText(text)
-        val bx = if (toLeft) (x - 12 * d - tw - 16 * d).coerceAtLeast(2 * d) else (x + 12 * d).coerceAtMost(width - tw - 18 * d)
-        val box = RectF(bx, y - 11 * d, bx + tw + 16 * d, y + 9 * d)
-        pill.color = Color.argb(220, 11, 11, 13)
-        canvas.drawRoundRect(box, 10 * d, 10 * d, pill)
+    /** A dark pill filling [box]: the letter in its colour, then the text. */
+    private fun drawLabel(canvas: Canvas, m: Mark, box: RectF) {
+        val r = box.height() / 2
+        pill.color = Color.argb(235, 11, 11, 13)
+        canvas.drawRoundRect(box, r, r, pill)
         label.color = Color.WHITE
-        canvas.drawText(text, box.centerX(), y + 3 * d, label)
+        label.textSize = 11 * d
+        val base = box.centerY() + 4 * d
+        var from = box.left
+        if (m.letter != null) {
+            dot.color = m.color
+            canvas.drawCircle(box.left + r, box.centerY(), r - 2 * d, dot)
+            label.typeface = android.graphics.Typeface.DEFAULT_BOLD
+            canvas.drawText(m.letter, box.left + r, base, label)
+            label.typeface = android.graphics.Typeface.DEFAULT
+            from = box.left + 2 * r - 4 * d
+        }
+        if (m.text.isNotEmpty()) canvas.drawText(m.text, (from + box.right) / 2, base, label)
     }
 
     private fun drawGrid(canvas: Canvas) {
@@ -330,6 +474,10 @@ class RouteView(ctx: Context, private val thumbnail: Boolean = false, private va
     }
 
     companion object {
+        /** The whole route draws itself in this long, and each pin then takes [POP_MS] to pop up. */
+        private const val DRAW_MS = 1_500f
+        private const val POP_MS = 280f
+
         /** Slow to fast: blue, green, amber, red. Also used for the legend. */
         val SPEED_COLORS = intArrayOf(Color.rgb(63, 182, 255), Color.rgb(95, 211, 141), Color.rgb(245, 184, 74), Color.rgb(255, 107, 107))
 
