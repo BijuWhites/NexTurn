@@ -13,8 +13,10 @@ import android.content.Context
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
+import com.th4rv4.zukinav.protocol.ClusterModels
 import com.th4rv4.zukinav.protocol.SuzukiFrames
 import com.th4rv4.zukinav.util.AppLog
+import com.th4rv4.zukinav.util.LogPrivacy
 import java.util.UUID
 
 /**
@@ -108,12 +110,12 @@ class ClusterLink(private val context: Context, private val listener: Listener) 
         val device = try {
             adapter.getRemoteDevice(address)
         } catch (e: IllegalArgumentException) {
-            AppLog.d("BLE", "Bad address $address")
+            AppLog.d("BLE", "Bad address saved for the bike")
             setState(State.DISCONNECTED)
             return
         }
         deviceName = device.name
-        AppLog.d("BLE", "Connecting to ${device.name ?: "?"} ($address)${if (background) ", waiting for it to appear" else ""}")
+        AppLog.d("BLE", "Connecting to ${LogPrivacy.bikeName(device.name)} (${ClusterModels.fromBleName(device.name).displayName})${if (background) ", waiting for it to appear" else ""}")
         setState(State.CONNECTING)
         // autoConnect=true lets Android connect whenever the bike powers on,
         // without us polling; it is slower for a device that is already there.

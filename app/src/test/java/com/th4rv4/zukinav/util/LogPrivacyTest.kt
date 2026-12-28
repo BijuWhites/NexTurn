@@ -55,4 +55,16 @@ class LogPrivacyTest {
         val plain = "10:00:00.000 [BLE] Connected (status 0), requesting MTU 250"
         assertEquals(plain, LogPrivacy.scrubOld(plain))
     }
+
+    @Test fun theBikeItselfStaysOut() {
+        assertEquals("SBM21…", LogPrivacy.bikeName("SBM21A1B2C3D"))
+        assertEquals("?", LogPrivacy.bikeName(null))
+        assertEquals(
+            "10:00:00.000 [BLE] Connecting to SCS11…, waiting for it to appear",
+            LogPrivacy.scrubOld("10:00:00.000 [BLE] Connecting to SCS11A1B2C3D (12:34:56:AB:CD:EF), waiting for it to appear"),
+        )
+        assertEquals("[BLE] Connecting to ?", LogPrivacy.scrubOld("[BLE] Connecting to ? (12:34:56:AB:CD:EF)"))
+        // Already clean: nothing changes.
+        assertEquals("[BLE] Connecting to SBM21…", LogPrivacy.scrubOld("[BLE] Connecting to SBM21…"))
+    }
 }

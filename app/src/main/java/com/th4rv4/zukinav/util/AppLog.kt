@@ -169,8 +169,8 @@ object AppLog {
      * other line for debugging.
      */
     private fun scrubOnce(d: File) {
-        // v2: also the dash hello, which carried the rider's name.
-        val done = File(d, ".private-v2")
+        // v2: also the dash hello, which carried the rider's name. v3: also the bike's own Bluetooth name and address.
+        val done = File(d, ".private-v3")
         if (done.exists()) return
         d.listFiles { f -> f.name.startsWith("log-") && f.name.endsWith(".txt") }?.forEach { f ->
             try {
