@@ -273,8 +273,8 @@ Cluster `SBM21`:
   Icons 47 to 64 are not drawn, including the right-hand-traffic
   roundabouts (47–52).
 - Switching the ignition off ends the link with status 19.
-- Nav status (byte 23) each shows its own text on the bottom line, tested
-  with the Dash Test Protocol Test: `0` SEARCHING NETWORK, `2` RE-ROUTING,
+- Nav status (byte 23) each shows its own text on the bottom line, as
+  tried on a Gixxer SF 250: `0` SEARCHING NETWORK, `2` RE-ROUTING,
   `3` VIA POINT, `4` SEARCHING GPS SIGNAL, `5` DESTINATION REACHED, `6`
   SEARCHING INTERNET. `2`, `4` and `6` swap the turn arrow for the "!"
   placeholder; `3` and `5` keep the arrow.

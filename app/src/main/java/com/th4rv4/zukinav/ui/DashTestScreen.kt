@@ -10,12 +10,12 @@ import com.th4rv4.zukinav.ble.ClusterLink
 import com.th4rv4.zukinav.protocol.ClusterIcon
 import com.th4rv4.zukinav.protocol.ClusterModels
 import com.th4rv4.zukinav.service.DashService
-import com.th4rv4.zukinav.util.CodeMarks
 import com.th4rv4.zukinav.util.IconMarks
 
 /**
  * Shows any turn icon on the dash and lets the rider mark whether it looked
- * right. Results are saved and can be shared.
+ * right. Results are saved and can be shared. Also a call or message, to see
+ * that they come up.
  */
 class DashTestScreen(host: MainActivity) : Screen(host) {
 
@@ -33,17 +33,6 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
     private val countsText = ui.text("", 12f, Palette.MUTED)
     private val cells = ArrayList<TextView>()
     private val cycleButton: Button = ui.button("Cycle All", Ui.Btn.SECONDARY) { toggleCycle() }
-
-    // Protocol Test: nav status and message app codes the Suzuki apps send.
-    private var statusPick = 2
-    private var appPick = 2
-    private var lastCode: String? = null
-    private val statusHint = ui.text("", 12f, Palette.MUTED)
-    private val codeMarkText = ui.text("Send a code, then mark what the dash did", 13f, Palette.MUTED).apply { gravity = Gravity.CENTER }
-
-    private val textTurn = textInput("HI", 4)
-    private val textEta = textInput("RIDER", 6)
-    private val textLeft = textInput("ABC1", 4)
 
     override val view: View
 
@@ -130,103 +119,22 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
             radiusDp = 22,
         )
 
-        val textCard = ui.card(
-            LinearLayout(ui.ctx).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                addView(ui.text("Text Test", 15f, Palette.TEXT, Ui.Weight.MEDIUM),
-                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-                addView(ui.text("Shown for 15 s", 12f, Palette.MUTED))
-            },
-            ui.text("Puts your text in the three number spots under the arrow. Numbers go in the way navigation sends them (50 as 0050); unused places in text show as *.", 12f, Palette.MUTED),
-            ui.hstack(
-                8,
-                ui.vstack(4, cap("Distance"), textTurn),
-                ui.vstack(4, cap("ETA"), textEta),
-                ui.vstack(4, cap("Remaining"), textLeft),
-                weighted = true,
-            ),
-            ui.button("Send Text", Ui.Btn.PRIMARY, 48) { sendText() },
-            gapDp = 12,
-            radiusDp = 22,
-        )
-
         val alertCard = ui.card(
-            LinearLayout(ui.ctx).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                addView(ui.text("Alert Test", 15f, Palette.TEXT, Ui.Weight.MEDIUM),
-                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-                addView(ui.text("Shown for about 10 s", 12f, Palette.MUTED))
-            },
-            ui.text("Shows the engine alerts on the dash's message screen, the way they come up on a ride.", 12f, Palette.MUTED),
+            ui.text("Calls & Messages", 15f, Palette.TEXT, Ui.Weight.MEDIUM),
+            ui.text("Shows one from \"Zuki Test\" on the dash, the way a real one comes up. Calls end after 8 s.", 12f, Palette.MUTED),
             ui.hstack(
                 8,
-                ui.button("Warmed Up", Ui.Btn.SECONDARY, 48) { testAlert(overheat = false) },
-                ui.button("Engine Hot", Ui.Btn.SECONDARY, 48) { testAlert(overheat = true) },
+                ui.button("Phone Call", Ui.Btn.SECONDARY, 48) { testAlert(call = true, whatsapp = false) },
+                ui.button("WhatsApp Call", Ui.Btn.SECONDARY, 48) { testAlert(call = true, whatsapp = true) },
+                weighted = true,
+            ),
+            ui.hstack(
+                8,
+                ui.button("SMS", Ui.Btn.SECONDARY, 48) { testAlert(call = false, whatsapp = false) },
+                ui.button("WhatsApp Message", Ui.Btn.SECONDARY, 48) { testAlert(call = false, whatsapp = true) },
                 weighted = true,
             ),
             gapDp = 12,
-            radiusDp = 22,
-        )
-
-        val barsCard = ui.card(
-            LinearLayout(ui.ctx).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                addView(ui.text("Signal & Battery Test", 15f, Palette.TEXT, Ui.Weight.MEDIUM),
-                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-                addView(ui.text("Shown for 8 s", 12f, Palette.MUTED))
-            },
-            ui.text("Tap your phone's signal level and count the bars at the top of the dash. 0 may still show one bar. The battery is sent as 0, 25, 50, 75 and 100%.", 12f, Palette.MUTED),
-            LinearLayout(ui.ctx).apply {
-                orientation = LinearLayout.HORIZONTAL
-                for (level in 0..4) {
-                    addView(
-                        ui.button("$level", Ui.Btn.SECONDARY, 48) {
-                            if (!DashService.testBars(level)) host.toast("Connect to the bike first")
-                        }.apply { contentDescription = "Signal $level of 4" },
-                        LinearLayout.LayoutParams(0, ui.dp(48), 1f).apply { if (level > 0) marginStart = ui.dp(6) },
-                    )
-                }
-            },
-            ui.text("No Distance", 13f, Palette.TEXT, Ui.Weight.MEDIUM),
-            ui.text("An arrow the way it shows when Google Maps gives no distance: the digits should be empty. Shown for 15 s.", 12f, Palette.MUTED),
-            ui.button("Send No Distance", Ui.Btn.SECONDARY, 48) { sendNoDistance() },
-            gapDp = 12,
-            radiusDp = 22,
-        )
-
-        val protocolCard = ui.card(
-            LinearLayout(ui.ctx).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                addView(ui.text("Protocol Test", 15f, Palette.TEXT, Ui.Weight.MEDIUM),
-                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-                addView(ui.text("Shown for 15 s", 12f, Palette.MUTED))
-            },
-            ui.text("Codes other Suzuki apps send. See what your dash shows, then mark it. The status uses the selected icon above.", 12f, Palette.MUTED),
-            ui.text("Navigation Status", 13f, Palette.TEXT, Ui.Weight.MEDIUM),
-            ui.segmented(STATUS_CODES.map { it.toString() }, statusPick, padDp = 6, fill = true) {
-                statusPick = it
-                renderCodes()
-            },
-            statusHint,
-            ui.button("Send Status", Ui.Btn.PRIMARY, 48) { sendStatus() },
-            ui.text("Message From", 13f, Palette.TEXT, Ui.Weight.MEDIUM),
-            ui.segmented(APP_LABELS, appPick, padDp = 6, fill = true) {
-                appPick = it
-                renderCodes()
-            },
-            ui.button("Send Message", Ui.Btn.PRIMARY, 48) { sendMessage() },
-            codeMarkText,
-            ui.hstack(
-                8,
-                ui.button("Shows Something", Ui.Btn.SECONDARY, 48) { markCode(true) }.apply { setTextColor(Palette.OK) },
-                ui.button("Shows Nothing", Ui.Btn.SECONDARY, 48) { markCode(false) }.apply { setTextColor(Palette.DANGER) },
-                weighted = true,
-            ),
-            gapDp = 10,
             radiusDp = 22,
         )
 
@@ -242,17 +150,14 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
             gravity = Gravity.CENTER_VERTICAL
             addView(back)
             addView(ui.vstack(2, ui.text("Dash Test", 22f, Palette.TEXT, Ui.Weight.BOLD),
-                ui.text("Check each turn icon on your dash", 13f, Palette.MUTED)),
+                ui.text("Check arrows, calls and messages on your dash", 13f, Palette.MUTED)),
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         }
         view = host.page(
             header,
             currentCard,
             allCard,
-            textCard,
             alertCard,
-            barsCard,
-            protocolCard,
             ui.text(ICON_WARNING, 12f, Palette.WARN),
             ui.hstack(8, cycleButton, ui.button("Share Results", Ui.Btn.SECONDARY) { share() }, weighted = true),
         )
@@ -260,68 +165,10 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
 
     override fun onShow() {
         select(current, send = false)
-        renderCodes()
     }
 
-    private fun sendNoDistance() {
-        if (DashService.linkState != ClusterLink.State.READY) host.toast("Connect to the bike first")
-        else if (!DashService.testNoDistance()) host.toast(NAVIGATING)
-    }
-
-    private fun sendStatus() {
-        if (DashService.linkState != ClusterLink.State.READY) {
-            host.toast("Connect to the bike first")
-            return
-        }
-        val code = STATUS_CODES[statusPick]
-        if (!DashService.testStatus(current, code)) {
-            host.toast(NAVIGATING)
-            return
-        }
-        lastCode = CodeMarks.status(code)
-        renderCodes()
-    }
-
-    private fun sendMessage() {
-        val app = APP_CODES[appPick]
-        if (!DashService.testMessage(app)) {
-            host.toast("Connect to the bike first")
-            return
-        }
-        lastCode = CodeMarks.message(app)
-        renderCodes()
-    }
-
-    /** Saves what the dash did with the last code sent; tapping the same verdict again clears it. */
-    private fun markCode(shows: Boolean) {
-        val key = lastCode ?: run {
-            host.toast("Send a status or message first")
-            return
-        }
-        val marks = prefs.codeMarks
-        prefs.codeMarks = marks.with(key, if (marks[key] == shows) null else shows)
-        renderCodes()
-    }
-
-    private fun renderCodes() {
-        statusHint.text = "${STATUS_CODES[statusPick]}: ${STATUS_MEANINGS[statusPick]}"
-        val key = lastCode
-        if (key == null) {
-            codeMarkText.text = "Send a code, then mark what the dash did"
-            codeMarkText.setTextColor(Palette.MUTED)
-            return
-        }
-        val what = if (key[0] == 's') "Status ${key[1]}" else "Message ${key[1]}"
-        when (prefs.codeMarks[key]) {
-            true -> { codeMarkText.text = "$what · Marked: Shows Something"; codeMarkText.setTextColor(Palette.OK) }
-            false -> { codeMarkText.text = "$what · Marked: Shows Nothing"; codeMarkText.setTextColor(Palette.DANGER) }
-            null -> { codeMarkText.text = "$what · Not Marked Yet"; codeMarkText.setTextColor(Palette.MUTED) }
-        }
-    }
-
-    private fun testAlert(overheat: Boolean) {
-        val sent = com.th4rv4.zukinav.service.DashService.instance?.testThermalAlert(overheat) ?: false
-        if (!sent) host.toast("Connect the bike first: turn the ignition on with the app connected")
+    private fun testAlert(call: Boolean, whatsapp: Boolean) {
+        if (!DashService.testAlert(call, whatsapp)) host.toast("Connect to the bike first")
     }
 
     override fun onHide() {
@@ -337,12 +184,6 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
     }
 
     private fun cap(s: String) = ui.text(s.uppercase(java.util.Locale.US), 11f, Palette.MUTED, Ui.Weight.BOLD).apply { letterSpacing = 0.12f }
-
-    private fun textInput(value: String, max: Int) = ui.input(value, "$max chars") {}.apply {
-        filters = arrayOf(android.text.InputFilter.LengthFilter(max))
-        gravity = Gravity.CENTER
-        minWidth = 0
-    }
 
     /** Grid cell: rounded tile, a ring when selected, a coloured dot once marked. */
     private fun cellBackground(selected: Boolean, mark: IconMarks.Mark?): android.graphics.drawable.Drawable {
@@ -383,16 +224,6 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
         if (!DashService.testIcon(current)) {
             host.toast(NAVIGATING)
             stopCycle()
-        }
-    }
-
-    private fun sendText() {
-        if (DashService.linkState != ClusterLink.State.READY) {
-            host.toast("Connect to the bike first")
-            return
-        }
-        if (!DashService.testText(textTurn.text.toString(), textEta.text.toString(), textLeft.text.toString())) {
-            host.toast(NAVIGATING)
         }
     }
 
@@ -456,28 +287,13 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
 
     private fun share() {
         val model = ClusterModels.fromBleName(prefs.clusterName).displayName
-        val codes = prefs.codeMarks.summary()
-        val text = prefs.iconMarks.summary(model, LAST_ICON) + if (codes.isEmpty()) "" else "\n\n" + codes.trimEnd()
-        host.shareText("Zuki Nav Dash Test", text)
+        host.shareText("Zuki Nav Dash Test", prefs.iconMarks.summary(model, LAST_ICON))
     }
 
     companion object {
         const val LAST_ICON = 64
 
-        private val STATUS_CODES = listOf('0', '1', '2', '3', '4', '5', '6')
-        private val STATUS_MEANINGS = listOf(
-            "No SIM",
-            "Navigating, as on every ride",
-            "Rerouting (Suzuki's international app)",
-            "Via point reached (Suzuki's international app)",
-            "Phone GPS off",
-            "Arrived",
-            "No internet",
-        )
-        private val APP_LABELS = listOf("SMS (N)", "WhatsApp (W)", "Other (X)")
-        private val APP_CODES = listOf('N', 'W', 'X')
         const val NAVIGATING = "A route is active. Dash Test works when Google Maps isn't navigating."
-
 
         const val ICON_WARNING =
             "Some icons may not show on your dash. Icons 47 to 64 differ between left- and right-hand " +

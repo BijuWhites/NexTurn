@@ -750,7 +750,7 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
                 reload.post { reloadValue?.text = "$n Loaded" }
             }.start()
         }
-        val dashTest = ui.row("Dash Test", "Check turn icons and text on your dash", ui.text("›", 20f, Palette.MUTED)).apply {
+        val dashTest = ui.row("Dash Test", "Check arrows, calls and messages on your dash", ui.text("›", 20f, Palette.MUTED)).apply {
             isClickable = true
             isFocusable = true
             background = android.graphics.drawable.RippleDrawable(

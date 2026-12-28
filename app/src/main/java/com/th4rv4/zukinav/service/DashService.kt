@@ -71,7 +71,7 @@ class DashService : Service(), ClusterLink.Listener {
     private var navWasActive = false
     /** A Maps route reached the dash since the last clear (for the log only). */
     private var routeShown = false
-    /** Dash Test frame (an icon or test text) and until when to show it. */
+    /** Dash Test frame and until when to show it. */
     private var testFrame: ((ClusterModel) -> ByteArray)? = null
     private var testUntil = 0L
     /** Startup animation: ticks to wait after the hello, then frames left to show. */
@@ -656,10 +656,6 @@ class DashService : Service(), ClusterLink.Listener {
         4
     }
 
-    /** Dash Test: signal level (0 to 4) shown instead of the real one, with the battery at a quarter for each. */
-    private var barTest: Int? = null
-    private val endBarTest = Runnable { barTest = null; statusAt = 0L; wake() }
-
     /** True while the loop runs every 200 ms. */
     private var loopFast = false
 
@@ -728,9 +724,8 @@ class DashService : Service(), ClusterLink.Listener {
             statusMinute = LocalTime.now().minute
             statusSpeedAlert = prefs.speedAlertKmh
             val tft = model.statusLayout == ClusterModel.StatusLayout.C
-            val test = barTest
-            val (battery, charging) = if (test != null) test * 25 to false else phoneBattery()
-            val signal = test ?: signalLevel()
+            val (battery, charging) = phoneBattery()
+            val signal = signalLevel()
             val status = SuzukiFrames.status(
                 LocalTime.now(), speedAlertKmh = prefs.speedAlertKmh, signalLevel = signal,
                 clearSms = clearSmsLeft > 0, clearMissedCall = clearMissedLeft > 0,
@@ -900,10 +895,6 @@ class DashService : Service(), ClusterLink.Listener {
         main.post { showDashMessage(REJECTED_TEXT) }
     }
 
-    /** From Dash Test: shows one of the engine alerts now. False if the dash isn't connected. */
-    fun testThermalAlert(overheat: Boolean): Boolean =
-        showDashMessage(if (overheat) OVERHEAT_TEXT else WARMED_UP_TEXT)
-
     /** Nav screen with dots in the number spots: the dash has no blank character. */
     private fun dotsFrame(icon: Int, mode: SuzukiFrames.Checksum): ByteArray =
         SuzukiFrames.navigationText(icon, "....", "......", "....", mode)
@@ -984,7 +975,7 @@ class DashService : Service(), ClusterLink.Listener {
             etaLeadingSpace = model.etaLeadingSpace,
         )
         // "Head northeast", "Rerouting...": Maps gives no distance, so show none, not 0.
-        // shortcut: only the dash family it was tried on; widen it when an Access 125 or TFT rider has run Dash Test.
+        // shortcut: only the dash family it was tried on; widen it when an Access 125 or TFT rider has tried it.
         return if (toTurn == null && model.family == ClusterModel.Family.B) SuzukiFrames.withoutTurnDistance(frame, model.checksum) else frame
     }
 
@@ -1175,6 +1166,7 @@ class DashService : Service(), ClusterLink.Listener {
         const val OVERHEAT_TEXT = "ENGINE HOT"
         const val REJECTED_TEXT = "REJECTED"
         const val WARMED_UP_TEXT = "WARMED UP"
+        private const val TEST_NAME = "Zuki Test"
         const val ACTION_STOP = "com.th4rv4.zukinav.STOP"
 
         @Volatile var instance: DashService? = null
@@ -1310,95 +1302,20 @@ class DashService : Service(), ClusterLink.Listener {
         }
 
         /**
-         * Shows [iconId] for 15 s with nav status [code] ('0'..'6'), to see
-         * what the dash does with each status. The arrow is swapped for the
-         * placeholder where the Suzuki apps do. False while a route is active.
+         * Shows a call or a message from "Zuki Test", sent the way a real one
+         * is. The call ends after 8 s. False unless the dash is connected.
          */
-        fun testStatus(iconId: Int, code: Char): Boolean {
-            val s = instance ?: return false
-            if (NavRepository.current != null) return false
-            val status = SuzukiFrames.NavStatus.of(code)
-            s.main.post {
-                s.testFrame = { m ->
-                    SuzukiFrames.navigation(
-                        iconId = iconId,
-                        toTurn = DashDistance.fromMeters(350.0, roundDownTo10 = true),
-                        eta = SuzukiFrames.etaField(LocalTime.now().plusMinutes(12)),
-                        remaining = DashDistance.fromMeters(12_300.0),
-                        status = status,
-                        mode = m.checksum,
-                        etaLeadingSpace = m.etaLeadingSpace,
-                    )
-                }
-                s.testUntil = System.currentTimeMillis() + 15_000
-                s.wake()
-                AppLog.d("Dash", "Testing nav status $code ($status) with icon $iconId")
-            }
-            return true
-        }
-
-        /**
-         * Sends a message from "Zuki Test" with app letter [app] ('N', 'W',
-         * 'X'), then clears it, to see what the dash shows for each app.
-         * False unless the dash is connected.
-         */
-        fun testMessage(app: Char): Boolean {
+        fun testAlert(call: Boolean, whatsapp: Boolean): Boolean {
             val s = instance ?: return false
             if (s.link.state != ClusterLink.State.READY) return false
             s.main.post {
-                val mode = ClusterModels.fromBleName(s.link.deviceName ?: s.prefs.clusterName).checksum
-                val f = SuzukiFrames.message("Zuki Test", 1, mode = mode, app = app)
-                AppLog.d("Dash", "Testing message app '$app': ${SuzukiFrames.hex(f)}")
-                repeat(3) { i -> s.main.postDelayed({ s.link.send(f) }, i * 200L) }
-                s.main.removeCallbacks(s.clearMessageIcon)
-                s.main.postDelayed(s.clearMessageIcon, MESSAGE_SCREEN_MS)
-            }
-            return true
-        }
-
-        /** Shows signal [level] (0 to 4) and a battery of [level] quarters in the dash's top bar for 8 s. False unless the dash is connected. */
-        fun testBars(level: Int): Boolean {
-            val s = instance ?: return false
-            if (s.link.state != ClusterLink.State.READY) return false
-            s.main.post {
-                s.barTest = level
-                s.statusAt = 0L
-                s.wake()
-                s.main.removeCallbacks(s.endBarTest)
-                s.main.postDelayed(s.endBarTest, 8_000)
-                AppLog.d("Dash", "Testing signal $level/4, phone battery ${level * 25}%")
-            }
-            return true
-        }
-
-        /** Shows an arrow without a distance for 15 s. False while a route is active. */
-        fun testNoDistance(): Boolean {
-            val s = instance ?: return false
-            if (NavRepository.current != null) return false
-            s.main.post {
-                s.testFrame = { m -> SuzukiFrames.withoutTurnDistance(s.iconTestFrame(ClusterIcon.STRAIGHT.id, m), m.checksum) }
-                s.testUntil = System.currentTimeMillis() + 15_000
-                s.wake()
-                AppLog.d("Dash", "Testing no distance")
-            }
-            return true
-        }
-
-        /**
-         * Puts free text in the distance, ETA and remaining spots for 15 s, to
-         * see what the dash can show there. False while a route is active.
-         */
-        fun testText(toTurn: String, eta: String, remaining: String): Boolean {
-            val s = instance ?: return false
-            if (NavRepository.current != null) return false
-            s.main.post {
-                s.testFrame = { m ->
-                    SuzukiFrames.navigationText(ClusterIcon.STRAIGHT.id, toTurn, eta, remaining, m.checksum)
+                AppLog.d("Dash", "Testing a ${if (whatsapp) "WhatsApp" else "phone"} ${if (call) "call" else "message"}")
+                if (call) {
+                    s.showAlert(Alert.Ringing(TEST_NAME, whatsapp))
+                    s.main.postDelayed({ s.showAlert(Alert.Answered(TEST_NAME, whatsapp)) }, 8_000)
+                } else {
+                    s.showAlert(Alert.Message(TEST_NAME, 1, whatsapp, fleeting = true))
                 }
-                s.testUntil = System.currentTimeMillis() + 15_000
-                s.wake()
-                val f = SuzukiFrames.navigationText(ClusterIcon.STRAIGHT.id, toTurn, eta, remaining)
-                AppLog.d("Dash", "Testing text \"$toTurn\" \"$eta\" \"$remaining\": ${SuzukiFrames.hex(f)}")
             }
             return true
         }

@@ -45,10 +45,6 @@ object SuzukiFrames {
 
         /** The Suzuki app swaps the turn arrow for a placeholder in any other state. */
         val showsArrow: Boolean get() = this == OK || this == VIA_POINT || this == ARRIVED
-
-        companion object {
-            fun of(code: Char): NavStatus = entries.firstOrNull { it.code == code } ?: OK
-        }
     }
 
     fun checksum(frame: ByteArray, mode: Checksum): Byte {
@@ -130,8 +126,8 @@ object SuzukiFrames {
     }
 
     /**
-     * A navigation frame with free text in the three number fields, for
-     * finding out what the dash can show there (Dash Test > Text Test).
+     * A navigation frame with free text in the three number fields:
+     * the dots under the spinning arrow at startup.
      * Text is upper-cased and cut or padded to 4 / 6 / 4 characters. A number
      * in the distance or remaining spot is padded with zeros in front, the
      * way navigation sends it ("50" -> "0050"); anything else is padded with
@@ -327,14 +323,13 @@ object SuzukiFrames {
         count: Int,
         whatsapp: Boolean = false,
         mode: Checksum = Checksum.SUM,
-        app: Char = if (whatsapp) 'W' else 'N',
     ): ByteArray {
         val f = newFrame('5')
         f[2] = FF
         f[3] = 'Y'.code.toByte()
         f[4] = count.coerceIn(0, 255).toByte()
         f.putAscii(5, asciiOnly(sender.replace("+", "")).take(20))
-        f[25] = app.code.toByte()
+        f[25] = (if (whatsapp) 'W' else 'N').code.toByte()
         f[26] = FF
         f[27] = FF
         return seal(f, mode)

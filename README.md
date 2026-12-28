@@ -330,7 +330,7 @@ author's phone and bike, so take the numbers as a guide.
   better with every tank, and a full-to-full pair of refills unlocks Average
   and Cost.
 - **Anything else.** Settings, Troubleshooting has **Dash Test** (try every
-  turn icon on your dash), a view of what's being sent, and the log to share
+  turn icon, a call and a message on your dash), a view of what's being sent, and the log to share
   when you report a problem.
 
 ## Privacy

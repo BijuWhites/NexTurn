@@ -66,7 +66,7 @@ object SettingsIndex {
         Entry("Check For Updates", "Look for a new version", "Settings › Updates", page(SettingsKeys.UPDATES), "update upgrade new version download install"),
         Entry("Check On Launch", "Once a day, when the app opens", "Settings › Updates", page(SettingsKeys.UPDATES), "auto update"),
         // Troubleshooting
-        Entry("Dash Test", "Check turn icons and text on your dash", "Settings › Troubleshooting", page(SettingsKeys.TROUBLESHOOTING), "test icons arrows display"),
+        Entry("Dash Test", "Check arrows, calls and messages on your dash", "Settings › Troubleshooting", page(SettingsKeys.TROUBLESHOOTING), "test icons arrows display call message whatsapp sms"),
         Entry("Traffic Side", "Left or right: roundabout and U-turn icons", "Settings › Troubleshooting", page(SettingsKeys.TROUBLESHOOTING), "left right hand drive roundabout uturn"),
         Entry("Log", "View or share what the app did", "Settings › Troubleshooting", page(SettingsKeys.TROUBLESHOOTING), "logs debug bug report problem"),
         // Bike tab
