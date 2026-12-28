@@ -58,7 +58,7 @@ class RideScreen(host: MainActivity) : Screen(host) {
     private val stateListener: () -> Unit = { view.post { refresh() } }
     private val fuelListener: () -> Unit = { refresh() }
     private val monthCard = MonthCard(host)
-    private val monthListener: () -> Unit = { reloadMonth() }
+    private val monthListener: () -> Unit = { reloadMonth(); refresh() }
     private val parkedListener: () -> Unit = { refresh() }
 
     private val engineHotTitle = ui.text("", 14f, Palette.DANGER, Ui.Weight.BOLD)
@@ -241,6 +241,8 @@ class RideScreen(host: MainActivity) : Screen(host) {
             } else {
                 null
             },
+            lastTrip = lastTrip,
+            kmpl = if (live == null) FuelStore.mileage(host).average else null,
         )
 
         // Key on without moving isn't a ride yet, however long it stays on.
@@ -291,6 +293,7 @@ class RideScreen(host: MainActivity) : Screen(host) {
     }
 
     private var shownPill: String? = null
+    private var lastTrip: com.th4rv4.zukinav.trips.Trip? = null
 
     private fun pill(state: ClusterLink.State, running: Boolean): View = when (state) {
         ClusterLink.State.READY -> ui.pill("Connected", Palette.OK, Palette.OK_BG)
@@ -324,6 +327,7 @@ class RideScreen(host: MainActivity) : Screen(host) {
 
     private fun reloadMonth() {
         monthCard.reload()
+        lastTrip = TripStore.all(host).maxByOrNull { it.end }
         fitMonthCard()
     }
 

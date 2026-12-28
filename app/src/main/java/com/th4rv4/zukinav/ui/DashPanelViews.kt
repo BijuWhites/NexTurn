@@ -34,7 +34,8 @@ private fun withAlpha(color: Int, alpha: Float) =
 
 /**
  * Speedometer: a 270° arc that fills through the three accent colours, with a
- * soft glow, and the speed in large digits. Null speed shows "--".
+ * soft glow, and the speed in large digits. Null speed shows "--". While the
+ * bike is away it can show the range left instead, filled like the fuel bars.
  */
 class SpeedGaugeView(ctx: Context) : View(ctx) {
 
@@ -45,9 +46,12 @@ class SpeedGaugeView(ctx: Context) : View(ctx) {
     private val digits = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = DashFonts.numbers }
     private val unit = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val oval = RectF()
+    private val rangeArc = strokePaint(stroke)
 
+    /** What the arc shows: km/h, or how full the tank is (0 to 1) while [range] is set. */
     private var shown = 0f
     private var speed: Int? = null
+    private var range: Int? = null
     private var animator: ValueAnimator? = null
 
     /** Top of the scale, km/h. */
@@ -59,16 +63,35 @@ class SpeedGaugeView(ctx: Context) : View(ctx) {
     }
 
     fun setSpeed(kmh: Int?) {
+        if (range != null) {
+            range = null
+            shown = 0f
+        }
         speed = kmh
-        val target = (kmh ?: 0).toFloat()
+        animateTo((kmh ?: 0).toFloat(), 450)
+        contentDescription = if (kmh == null) "Speed unknown" else "$kmh km/h"
+    }
+
+    /** The range left in place of the speed, with the arc [fill] (0 to 1) full in the fuel gauge's [color]. */
+    fun setRange(km: Int, fill: Float, color: Int) {
+        if (range == null) {
+            speed = null
+            shown = 0f
+        }
+        range = km
+        rangeArc.color = color
+        animateTo(fill, 700)
+        contentDescription = "About $km km of range left"
+    }
+
+    private fun animateTo(target: Float, ms: Long) {
         animator?.cancel()
         animator = ValueAnimator.ofFloat(shown, target).apply {
-            duration = 450
+            duration = ms
             interpolator = DecelerateInterpolator()
             addUpdateListener { shown = it.animatedValue as Float; invalidate() }
             start()
         }
-        contentDescription = if (kmh == null) "Speed unknown" else "$kmh km/h"
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -89,6 +112,7 @@ class SpeedGaugeView(ctx: Context) : View(ctx) {
     override fun onDraw(canvas: Canvas) {
         track.color = Palette.TRACK
         canvas.drawArc(oval, 135f, 270f, false, track)
+        range?.let { drawRange(canvas, it); return }
         val sweep = 270f * (shown / max).coerceIn(0f, 1f)
         if (sweep > 0.5f) {
             glow.alpha = 150
@@ -103,6 +127,27 @@ class SpeedGaugeView(ctx: Context) : View(ctx) {
         unit.color = Palette.MUTED
         unit.textSize = oval.height() * 0.085f
         canvas.drawText("km/h", cx, cy + digits.textSize * 0.33f + unit.textSize * 2f, unit)
+    }
+
+    private fun drawRange(canvas: Canvas, km: Int) {
+        val sweep = 270f * shown.coerceIn(0f, 1f)
+        if (sweep > 0.5f) canvas.drawArc(oval, 135f, sweep, false, rangeArc)
+        val cx = oval.centerX()
+        val cy = oval.centerY()
+        digits.color = Palette.TEXT
+        digits.textSize = oval.height() * 0.30f
+        val base = cy + digits.textSize * 0.40f
+        // The number alone is centred; the sign hangs off its left side.
+        canvas.drawText(km.toString(), cx, base, digits)
+        val half = digits.measureText(km.toString()) / 2
+        digits.color = Palette.MUTED
+        digits.textSize = oval.height() * 0.17f
+        val sign = digits.measureText("≈") / 2
+        canvas.drawText("≈", cx - half - context.dpf(4f) - sign, base - oval.height() * 0.03f, digits)
+        unit.color = Palette.MUTED
+        unit.textSize = oval.height() * 0.085f
+        canvas.drawText("Range Left", cx, cy - oval.height() * 0.17f, unit)
+        canvas.drawText("km", cx, base + unit.textSize * 1.8f, unit)
     }
 }
 
