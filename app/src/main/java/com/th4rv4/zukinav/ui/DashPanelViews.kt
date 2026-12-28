@@ -84,6 +84,12 @@ class SpeedGaugeView(ctx: Context) : View(ctx) {
             addUpdateListener {
                 val t = it.animatedValue as Float
                 keyOn = t.takeIf { t < 1f }
+                if (t >= 1f && range != null) {
+                    // Played while the bike is away: the range fills up again.
+                    val fill = shown
+                    shown = 0f
+                    animateTo(fill, 700)
+                }
                 invalidate()
             }
             start()
@@ -156,16 +162,20 @@ class SpeedGaugeView(ctx: Context) : View(ctx) {
         val t = keyOn
         val from = keyOnRange
         if (t != null && from != null && KeyOn.rangeLeft(t) > 0f) {
-            drawRange(canvas, from, keyOnFill * KeyOn.rangeLeft(t), KeyOn.rangeLeft(t))
+            drawRange(canvas, from, keyOnFill * KeyOn.rangeLeft(t), if (range != null) 1f else KeyOn.rangeLeft(t))
             return
         }
-        range?.let { drawRange(canvas, it, shown, 1f); return }
+        range?.let {
+            drawRange(canvas, it, if (t != null) 0f else shown, 1f)
+            if (t == null) return
+        }
         val sweep = 270f * (if (t != null) KeyOn.sweep(t) else shown / max).coerceIn(0f, 1f)
         if (sweep > 0.5f) {
             glow.alpha = 150
             if (!Palette.isLight) canvas.drawArc(oval, 135f, sweep, false, glow)
             canvas.drawArc(oval, 135f, sweep, false, arc)
         }
+        if (range != null) return
         val cx = oval.centerX()
         val cy = oval.centerY()
         digits.color = Palette.TEXT

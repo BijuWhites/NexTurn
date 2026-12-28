@@ -40,6 +40,8 @@ class DashPanel(private val host: MainActivity) {
     private val speed = SpeedGaugeView(ui.ctx)
     /** Whether the bike was there the last time this was drawn; null before the first time. */
     private var wasLive: Boolean? = null
+    private var taps = 0
+    private var lastTap = 0L
 
     private val fuelIcon = ImageView(ui.ctx)
     private val fuel = FuelCellsView(ui.ctx)
@@ -110,6 +112,18 @@ class DashPanel(private val host: MainActivity) {
         content.addView(topRow)
         content.addView(View(ui.ctx).apply { setBackgroundColor(Palette.BORDER) },
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(1)))
+        // Two quick taps while the bike is away: the dial sweeps like at key-on.
+        speed.setOnClickListener {
+            val now = android.os.SystemClock.uptimeMillis()
+            taps = if (now - lastTap < 500) taps + 1 else 1
+            lastTap = now
+            if (taps == 2 && wasLive == false) {
+                speed.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                speed.playKeyOn()
+                fuel.playKeyOn()
+            }
+        }
+        speed.isSoundEffectsEnabled = false
         // The engine's state (Bike Not Connected, Warming Up, Hot) sits centred in the gap under the speedo's arc.
         content.addView(android.widget.FrameLayout(ui.ctx).apply {
             addView(speed, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(190)))
