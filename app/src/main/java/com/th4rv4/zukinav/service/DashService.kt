@@ -972,16 +972,21 @@ class DashService : Service(), ClusterLink.Listener {
         repeat(3) { i -> main.postDelayed({ link.send(frame) }, after + i * 200L) }
     }
 
-    private fun navFrame(nav: NavSnapshot, model: ClusterModel): ByteArray =
-        SuzukiFrames.navigation(
+    private fun navFrame(nav: NavSnapshot, model: ClusterModel): ByteArray {
+        val toTurn = NavRepository.metersToTurn(nav)
+        val frame = SuzukiFrames.navigation(
             iconId = model.adjustIcon((nav.icon ?: ClusterIcon.STRAIGHT).id),
-            toTurn = NavRepository.metersToTurn(nav)?.let { DashDistance.fromMeters(it, roundDownTo10 = true) } ?: DashDistance.ZERO,
+            toTurn = toTurn?.let { DashDistance.fromMeters(it, roundDownTo10 = true) } ?: DashDistance.ZERO,
             eta = SuzukiFrames.etaField(nav.eta),
             remaining = nav.remainingMeters?.let { DashDistance.fromMeters(it) } ?: DashDistance.ZERO,
             status = nav.status,
             mode = model.checksum,
             etaLeadingSpace = model.etaLeadingSpace,
         )
+        // "Head northeast", "Rerouting...": Maps gives no distance, so show none, not 0.
+        // shortcut: only the dash family it was tried on; widen it when an Access 125 or TFT rider has run Dash Test.
+        return if (toTurn == null && model.family == ClusterModel.Family.B) SuzukiFrames.withoutTurnDistance(frame, model.checksum) else frame
+    }
 
     /** Raw icon ID, deliberately not passed through [ClusterModel.adjustIcon]. */
     private fun iconTestFrame(iconId: Int, model: ClusterModel): ByteArray =
@@ -1366,15 +1371,15 @@ class DashService : Service(), ClusterLink.Listener {
             return true
         }
 
-        /** Shows an arrow for 15 s with [filler] where the distance goes. False while a route is active. */
-        fun testNoDistance(filler: Int): Boolean {
+        /** Shows an arrow without a distance for 15 s. False while a route is active. */
+        fun testNoDistance(): Boolean {
             val s = instance ?: return false
             if (NavRepository.current != null) return false
             s.main.post {
-                s.testFrame = { m -> SuzukiFrames.withoutTurnDistance(s.iconTestFrame(ClusterIcon.STRAIGHT.id, m), filler.toByte(), m.checksum) }
+                s.testFrame = { m -> SuzukiFrames.withoutTurnDistance(s.iconTestFrame(ClusterIcon.STRAIGHT.id, m), m.checksum) }
                 s.testUntil = System.currentTimeMillis() + 15_000
                 s.wake()
-                AppLog.d("Dash", "Testing no distance, filled with %02X".format(filler))
+                AppLog.d("Dash", "Testing no distance")
             }
             return true
         }

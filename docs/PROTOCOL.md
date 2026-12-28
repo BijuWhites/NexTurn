@@ -59,6 +59,10 @@ use `255 - sum` instead (`SuzukiApplication.a()`, flag `k0.g` set in
 [25..27] 0xFF
 ```
 
+With `0x00` in bytes 4 to 8 a Gixxer SF 250 leaves the digits of the distance
+empty and shows only the "M". Zuki Nav sends that when Google Maps gives no
+distance. `0xFF` shows four odd characters, and spaces show `*`.
+
 If the status is anything other than `1`, `3` or `5`, byte 2 is replaced with
 46. Sent every 200 ms while navigating (`y1.run()` default case). On exit the
 frame goes out 10 times with byte 24 = `'0'`.
@@ -100,8 +104,9 @@ percentage in `f0.H` as `"0x5D"`, and `b0.run()` parses it back. The dash shows
 it in its top bar with the signal bars and the clock. The Suzuki app sends its
 status frame every second while connected, right after the first hello.
 
-The Suzuki app sends one bar less than the phone has, so `'0'` is never sent to
-B- and C-series clusters; whether they show it as one bar is still to be seen.
+Tried on a Gixxer SF 250: `'0'` to `'3'` light one to four signal bars, and
+`0x00` still shows one. For the battery, `'0'` to `'3'` light one to four
+segments.
 
 ### `'6'` hello
 

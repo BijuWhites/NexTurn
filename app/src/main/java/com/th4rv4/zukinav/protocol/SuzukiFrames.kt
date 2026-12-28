@@ -165,9 +165,12 @@ object SuzukiFrames {
         return seal(f, mode)
     }
 
-    /** A navigation [frame] with [filler] in place of the distance to the turn, to find out what the dash shows as a blank (Dash Test). */
-    fun withoutTurnDistance(frame: ByteArray, filler: Byte, mode: Checksum): ByteArray =
-        seal(frame.copyOf().also { it.fill(4, 8, filler) }, mode)
+    /**
+     * A navigation [frame] with no distance to the turn. On a Gixxer SF 250 zero
+     * bytes leave the digits empty (the "M" stays); 0xFF shows four odd characters and spaces show '*'.
+     */
+    fun withoutTurnDistance(frame: ByteArray, mode: Checksum): ByteArray =
+        seal(frame.copyOf().also { it.fill(4, 8, 0) }, mode)
 
     /**
      * ETA field, "hhmma" ("0742PM"). Always 12-hour, like the dash's own
@@ -209,7 +212,7 @@ object SuzukiFrames {
      *   [2]      phone battery in quarters, '0'..'3' for 1 to 4 segments
      *   [3]      'Y' while the phone charges, else 'N'
      *   [4..6]   speed-alert limit "080", or FF FF FF when off
-     *   [7]      phone signal, '0'..'3' for 1 to 4 bars, or 0x00 for none
+     *   [7]      phone signal, '0'..'3' for 1 to 4 bars, or 0x00 for none (a Gixxer SF 250 still shows one)
      *   [8..13]  clock "hhmmss" (12-hour), FF x6 if unknown
      *   [14]     'Y' clears the SMS indicator, else 'N'
      *   [15]     'Y' clears the missed-call indicator, else 'N'

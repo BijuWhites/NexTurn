@@ -105,7 +105,7 @@ class SuzukiFramesTest {
 
     @Test fun noDistanceKeepsTheRest() {
         val full = SuzukiFrames.navigation(ClusterIcon.STRAIGHT.id, DashDistance.fromMeters(350.0), "0742PM", DashDistance.fromMeters(2_345.0))
-        val f = SuzukiFrames.withoutTurnDistance(full, 0, SuzukiFrames.Checksum.SUM)
+        val f = SuzukiFrames.withoutTurnDistance(full, SuzukiFrames.Checksum.SUM)
         for (i in full.indices) if (i !in 4..8 && i != 28) assertEquals(full[i], f[i]) else if (i != 28) assertEquals(0.toByte(), f[i])
         assertEquals(SuzukiFrames.checksum(f, SuzukiFrames.Checksum.SUM), f[28])
     }

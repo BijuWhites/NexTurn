@@ -178,7 +178,7 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
                     LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
                 addView(ui.text("Shown for 8 s", 12f, Palette.MUTED))
             },
-            ui.text("Tap a number and count the bars at the top of the dash. Signal should show that many; the battery fills up along with it.", 12f, Palette.MUTED),
+            ui.text("Tap your phone's signal level and count the bars at the top of the dash. 0 may still show one bar. The battery is sent as 0, 25, 50, 75 and 100%.", 12f, Palette.MUTED),
             LinearLayout(ui.ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 for (level in 0..4) {
@@ -191,13 +191,8 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
                 }
             },
             ui.text("No Distance", 13f, Palette.TEXT, Ui.Weight.MEDIUM),
-            ui.text("Two ways of leaving out the distance under the arrow. Does either show it empty? Shown for 15 s.", 12f, Palette.MUTED),
-            ui.hstack(
-                8,
-                ui.button("Empty 1", Ui.Btn.SECONDARY, 48) { sendNoDistance(0x00) },
-                ui.button("Empty 2", Ui.Btn.SECONDARY, 48) { sendNoDistance(0xFF) },
-                weighted = true,
-            ),
+            ui.text("An arrow the way it shows when Google Maps gives no distance: the digits should be empty. Shown for 15 s.", 12f, Palette.MUTED),
+            ui.button("Send No Distance", Ui.Btn.SECONDARY, 48) { sendNoDistance() },
             gapDp = 12,
             radiusDp = 22,
         )
@@ -268,9 +263,9 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
         renderCodes()
     }
 
-    private fun sendNoDistance(filler: Int) {
+    private fun sendNoDistance() {
         if (DashService.linkState != ClusterLink.State.READY) host.toast("Connect to the bike first")
-        else if (!DashService.testNoDistance(filler)) host.toast(NAVIGATING)
+        else if (!DashService.testNoDistance()) host.toast(NAVIGATING)
     }
 
     private fun sendStatus() {
