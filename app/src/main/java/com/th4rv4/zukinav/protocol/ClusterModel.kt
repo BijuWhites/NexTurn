@@ -9,9 +9,7 @@ package com.th4rv4.zukinav.protocol
  *  - A: checksum is 255 minus the sum; status frame without weather.
  *  - B: plain-sum checksum; status frame with weather/temperature bytes.
  *  - C (TFT scooters): plain-sum checksum; a leading '0' in the ETA is sent
- *    as a space. The Suzuki app's status frame for these is broken (it
- *    reads a field it never sets and ends up sending 30 zero bytes), so no
- *    status frame is sent to them.
+ *    as a space; the status frame carries the phone's battery percentage.
  * Models the Suzuki app calls "Access" (and the BS51 Burgman) use two
  * different turn-icon IDs, see [adjustIcon].
  */
@@ -26,7 +24,7 @@ data class ClusterModel(
 ) {
     enum class Type { MOTORCYCLE, SCOOTER }
     enum class Family { A, B, C }
-    enum class StatusLayout { A, B, NONE }
+    enum class StatusLayout { A, B, C }
 
     val checksum: SuzukiFrames.Checksum
         get() = if (family == Family.A) SuzukiFrames.Checksum.INVERTED else SuzukiFrames.Checksum.SUM
@@ -35,7 +33,7 @@ data class ClusterModel(
         get() = when (family) {
             Family.A -> StatusLayout.A
             Family.B -> StatusLayout.B
-            Family.C -> StatusLayout.NONE
+            Family.C -> StatusLayout.C
         }
 
     /** C-series clusters get a space instead of a leading zero in the ETA (`d2.D()`). */

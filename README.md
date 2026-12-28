@@ -153,8 +153,8 @@ picks the checksum and layout.
 What changes between models, all taken from the Suzuki app:
 
 - **Family A** uses a different checksum and a status frame without weather.
-- **Family C** (TFT) shows the ETA without a leading zero and gets no status
-  frame (the Suzuki app's own status frame for them is broken).
+- **Family C** (TFT) shows the ETA without a leading zero, and its status
+  frame carries the phone's battery level.
 - **Access-type** clusters (Access, e-ACCESS, TFT editions, Burgman `BS51`)
   use other icon IDs for a left off-ramp and the first exit of a
   counter-clockwise roundabout.

@@ -622,8 +622,21 @@ class DashService : Service(), ClusterLink.Listener {
             // without a route only the clock goes out, so the loop sleeps until
             // the next minute; anything that needs the dash sooner calls wake().
             loopFast = busy()
-            main.postDelayed(this, if (loopFast) 200 else msToNextMinute())
+            main.postDelayed(this, if (loopFast) 200 else if (tftDash()) TFT_STATUS_MS else msToNextMinute())
         }
+    }
+
+    /** TFT dashes get the status frame every second all the time, the way Suzuki's app sends it. */
+    private fun tftDash(): Boolean =
+        ClusterModels.fromBleName(link.deviceName ?: prefs.clusterName).statusLayout == ClusterModel.StatusLayout.C
+
+    /** The phone's battery percentage and whether it's charging, for TFT dashes. */
+    private fun phoneBattery(): Pair<Int, Boolean> {
+        val bm = getSystemService(android.os.BatteryManager::class.java) ?: return 100 to false
+        val level = bm.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        val charging = bm.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_STATUS) ==
+            android.os.BatteryManager.BATTERY_STATUS_CHARGING
+        return level.coerceIn(0, 100) to charging
     }
 
     /** True while the loop runs every 200 ms. */
@@ -662,6 +675,8 @@ class DashService : Service(), ClusterLink.Listener {
     private fun statusDue(now: Long): Boolean {
         if (statusAt == 0L || clearSmsLeft > 0 || clearMissedLeft > 0) return true
         if (prefs.speedAlertKmh != statusSpeedAlert) return true
+        // A little early, so a loop that wakes every second doesn't skip a turn.
+        if (tftDash()) return now - statusAt >= TFT_STATUS_MS - 100
         if (busy()) return now - statusAt >= 2_000
         return LocalTime.now().minute != statusMinute || now - statusAt >= 60_000
     }
@@ -687,21 +702,23 @@ class DashService : Service(), ClusterLink.Listener {
         }
 
         val nowMs = System.currentTimeMillis()
-        if (model.statusLayout != ClusterModel.StatusLayout.NONE && statusDue(nowMs)) {
+        if (statusDue(nowMs)) {
             statusAt = nowMs
             statusMinute = LocalTime.now().minute
             statusSpeedAlert = prefs.speedAlertKmh
+            val tft = model.statusLayout == ClusterModel.StatusLayout.C
+            val (battery, charging) = if (tft) phoneBattery() else 100 to false
             val status = SuzukiFrames.status(
                 LocalTime.now(), speedAlertKmh = prefs.speedAlertKmh,
                 clearSms = clearSmsLeft > 0, clearMissedCall = clearMissedLeft > 0,
-                mode = mode, layout = model.statusLayout,
+                mode = mode, layout = model.statusLayout, phoneBattery = battery, phoneCharging = charging,
             )
             if (clearSmsLeft > 0) clearSmsLeft--
             if (clearMissedLeft > 0) clearMissedLeft--
             if (!statusLogged) {
-                AppLog.d("Dash", "-> ${SuzukiFrames.hex(status)} (status: every 2 s during a route, else once a minute)")
+                AppLog.d("Dash", "-> ${SuzukiFrames.hex(status)} (status: ${if (tft) "every second" else "every 2 s during a route, else once a minute"})")
                 statusLogged = true
-            } else if (!busy()) {
+            } else if (!busy() && !tft) {
                 // Once a minute without a route: worth a line, to see the dash keeps up.
                 AppLog.d("Dash", "-> status (clock ${LocalTime.now().withNano(0)})")
             }
@@ -1108,6 +1125,8 @@ class DashService : Service(), ClusterLink.Listener {
         private const val CLEAR_REPEATS = 3
         /** Longest the send loop sleeps on a ride without a route. */
         private const val IDLE_MAX_MS = 60_050L
+        /** How often TFT dashes get the status frame. */
+        private const val TFT_STATUS_MS = 1_000L
 
         /** Compass arrows clockwise from north: one turn of the spinning arrow. */
         private val SPIN = listOf(

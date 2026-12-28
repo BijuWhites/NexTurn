@@ -84,6 +84,19 @@ class SuzukiFramesTest {
         )
     }
 
+    @Test fun cSeriesStatusFrame() {
+        // Phone at 93%, not charging, 4:01 PM: what a Burgman TFT shows with Suzuki's app.
+        val f = SuzukiFrames.status(LocalTime.of(16, 1, 5), layout = ClusterModel.StatusLayout.C, phoneBattery = 93)
+        assertEquals(
+            "A5 33 5D 4E FF FF FF 33 30 34 30 31 30 35 4E 4E FF FF FF FF FF 00 00 01 FF FF FF FF",
+            SuzukiFrames.hex(f).substring(0, 83),
+        )
+        assertEquals(f[28], SuzukiFrames.checksum(f, SuzukiFrames.Checksum.SUM))
+        assertEquals('Y'.code.toByte(), SuzukiFrames.status(null, layout = ClusterModel.StatusLayout.C, phoneCharging = true)[3])
+        // The other families don't carry it.
+        assertEquals('1'.code.toByte(), SuzukiFrames.status(null, phoneBattery = 93)[2])
+    }
+
     @Test fun cSeriesEtaLeadingSpace() {
         val f = SuzukiFrames.navigation(
             ClusterIcon.TURN_RIGHT.id, DashDistance.fromMeters(356.0, true), "0742PM", DashDistance.fromMeters(2_345.0),

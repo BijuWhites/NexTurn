@@ -217,6 +217,10 @@ object SuzukiFrames {
      * The A-series layout (Access 125, Burgman Street) is the same up to byte
      * 15, except that byte 7 is always an ASCII digit ('0' for no signal),
      * and bytes 16..27 are all 0xFF: no weather or temperature.
+     *
+     * The C-series layout (TFT scooters) is the B-series one, except that
+     * byte 2 is the phone's battery percentage as one raw byte, and byte 3 is
+     * 'Y' while the phone charges. The dash shows both next to its clock.
      */
     fun status(
         clock: LocalTime?,
@@ -228,11 +232,16 @@ object SuzukiFrames {
         tempCelsius: Double? = null,
         mode: Checksum = Checksum.SUM,
         layout: ClusterModel.StatusLayout = ClusterModel.StatusLayout.B,
+        phoneBattery: Int = 100,
+        phoneCharging: Boolean = false,
     ): ByteArray {
-        require(layout != ClusterModel.StatusLayout.NONE) { "this cluster takes no status frame" }
         val a = layout == ClusterModel.StatusLayout.A
         val f = newFrame('3')
         f.putAscii(2, "1N")
+        if (layout == ClusterModel.StatusLayout.C) {
+            f[2] = phoneBattery.coerceIn(0, 100).toByte()
+            f[3] = (if (phoneCharging) 'Y' else 'N').code.toByte()
+        }
         if (speedAlertKmh in 1..999) f.putAscii(4, "%03d".format(speedAlertKmh)) else f.fill(4, 6, FF)
         val bars = signalBars.coerceIn(0, 3)
         f[7] = if (bars == 0 && !a) 0 else ('0' + bars).code.toByte()
