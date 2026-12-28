@@ -631,14 +631,34 @@ class DashService : Service(), ClusterLink.Listener {
     private fun tftDash(): Boolean =
         ClusterModels.fromBleName(link.deviceName ?: prefs.clusterName).statusLayout == ClusterModel.StatusLayout.C
 
-    /** The phone's battery percentage and whether it's charging, for TFT dashes. */
+    /** The phone's battery percentage and whether it's charging. */
     private fun phoneBattery(): Pair<Int, Boolean> {
         val bm = getSystemService(android.os.BatteryManager::class.java) ?: return 100 to false
         val level = bm.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY)
         val charging = bm.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_STATUS) ==
             android.os.BatteryManager.BATTERY_STATUS_CHARGING
-        return level.coerceIn(0, 100) to charging
+        // Out of range: this phone doesn't say.
+        return (level.takeIf { it in 0..100 } ?: 100) to charging
     }
+
+    private var signalFailed = false
+
+    /** Mobile signal of the SIM used for data, 0 to 4 as Android rates it on every phone. */
+    private fun signalLevel(): Int = try {
+        val airplane = android.provider.Settings.Global.getInt(contentResolver, android.provider.Settings.Global.AIRPLANE_MODE_ON, 0) == 1
+        val sim = android.telephony.SubscriptionManager.getDefaultDataSubscriptionId()
+        if (airplane || sim == android.telephony.SubscriptionManager.INVALID_SUBSCRIPTION_ID) 0
+        else getSystemService(android.telephony.TelephonyManager::class.java)
+            .createForSubscriptionId(sim).signalStrength?.level?.coerceIn(0, 4) ?: 0
+    } catch (e: Exception) {
+        if (!signalFailed) AppLog.d("Dash", "Can't read the phone's signal, showing full bars: $e")
+        signalFailed = true
+        4
+    }
+
+    /** Dash Test: signal level (0 to 4) shown instead of the real one, with the battery at a quarter for each. */
+    private var barTest: Int? = null
+    private val endBarTest = Runnable { barTest = null; statusAt = 0L; wake() }
 
     /** True while the loop runs every 200 ms. */
     private var loopFast = false
@@ -708,9 +728,11 @@ class DashService : Service(), ClusterLink.Listener {
             statusMinute = LocalTime.now().minute
             statusSpeedAlert = prefs.speedAlertKmh
             val tft = model.statusLayout == ClusterModel.StatusLayout.C
-            val (battery, charging) = if (tft) phoneBattery() else 100 to false
+            val test = barTest
+            val (battery, charging) = if (test != null) test * 25 to false else phoneBattery()
+            val signal = test ?: signalLevel()
             val status = SuzukiFrames.status(
-                LocalTime.now(), speedAlertKmh = prefs.speedAlertKmh,
+                LocalTime.now(), speedAlertKmh = prefs.speedAlertKmh, signalLevel = signal,
                 clearSms = clearSmsLeft > 0, clearMissedCall = clearMissedLeft > 0,
                 mode = mode, layout = model.statusLayout, phoneBattery = battery, phoneCharging = charging,
             )
@@ -721,7 +743,7 @@ class DashService : Service(), ClusterLink.Listener {
                 statusLogged = true
             } else if (!busy() && !tft) {
                 // Once a minute without a route: worth a line, to see the dash keeps up.
-                AppLog.d("Dash", "-> status (clock ${LocalTime.now().withNano(0)})")
+                AppLog.d("Dash", "-> status (clock ${LocalTime.now().withNano(0)}, signal $signal/4, phone battery $battery%${if (charging) " charging" else ""})")
             }
             link.send(status, coalesceKey = "status")
         }
@@ -1325,6 +1347,34 @@ class DashService : Service(), ClusterLink.Listener {
                 repeat(3) { i -> s.main.postDelayed({ s.link.send(f) }, i * 200L) }
                 s.main.removeCallbacks(s.clearMessageIcon)
                 s.main.postDelayed(s.clearMessageIcon, MESSAGE_SCREEN_MS)
+            }
+            return true
+        }
+
+        /** Shows signal [level] (0 to 4) and a battery of [level] quarters in the dash's top bar for 8 s. False unless the dash is connected. */
+        fun testBars(level: Int): Boolean {
+            val s = instance ?: return false
+            if (s.link.state != ClusterLink.State.READY) return false
+            s.main.post {
+                s.barTest = level
+                s.statusAt = 0L
+                s.wake()
+                s.main.removeCallbacks(s.endBarTest)
+                s.main.postDelayed(s.endBarTest, 8_000)
+                AppLog.d("Dash", "Testing signal $level/4, phone battery ${level * 25}%")
+            }
+            return true
+        }
+
+        /** Shows an arrow for 15 s with [filler] where the distance goes. False while a route is active. */
+        fun testNoDistance(filler: Int): Boolean {
+            val s = instance ?: return false
+            if (NavRepository.current != null) return false
+            s.main.post {
+                s.testFrame = { m -> SuzukiFrames.withoutTurnDistance(s.iconTestFrame(ClusterIcon.STRAIGHT.id, m), filler.toByte(), m.checksum) }
+                s.testUntil = System.currentTimeMillis() + 15_000
+                s.wake()
+                AppLog.d("Dash", "Testing no distance, filled with %02X".format(filler))
             }
             return true
         }

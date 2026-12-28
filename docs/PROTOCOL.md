@@ -76,9 +76,10 @@ handling:
 ### `'3'` status
 
 ```
-[2..3]   "1N"
+[2]      phone battery in quarters, '0'..'3'
+[3]      'Y' while the phone charges, else 'N'
 [4..6]   speed-alert limit "080", or FF FF FF when off
-[7]      signal bars '1'..'3', or 0x00
+[7]      signal, '0'..'3' ('3' lights all four bars), or 0x00 for none
 [8..13]  clock "hhmmss", 12-hour
 [14]     'Y' = clear SMS indicator, else 'N'
 [15]     'Y' = clear missed-call indicator, else 'N'
@@ -93,15 +94,14 @@ That is the B-series layout. The A-series layout matches it up to byte 15,
 except that byte 7 is always an ASCII digit. Bytes 16..27 are all 0xFF and
 the checksum is inverted.
 
-The C-series (TFT) layout is the B-series one with two changes: byte 2 is
-the phone's battery percentage as one raw byte (`0x5D` = 93 %), and byte 3 is
-`'Y'` while the phone charges, else `'N'`. `z.onReceive()` keeps the
+The C-series (TFT) layout is the B-series one with one change: byte 2 is
+the phone's battery percentage as one raw byte (`0x5D` = 93 %). `z.onReceive()` keeps the
 percentage in `f0.H` as `"0x5D"`, and `b0.run()` parses it back. The dash shows
 it in its top bar with the signal bars and the clock. The Suzuki app sends its
 status frame every second while connected, right after the first hello.
 
-(On the other models byte 2 is the battery in quarters, `'0'` to `'3'`. Zuki
-Nav always sends `'1'` there.)
+The Suzuki app sends one bar less than the phone has, so `'0'` is never sent to
+B- and C-series clusters; whether they show it as one bar is still to be seen.
 
 ### `'6'` hello
 

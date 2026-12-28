@@ -52,7 +52,7 @@ class SuzukiFramesTest {
     }
 
     @Test fun statusFrame() {
-        val f = SuzukiFrames.status(LocalTime.of(13, 7, 59), speedAlertKmh = 0, signalBars = 2)
+        val f = SuzukiFrames.status(LocalTime.of(13, 7, 59), speedAlertKmh = 0, signalLevel = 3, phoneBattery = 30)
         assertEquals(
             "A5 33 31 4E FF FF FF 32 30 31 30 37 35 39 4E 4E FF FF FF FF FF 00 00 01 FF FF FF FF AB 7F",
             SuzukiFrames.hex(f),
@@ -75,7 +75,7 @@ class SuzukiFramesTest {
 
     @Test fun aSeriesStatusFrame() {
         val f = SuzukiFrames.status(
-            LocalTime.of(13, 7, 59), signalBars = 0,
+            LocalTime.of(13, 7, 59), signalLevel = 0, phoneBattery = 30,
             mode = SuzukiFrames.Checksum.INVERTED, layout = ClusterModel.StatusLayout.A,
         )
         assertEquals(
@@ -93,8 +93,21 @@ class SuzukiFramesTest {
         )
         assertEquals(f[28], SuzukiFrames.checksum(f, SuzukiFrames.Checksum.SUM))
         assertEquals('Y'.code.toByte(), SuzukiFrames.status(null, layout = ClusterModel.StatusLayout.C, phoneCharging = true)[3])
-        // The other families don't carry it.
-        assertEquals('1'.code.toByte(), SuzukiFrames.status(null, phoneBattery = 93)[2])
+    }
+
+    @Test fun phoneSignalAndBattery() {
+        fun f(level: Int, percent: Int) = SuzukiFrames.status(null, signalLevel = level, phoneBattery = percent)
+        // Four bars is '3', as seen on a Gixxer SF 250.
+        assertEquals(listOf(0, '0'.code, '1'.code, '2'.code, '3'.code, '3'.code), (0..5).map { f(it, 100)[7].toInt() })
+        assertEquals("0011223333", listOf(0, 24, 25, 49, 50, 74, 75, 99, 100, 150).joinToString("") { f(4, it)[2].toInt().toChar().toString() })
+        assertEquals('Y'.code.toByte(), SuzukiFrames.status(null, phoneCharging = true)[3])
+    }
+
+    @Test fun noDistanceKeepsTheRest() {
+        val full = SuzukiFrames.navigation(ClusterIcon.STRAIGHT.id, DashDistance.fromMeters(350.0), "0742PM", DashDistance.fromMeters(2_345.0))
+        val f = SuzukiFrames.withoutTurnDistance(full, 0, SuzukiFrames.Checksum.SUM)
+        for (i in full.indices) if (i !in 4..8 && i != 28) assertEquals(full[i], f[i]) else if (i != 28) assertEquals(0.toByte(), f[i])
+        assertEquals(SuzukiFrames.checksum(f, SuzukiFrames.Checksum.SUM), f[28])
     }
 
     @Test fun cSeriesEtaLeadingSpace() {

@@ -165,6 +165,10 @@ object SuzukiFrames {
         return seal(f, mode)
     }
 
+    /** A navigation [frame] with [filler] in place of the distance to the turn, to find out what the dash shows as a blank (Dash Test). */
+    fun withoutTurnDistance(frame: ByteArray, filler: Byte, mode: Checksum): ByteArray =
+        seal(frame.copyOf().also { it.fill(4, 8, filler) }, mode)
+
     /**
      * ETA field, "hhmma" ("0742PM"). Always 12-hour, like the dash's own
      * clock: the Suzuki app sends "001942" on a 24-hour phone, but a rider
@@ -202,9 +206,10 @@ object SuzukiFrames {
      * Status / clock frame ("?3"). The Suzuki app sends it about every 2 s
      * while connected. B-series layout:
      *
-     *   [2..3]   "1N"
+     *   [2]      phone battery in quarters, '0'..'3' for 1 to 4 segments
+     *   [3]      'Y' while the phone charges, else 'N'
      *   [4..6]   speed-alert limit "080", or FF FF FF when off
-     *   [7]      phone signal bars '1'..'3', or 0x00 for none
+     *   [7]      phone signal, '0'..'3' for 1 to 4 bars, or 0x00 for none
      *   [8..13]  clock "hhmmss" (12-hour), FF x6 if unknown
      *   [14]     'Y' clears the SMS indicator, else 'N'
      *   [15]     'Y' clears the missed-call indicator, else 'N'
@@ -215,17 +220,18 @@ object SuzukiFrames {
      *   [24..27] 0xFF
      *
      * The A-series layout (Access 125, Burgman Street) is the same up to byte
-     * 15, except that byte 7 is always an ASCII digit ('0' for no signal),
+     * 15, except that byte 7 is always an ASCII digit ('0' for no signal too),
      * and bytes 16..27 are all 0xFF: no weather or temperature.
      *
      * The C-series layout (TFT scooters) is the B-series one, except that
-     * byte 2 is the phone's battery percentage as one raw byte, and byte 3 is
-     * 'Y' while the phone charges. The dash shows both next to its clock.
+     * byte 2 is the phone's battery percentage as one raw byte.
+     *
+     * [signalLevel] is Android's own level, 0 (none) to 4.
      */
     fun status(
         clock: LocalTime?,
         speedAlertKmh: Int = 0,
-        signalBars: Int = 3,
+        signalLevel: Int = 4,
         clearSms: Boolean = false,
         clearMissedCall: Boolean = false,
         weather: Weather = Weather.NONE,
@@ -237,14 +243,12 @@ object SuzukiFrames {
     ): ByteArray {
         val a = layout == ClusterModel.StatusLayout.A
         val f = newFrame('3')
-        f.putAscii(2, "1N")
-        if (layout == ClusterModel.StatusLayout.C) {
-            f[2] = phoneBattery.coerceIn(0, 100).toByte()
-            f[3] = (if (phoneCharging) 'Y' else 'N').code.toByte()
-        }
+        val percent = phoneBattery.coerceIn(0, 100)
+        f[2] = if (layout == ClusterModel.StatusLayout.C) percent.toByte() else ('0' + minOf(percent / 25, 3)).code.toByte()
+        f[3] = (if (phoneCharging) 'Y' else 'N').code.toByte()
         if (speedAlertKmh in 1..999) f.putAscii(4, "%03d".format(speedAlertKmh)) else f.fill(4, 6, FF)
-        val bars = signalBars.coerceIn(0, 3)
-        f[7] = if (bars == 0 && !a) 0 else ('0' + bars).code.toByte()
+        val level = signalLevel.coerceIn(0, 4)
+        f[7] = if (level == 0 && !a) 0 else ('0' + (level - 1).coerceAtLeast(0)).code.toByte()
         if (clock == null) {
             f.fill(8, 13, FF)
         } else {
