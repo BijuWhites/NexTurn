@@ -7,6 +7,8 @@ import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.th4rv4.zukinav.ble.ClusterLink
+import com.th4rv4.zukinav.nav.MapsIconTemplates
+import com.th4rv4.zukinav.nav.NavRepository
 import com.th4rv4.zukinav.protocol.ClusterIcon
 import com.th4rv4.zukinav.protocol.ClusterModels
 import com.th4rv4.zukinav.service.DashService
@@ -31,7 +33,9 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
     }
     private val markText = ui.text("", 13f, Palette.MUTED).apply { gravity = Gravity.CENTER }
     private val countsText = ui.text("", 12f, Palette.MUTED)
+    private val arrowStatus = ui.text("", 13f, Palette.MUTED)
     private val cells = ArrayList<TextView>()
+    private val resetButton: Button = ui.button("Reset Marks", Ui.Btn.SECONDARY, 48) { askReset() }
     private val cycleButton: Button = ui.button("Cycle All", Ui.Btn.SECONDARY) { toggleCycle() }
 
     override val view: View
@@ -50,7 +54,7 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
 
     init {
         val currentCard = ui.card(
-            cap("Selected Icon · Shown For 8 s").apply { gravity = Gravity.CENTER },
+            ui.caption("Selected Icon · Shown For 8 s").apply { gravity = Gravity.CENTER },
             LinearLayout(ui.ctx).apply {
                 gravity = Gravity.CENTER
                 addView(ring, LinearLayout.LayoutParams(ui.dp(104), ui.dp(104)))
@@ -116,6 +120,7 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
             },
             grid,
             legend,
+            resetButton,
             radiusDp = 22,
         )
 
@@ -153,8 +158,18 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
                 ui.text("Check arrows, calls and messages on your dash", 13f, Palette.MUTED)),
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         }
+        val reload = ui.navRow("Reload Maps Arrows", "Tap To Load") {}
+        val reloadValue = reload.getChildAt(reload.childCount - 1) as? TextView
+        reload.setOnClickListener {
+            reloadValue?.text = "Loading…"
+            Thread {
+                val n = MapsIconTemplates.matcher(host).size
+                reload.post { reloadValue?.text = "$n Loaded" }
+            }.start()
+        }
         view = host.page(
             header,
+            ui.listCard(ui.row("Arrow Status", "What Zuki Nav is sending to the dash right now", arrowStatus), reload),
             currentCard,
             allCard,
             alertCard,
@@ -163,8 +178,33 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
         )
     }
 
+    private val statusTick = object : Runnable {
+        override fun run() {
+            showArrowStatus()
+            view.postDelayed(this, 1_000)
+        }
+    }
+
     override fun onShow() {
         select(current, send = false)
+        view.removeCallbacks(statusTick)
+        statusTick.run()
+    }
+
+    private fun showArrowStatus() {
+        val nav = NavRepository.current
+        val ready = DashService.linkState == ClusterLink.State.READY
+        arrowStatus.text = when {
+            !ready -> "Not Connected"
+            nav == null -> "Clock Only"
+            else -> "Sending · " + when (nav.iconSource) {
+                "maps-icon" -> "Maps Arrow"
+                "text" -> "Instruction Text"
+                "previous" -> "Previous Turn"
+                else -> "None"
+            }
+        }
+        arrowStatus.setTextColor(if (ready) Palette.OK else Palette.MUTED)
     }
 
     private fun testAlert(call: Boolean, whatsapp: Boolean) {
@@ -172,6 +212,7 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
     }
 
     override fun onHide() {
+        view.removeCallbacks(statusTick)
         stopCycle()
     }
 
@@ -182,8 +223,6 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
             LinearLayout.LayoutParams(ui.dp(8), ui.dp(8)).apply { marginEnd = ui.dp(6) })
         addView(ui.text(label, 11f, Palette.MUTED))
     }
-
-    private fun cap(s: String) = ui.text(s.uppercase(java.util.Locale.US), 11f, Palette.MUTED, Ui.Weight.BOLD).apply { letterSpacing = 0.12f }
 
     /** Grid cell: rounded tile, a ring when selected, a coloured dot once marked. */
     private fun cellBackground(selected: Boolean, mark: IconMarks.Mark?): android.graphics.drawable.Drawable {
@@ -227,11 +266,27 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
         }
     }
 
-    /** Saves the verdict for the selected icon, then moves on and shows the next one. */
+    private fun askReset() {
+        android.app.AlertDialog.Builder(host, host.dialogTheme)
+            .setTitle("Reset All Marks?")
+            .setMessage("Every icon goes back to untested. To change just one, tap its number and mark it again.")
+            .setPositiveButton("Reset") { _, _ ->
+                prefs.iconMarks = IconMarks()
+                render()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    /**
+     * Saves the verdict for the selected icon, then moves on and shows the
+     * next one. The same verdict again takes it back, and stays there.
+     */
     private fun mark(m: IconMarks.Mark) {
         val marks = prefs.iconMarks
-        prefs.iconMarks = marks.with(current, if (marks[current] == m) null else m)
-        if (current < LAST_ICON && DashService.linkState == ClusterLink.State.READY) {
+        val takeBack = marks[current] == m
+        prefs.iconMarks = marks.with(current, if (takeBack) null else m)
+        if (!takeBack && current < LAST_ICON && DashService.linkState == ClusterLink.State.READY) {
             select(current + 1, send = true)
         } else {
             render()
@@ -245,8 +300,8 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
         ring.contentDescription = icon?.label ?: "Icon $current"
         val marks = prefs.iconMarks
         markText.text = when (marks[current]) {
-            IconMarks.Mark.RIGHT -> "Marked: Looks Right"
-            IconMarks.Mark.WRONG -> "Marked: Looks Wrong"
+            IconMarks.Mark.RIGHT -> "Marked: Looks Right · Tap Again To Clear"
+            IconMarks.Mark.WRONG -> "Marked: Looks Wrong · Tap Again To Clear"
             null -> "Not Tested Yet"
         }
         markText.setTextColor(when (marks[current]) {
@@ -256,6 +311,7 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
         })
         val right = marks.count(IconMarks.Mark.RIGHT)
         val wrong = marks.count(IconMarks.Mark.WRONG)
+        resetButton.visibility = if (right + wrong > 0) View.VISIBLE else View.GONE
         countsText.text = "$right Right · $wrong Wrong · ${LAST_ICON - right - wrong} Untested"
         cells.forEachIndexed { i, cell ->
             val id = i + 1

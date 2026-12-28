@@ -7,9 +7,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.th4rv4.zukinav.R
 import com.th4rv4.zukinav.alerts.ParkedAlerts
-import com.th4rv4.zukinav.nav.MapsIconTemplates
-import com.th4rv4.zukinav.nav.NavRepository
-import com.th4rv4.zukinav.ble.ClusterLink
 import com.th4rv4.zukinav.protocol.ClusterModels
 import com.th4rv4.zukinav.service.DashService
 import com.th4rv4.zukinav.util.Prefs
@@ -207,7 +204,7 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
         summaries[PAGE_APPEARANCE]?.text = themeName(prefs.theme) + " · " + Accents.name(prefs.accent)
         summaries[PAGE_UPDATES]?.text = "Installed v${host.versionName()}"
         summaries[PAGE_BACKUP]?.text = if (prefs.backupLastAt > 0) "Last backup " + whenText(prefs.backupLastAt) else "No backup yet"
-        summaries[PAGE_TROUBLESHOOTING]?.text = "Dash Test, arrows, logs"
+        summaries[PAGE_TROUBLESHOOTING]?.text = "Dash Test, logs"
         summaries[PAGE_FAKE_ALERTS]?.text = "Calls and messages, without anyone calling"
         val items = SetupChecklist.items(host) {}
         val problems = items.filter { it.needed && !it.ok }
@@ -399,7 +396,11 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
                             prefs.speedAlertKmh = it.toIntOrNull()?.coerceIn(0, 999) ?: 0
                             DashService.instance?.wake()
                         }),
+                    ui.row("Traffic Side", "Decides roundabout and U-turn icons",
+                        ui.segmented("Left", "Right", if (prefs.leftHandTraffic) 0 else 1) { prefs.leftHandTraffic = it == 0 }),
                 ),
+                ui.text("Right-hand traffic uses roundabout icons 47 and up, which some dashes (e.g. Gixxer SF 250) leave blank.", 12f, Palette.WARN)
+                    .apply { setPadding(ui.dp(4), 0, ui.dp(4), 0) },
                 ui.sectionHeader(R.drawable.ic_sec_wave, "Welcome"),
                 ui.listCard(
                     ui.switchRow("Startup Animation", "Spins the arrow on the dash after Welcome. Skipped during a route.", prefs.startupAnimation) {
@@ -740,16 +741,6 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
     }
 
     private fun troubleshootingPage(): SettingsPage {
-        val arrowStatus = ui.text("", 13f, Palette.MUTED)
-        val reload = ui.navRow("Reload Maps Arrows", "Tap To Load") {}
-        val reloadValue = reload.getChildAt(reload.childCount - 1) as? TextView
-        reload.setOnClickListener {
-            reloadValue?.text = "Loading…"
-            Thread {
-                val n = MapsIconTemplates.matcher(host).size
-                reload.post { reloadValue?.text = "$n Loaded" }
-            }.start()
-        }
         val dashTest = ui.row("Dash Test", "Check arrows, calls and messages on your dash", ui.text("›", 20f, Palette.MUTED)).apply {
             isClickable = true
             isFocusable = true
@@ -763,31 +754,10 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
             listOf(
                 ui.listCard(
                     dashTest,
-                    ui.row("Arrow Status", "What Zuki Nav is sending to the dash right now", arrowStatus),
-                    ui.row("Traffic Side", "Decides roundabout and U-turn icons",
-                        ui.segmented("Left", "Right", if (prefs.leftHandTraffic) 0 else 1) { prefs.leftHandTraffic = it == 0 }),
-                    reload,
                     ui.navRow("View Log") { host.showLogDialog() },
                     ui.navRow("Share Log") { host.shareLog() },
                 ),
-                ui.text("Right-hand traffic uses roundabout icons 47 and up, which some dashes (e.g. Gixxer SF 250) leave blank.", 12f, Palette.WARN)
-                    .apply { setPadding(ui.dp(4), 0, ui.dp(4), 0) },
             ),
-            showHook = {
-                val nav = NavRepository.current
-                val ready = DashService.linkState == ClusterLink.State.READY
-                arrowStatus.text = when {
-                    !ready -> "Not Connected"
-                    nav == null -> "Clock Only"
-                    else -> "Sending · " + when (nav.iconSource) {
-                        "maps-icon" -> "Maps Arrow"
-                        "text" -> "Instruction Text"
-                        "previous" -> "Previous Turn"
-                        else -> "None"
-                    }
-                }
-                arrowStatus.setTextColor(if (ready) Palette.OK else Palette.MUTED)
-            },
         )
     }
 

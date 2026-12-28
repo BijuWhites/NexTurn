@@ -37,6 +37,7 @@ object SettingsIndex {
         Entry("Change Bike", "Pick a different bike or pair again", "Settings › Rider", page(SettingsKeys.RIDER), "model pair scan gixxer access burgman avenis vstrom"),
         // Dash
         Entry("Speed Alert", "The dash warns above a speed", "Settings › Dash", page(SettingsKeys.DASH), "overspeed limit fast warning kmh"),
+        Entry("Traffic Side", "Left or right: roundabout and U-turn icons", "Settings › Dash", page(SettingsKeys.DASH), "left right hand drive roundabout uturn"),
         Entry("Startup Animation", "Spins the arrow after Welcome", "Settings › Dash", page(SettingsKeys.DASH), "welcome spin intro boot"),
         Entry("Startup Greeting", "Your text on the dash at switch-on", "Settings › Dash", page(SettingsKeys.DASH), "welcome hello name caller message"),
         // Calls
@@ -67,7 +68,6 @@ object SettingsIndex {
         Entry("Check On Launch", "Once a day, when the app opens", "Settings › Updates", page(SettingsKeys.UPDATES), "auto update"),
         // Troubleshooting
         Entry("Dash Test", "Check arrows, calls and messages on your dash", "Settings › Troubleshooting", page(SettingsKeys.TROUBLESHOOTING), "test icons arrows display call message whatsapp sms"),
-        Entry("Traffic Side", "Left or right: roundabout and U-turn icons", "Settings › Troubleshooting", page(SettingsKeys.TROUBLESHOOTING), "left right hand drive roundabout uturn"),
         Entry("Log", "View or share what the app did", "Settings › Troubleshooting", page(SettingsKeys.TROUBLESHOOTING), "logs debug bug report problem"),
         // Bike tab
         Entry("Engine Warm-Up Temp", "°C the engine counts as warmed up", "Bike › Thermals", Target.Bike(BIKE_THERMALS), "warm warmed cold temperature temp engine"),

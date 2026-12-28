@@ -243,7 +243,8 @@ class RideScreen(host: MainActivity) : Screen(host) {
             },
         )
 
-        val ride = if (prefs.recordTrips) TripLog.active(host) else null
+        // Key on without moving isn't a ride yet, however long it stays on.
+        val ride = if (prefs.recordTrips) TripLog.active(host)?.takeIf { it.movedAt != null } else null
         val justEnded = ended
         rideCard.visibility = if (ride == null && justEnded == null) View.GONE else View.VISIBLE
         rideMain.visibility = if (ride != null) View.VISIBLE else View.GONE

@@ -1098,7 +1098,7 @@ class DashService : Service(), ClusterLink.Listener {
             shown.title
         }
         // The ride timer, while riding.
-        val rideStart = if (linkNow == NotifText.Link.CONNECTED) TripLog.active(this)?.start else null
+        val rideStart = if (linkNow == NotifText.Link.CONNECTED) TripLog.active(this)?.takeIf { it.movedAt != null }?.start else null
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_nav)
             .setContentTitle(title)
