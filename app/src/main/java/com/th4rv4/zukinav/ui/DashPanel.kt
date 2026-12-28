@@ -38,6 +38,8 @@ class DashPanel(private val host: MainActivity) {
         ellipsize = TextUtils.TruncateAt.END
     }
     private val speed = SpeedGaugeView(ui.ctx)
+    /** Whether the bike was there the last time this was drawn; null before the first time. */
+    private var wasLive: Boolean? = null
 
     private val fuelIcon = ImageView(ui.ctx)
     private val fuel = FuelCellsView(ui.ctx)
@@ -233,6 +235,12 @@ class DashPanel(private val host: MainActivity) {
             fuelRow.isClickable = battery == null
         }
 
+        // The bike has just come on and is standing still: the dial sweeps like a real one.
+        if (live && wasLive == false && data?.speedKmh == 0) {
+            speed.playKeyOn()
+            fuel.playKeyOn()
+        }
+        wasLive = live
         if (away != null) speed.setRange(away.km, (data?.fuelBars ?: 0) / BikeData.MAX_FUEL_BARS.toFloat(), fuel.levelColor)
         else speed.setSpeed(if (live) data?.speedKmh else null)
 

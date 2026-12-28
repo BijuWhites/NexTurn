@@ -52,6 +52,12 @@ class SpeedGaugeView(ctx: Context) : View(ctx) {
     private var shown = 0f
     private var speed: Int? = null
     private var range: Int? = null
+
+    // The key-on sweep: how far through it is (null when not playing) and the range it starts from.
+    private var keyOn: Float? = null
+    private var keyOnRange: Int? = null
+    private var keyOnFill = 0f
+    private var sweeper: ValueAnimator? = null
     private var animator: ValueAnimator? = null
 
     /** Top of the scale, km/h. */
@@ -62,7 +68,41 @@ class SpeedGaugeView(ctx: Context) : View(ctx) {
         setLayerType(View.LAYER_TYPE_SOFTWARE, null)
     }
 
+    /**
+     * Plays the key-on sweep, starting from the range if it is showing. Only
+     * the arc moves: the number is the real speed throughout, and moving off
+     * ends the sweep at once.
+     */
+    fun playKeyOn() {
+        stopKeyOn()
+        keyOnRange = range
+        keyOnFill = if (range == null) 0f else shown
+        keyOn = 0f
+        sweeper = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = KeyOn.MS
+            interpolator = null
+            addUpdateListener {
+                val t = it.animatedValue as Float
+                keyOn = t.takeIf { t < 1f }
+                invalidate()
+            }
+            start()
+        }
+    }
+
+    private fun stopKeyOn() {
+        sweeper?.cancel()
+        sweeper = null
+        keyOn = null
+    }
+
+    override fun onDetachedFromWindow() {
+        stopKeyOn()
+        super.onDetachedFromWindow()
+    }
+
     fun setSpeed(kmh: Int?) {
+        if (kmh != 0) stopKeyOn()
         if (range != null) {
             range = null
             shown = 0f
@@ -101,9 +141,10 @@ class SpeedGaugeView(ctx: Context) : View(ctx) {
         val top = (h - size) / 2 + pad
         oval.set(left, top, left + size - 2 * pad, top + size - 2 * pad)
         val shader = LinearGradient(
-            oval.left, oval.bottom, oval.right, oval.top,
+            // Straight across, so the colours never run backwards on the way down to the end of the scale.
+            oval.left, 0f, oval.right, 0f,
             intArrayOf(Palette.ACCENT, Palette.ACCENT_MID, Palette.ACCENT_END),
-            floatArrayOf(0f, 0.6f, 1f), Shader.TileMode.CLAMP,
+            floatArrayOf(0f, 0.5f, 0.9f), Shader.TileMode.CLAMP,
         )
         arc.shader = shader
         glow.shader = shader
@@ -112,8 +153,14 @@ class SpeedGaugeView(ctx: Context) : View(ctx) {
     override fun onDraw(canvas: Canvas) {
         track.color = Palette.TRACK
         canvas.drawArc(oval, 135f, 270f, false, track)
-        range?.let { drawRange(canvas, it); return }
-        val sweep = 270f * (shown / max).coerceIn(0f, 1f)
+        val t = keyOn
+        val from = keyOnRange
+        if (t != null && from != null && KeyOn.rangeLeft(t) > 0f) {
+            drawRange(canvas, from, keyOnFill * KeyOn.rangeLeft(t), KeyOn.rangeLeft(t))
+            return
+        }
+        range?.let { drawRange(canvas, it, shown, 1f); return }
+        val sweep = 270f * (if (t != null) KeyOn.sweep(t) else shown / max).coerceIn(0f, 1f)
         if (sweep > 0.5f) {
             glow.alpha = 150
             if (!Palette.isLight) canvas.drawArc(oval, 135f, sweep, false, glow)
@@ -129,22 +176,23 @@ class SpeedGaugeView(ctx: Context) : View(ctx) {
         canvas.drawText("km/h", cx, cy + digits.textSize * 0.33f + unit.textSize * 2f, unit)
     }
 
-    private fun drawRange(canvas: Canvas, km: Int) {
-        val sweep = 270f * shown.coerceIn(0f, 1f)
+    /** The range with the arc [fill] full; [strength] fades the words. */
+    private fun drawRange(canvas: Canvas, km: Int, fill: Float, strength: Float) {
+        val sweep = 270f * fill.coerceIn(0f, 1f)
         if (sweep > 0.5f) canvas.drawArc(oval, 135f, sweep, false, rangeArc)
         val cx = oval.centerX()
         val cy = oval.centerY()
-        digits.color = Palette.TEXT
+        digits.color = withAlpha(Palette.TEXT, strength)
         digits.textSize = oval.height() * 0.30f
         val base = cy + digits.textSize * 0.40f
         // The number alone is centred; the sign hangs off its left side.
         canvas.drawText(km.toString(), cx, base, digits)
         val half = digits.measureText(km.toString()) / 2
-        digits.color = Palette.MUTED
+        digits.color = withAlpha(Palette.MUTED, strength)
         digits.textSize = oval.height() * 0.17f
         val sign = digits.measureText("≈") / 2
         canvas.drawText("≈", cx - half - context.dpf(4f) - sign, base - oval.height() * 0.03f, digits)
-        unit.color = Palette.MUTED
+        unit.color = withAlpha(Palette.MUTED, strength)
         unit.textSize = oval.height() * 0.085f
         canvas.drawText("Range Left", cx, cy - oval.height() * 0.17f, unit)
         canvas.drawText("km", cx, base + unit.textSize * 1.8f, unit)
@@ -274,6 +322,23 @@ class FuelCellsView(ctx: Context) : View(ctx) {
     private var total = 6
     private var pulse = 1f
     private var pulser: ValueAnimator? = null
+    /** 1, or lower while the bars light up one after another at key-on. */
+    private var lit = 1f
+    private var lighter: ValueAnimator? = null
+
+    /** Lights the bars one after another, during the dial's key-on sweep. */
+    fun playKeyOn() {
+        lighter?.cancel()
+        lit = 0f
+        lighter = ValueAnimator.ofFloat(0f, 1f).apply {
+            startDelay = 500
+            duration = 900
+            interpolator = null
+            addUpdateListener { lit = it.animatedValue as Float; invalidate() }
+            start()
+        }
+        invalidate()
+    }
 
     /** The first bar is the E bar, with the R piece before it; off for battery, which has neither. */
     var showE = true
@@ -321,6 +386,9 @@ class FuelCellsView(ctx: Context) : View(ctx) {
     override fun onDetachedFromWindow() {
         pulser?.cancel()
         pulser = null
+        lighter?.cancel()
+        lighter = null
+        lit = 1f
         super.onDetachedFromWindow()
     }
 
@@ -365,22 +433,24 @@ class FuelCellsView(ctx: Context) : View(ctx) {
                 path.lineTo(left + slant, top)
                 path.close()
             }
-            drawPiece(canvas, on, color, top)
-            if (isE) drawLetter(canvas, "E", if (on) ON_LETTER else Palette.MUTED, (top + bottom) / 2)
+            val level = KeyOn.bar(lit, i, total)
+            drawPiece(canvas, on, color, top, level)
+            if (isE) drawLetter(canvas, "E", if (on && level > 0.5f) ON_LETTER else Palette.MUTED, (top + bottom) / 2)
         }
     }
 
-    /** The piece in [path]: glowing in [color], or an empty track. */
-    private fun drawPiece(canvas: Canvas, on: Boolean, color: Int, top: Float) {
-        if (!on) {
+    /** The piece in [path]: glowing in [color], or an empty track. [level] below 1 is a piece still lighting up. */
+    private fun drawPiece(canvas: Canvas, on: Boolean, color: Int, top: Float, level: Float = 1f) {
+        if (!on || level < 1f) {
             fill.color = Palette.TRACK
             canvas.drawPath(path, fill)
-            return
+            if (!on || level <= 0f) return
         }
-        glow.color = withAlpha(color, 0.55f * pulse)
+        glow.color = withAlpha(color, 0.55f * pulse * level)
         if (!Palette.isLight) canvas.drawPath(path, glow)
-        fill.color = withAlpha(color, pulse)
+        fill.color = withAlpha(color, pulse * level)
         canvas.drawPath(path, fill)
+        shine.alpha = (255 * level).roundToInt()
         shine.shader = LinearGradient(0f, top, 0f, top + cellHeight / 2, 0x59FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP)
         canvas.drawPath(path, shine)
     }
