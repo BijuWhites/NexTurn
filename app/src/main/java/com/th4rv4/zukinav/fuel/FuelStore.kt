@@ -7,6 +7,7 @@ import android.os.Looper
 import com.th4rv4.zukinav.protocol.ClusterModels
 import com.th4rv4.zukinav.util.AppLog
 import com.th4rv4.zukinav.util.Prefs
+import com.th4rv4.zukinav.util.SafeFile
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -106,23 +107,14 @@ object FuelStore {
 
     private fun load(ctx: Context): FuelState {
         cache?.let { return it }
-        var s = FuelState()
-        try {
-            val f = file(ctx)
-            if (f.exists()) s = fromJson(JSONObject(f.readText()))
-        } catch (e: Exception) {
-            AppLog.d("Fuel", "Could not read fuel data: $e")
-        }
+        val s = SafeFile.read(file(ctx), { AppLog.d("Fuel", it) }) { fromJson(JSONObject(it)) } ?: FuelState()
         cache = s
         return s
     }
 
     private fun write(ctx: Context, s: FuelState) {
         try {
-            val f = file(ctx)
-            val tmp = File(f.parentFile, f.name + ".tmp")
-            tmp.writeText(toJson(s).toString())
-            tmp.renameTo(f)
+            SafeFile.write(file(ctx), toJson(s).toString())
         } catch (e: Exception) {
             AppLog.d("Fuel", "Could not save fuel data: $e")
         }

@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import com.th4rv4.zukinav.util.AppLog
 import com.th4rv4.zukinav.util.Prefs
+import com.th4rv4.zukinav.util.SafeFile
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -104,23 +105,14 @@ object MaintStore {
 
     private fun load(ctx: Context): MaintState {
         cache?.let { return it }
-        var s = MaintState()
-        try {
-            val f = file(ctx)
-            if (f.exists()) s = fromJson(JSONObject(f.readText()))
-        } catch (e: Exception) {
-            AppLog.d("Maintenance", "Could not read maintenance data: $e")
-        }
+        val s = SafeFile.read(file(ctx), { AppLog.d("Maintenance", it) }) { fromJson(JSONObject(it)) } ?: MaintState()
         cache = s
         return s
     }
 
     private fun write(ctx: Context, s: MaintState) {
         try {
-            val f = file(ctx)
-            val tmp = File(f.parentFile, f.name + ".tmp")
-            tmp.writeText(toJson(s).toString())
-            tmp.renameTo(f)
+            SafeFile.write(file(ctx), toJson(s).toString())
         } catch (e: Exception) {
             AppLog.d("Maintenance", "Could not save maintenance data: $e")
         }

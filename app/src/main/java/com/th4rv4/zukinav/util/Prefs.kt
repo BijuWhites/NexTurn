@@ -251,6 +251,11 @@ class Prefs(context: Context) {
         get() = sp.getLong(K_BACKUP_LAST_SIZE, 0L)
         set(v) = sp.edit().putLong(K_BACKUP_LAST_SIZE, v).apply()
 
+    /** Rides in the last backup, to notice when most of them are gone. */
+    var backupLastTrips: Int
+        get() = sp.getInt(K_BACKUP_LAST_TRIPS, 0)
+        set(v) = sp.edit().putInt(K_BACKUP_LAST_TRIPS, v).apply()
+
     /** Update the backup file after every saved trip. */
     var backupAfterTrip: Boolean
         get() = sp.getBoolean(K_BACKUP_AFTER_TRIP, false)
@@ -465,6 +470,7 @@ class Prefs(context: Context) {
         const val K_BACKUP_FOLDER = "backup_folder"
         const val K_BACKUP_LAST = "backup_last"
         const val K_BACKUP_LAST_SIZE = "backup_last_size"
+        const val K_BACKUP_LAST_TRIPS = "backup_last_trips"
         const val K_BACKUP_AFTER_TRIP = "backup_after_trip"
         private const val K_REJECT_ALWAYS = "reject_unknown_always"
         private const val K_REJECT_REPEAT = "reject_unknown_repeat"

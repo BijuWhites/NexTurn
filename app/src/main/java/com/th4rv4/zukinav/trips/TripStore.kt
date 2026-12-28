@@ -8,6 +8,7 @@ import com.th4rv4.zukinav.motion.MotionRawStore
 import com.th4rv4.zukinav.motion.MotionStore
 import com.th4rv4.zukinav.thermal.RideTemps
 import com.th4rv4.zukinav.util.AppLog
+import com.th4rv4.zukinav.util.SafeFile
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -40,6 +41,8 @@ object TripStore {
             .atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
         var recent = 0
         list.removeAll { !it.starred && ++recent > MAX_RECENT && it.start < yearStart }
+        // The rides couldn't be read: their routes and readings may still be of use.
+        if (SafeFile.wasLost(file(ctx))) return@change
         RouteStore.prune(ctx, list.map { it.id }.toSet(), RouteRecorder.recordingId)
         RideTemps.prune(ctx, list.map { it.id }.toSet())
         MotionStore.prune(ctx, list.map { it.id }.toSet(), MotionRecorder.recordingId)
@@ -97,17 +100,11 @@ object TripStore {
 
     private fun load(ctx: Context): MutableList<Trip> {
         cache?.let { return it }
-        val list = ArrayList<Trip>()
-        try {
-            val f = file(ctx)
-            if (f.exists()) {
-                val arr = JSONArray(f.readText())
-                // Tidied as they load, so rides saved earlier read the same way.
-                for (i in 0 until arr.length()) fromJson(arr.getJSONObject(i))?.let { list += it.tidy() }
-            }
-        } catch (e: Exception) {
-            AppLog.d("Trips", "Could not read saved trips: $e")
-        }
+        val list = SafeFile.read(file(ctx), { AppLog.d("Trips", it) }) { text ->
+            val arr = JSONArray(text)
+            // Tidied as they load, so rides saved earlier read the same way.
+            (0 until arr.length()).mapNotNullTo(ArrayList<Trip>()) { i -> fromJson(arr.getJSONObject(i))?.tidy() }
+        } ?: ArrayList()
         list.sortByDescending { it.start }
         cache = list
         return list
@@ -117,10 +114,7 @@ object TripStore {
         try {
             val arr = JSONArray()
             list.forEach { arr.put(toJson(it)) }
-            val f = file(ctx)
-            val tmp = File(f.parentFile, f.name + ".tmp")
-            tmp.writeText(arr.toString())
-            tmp.renameTo(f)
+            SafeFile.write(file(ctx), arr.toString())
         } catch (e: Exception) {
             AppLog.d("Trips", "Could not save trips: $e")
         }
