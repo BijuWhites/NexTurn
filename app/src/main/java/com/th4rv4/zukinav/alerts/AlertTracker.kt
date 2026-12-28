@@ -29,6 +29,8 @@ data class Notice(
     val senderNumber: String? = null,
     /** Chat apps: the latest message in the chat is your own, e.g. an auto-reply. */
     val fromMe: Boolean = false,
+    /** Samsung: worked out to be ringing on vibrate or silent, which the notification doesn't say. */
+    val silentRing: Boolean = false,
 ) {
     /**
      * Who Reject Unknown Callers judges the call by. With the contacts read,
@@ -233,6 +235,11 @@ class AlertTracker(
         out.add(Alert.Ringing(c.caller, c.whatsapp))
     }
 
+    /** The call was declined for the rider: nothing more about it. */
+    fun forget(key: String) {
+        calls.remove(key)
+    }
+
     /** True while [tick] has work: a call ringing, or a missed-call decision waiting. */
     val hasPending: Boolean get() = pendingMisses.isNotEmpty() || calls.values.any { (!it.answered && it.repeating) || it.unsureUntil > 0L }
 
@@ -348,7 +355,7 @@ class AlertTracker(
     private fun isCall(n: Notice): Boolean =
         n.category == CATEGORY_CALL && (n.callType != 0 || n.pkg in PHONE_PACKAGES || isWhatsApp(n.pkg))
 
-    private fun isMissedCallNotice(n: Notice): Boolean =
+    fun isMissedCallNotice(n: Notice): Boolean =
         n.category == CATEGORY_MISSED_CALL ||
             (n.callType == 0 && n.category != CATEGORY_MESSAGE && !n.ongoing &&
                 (n.pkg in PHONE_PACKAGES || isWhatsApp(n.pkg)) &&
@@ -494,11 +501,12 @@ class AlertTracker(
         /** Samsung's phone app marks a call as ongoing while it's still ringing. */
         private const val SAMSUNG_CALLS = "com.samsung.android.incallui"
 
-        private fun ringsAsOngoing(n: Notice) = n.pkg == SAMSUNG_CALLS && n.callType == TYPE_ONGOING
+        fun ringsAsOngoing(n: Notice) = n.pkg == SAMSUNG_CALLS && n.callType == TYPE_ONGOING
 
         /** The call type, with Samsung's "ongoing" put right while the phone rings. */
         fun callTypeNow(n: Notice, phone: PhoneState): Int =
-            if (ringsAsOngoing(n) && phone == PhoneState.RINGING) TYPE_INCOMING else n.callType
+            if (ringsAsOngoing(n) && (phone == PhoneState.RINGING || (phone == PhoneState.IDLE && n.silentRing))) TYPE_INCOMING
+            else n.callType
 
         fun isWhatsApp(pkg: String): Boolean = pkg in WHATSAPP_PACKAGES
 
