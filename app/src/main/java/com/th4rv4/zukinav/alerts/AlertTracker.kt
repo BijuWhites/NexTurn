@@ -107,6 +107,10 @@ class AlertTracker(
         var repeating: Boolean = true,
         /** A saved contact, or at least someone with a name; not a bare or hidden number. */
         var known: Boolean = true,
+        /** Samsung: whether it rings is read from the phone, as the notification doesn't say. */
+        val byPhone: Boolean = false,
+        /** Taken as outgoing, but may still turn out to be ringing until then. */
+        var unsureUntil: Long = 0L,
     )
 
     private class PendingMiss(val call: Call, val at: Long) {
@@ -163,7 +167,10 @@ class AlertTracker(
         val out = ArrayList<Alert>()
         // The dash drops its incoming-call screen after about 15 s; show it
         // again for as long as the phone rings.
-        for (c in calls.values) if (!c.answered) repeatRinging(c, now, out)
+        for (c in calls.values) {
+            if (c.byPhone) followPhone(c, now, out)
+            if (!c.answered) repeatRinging(c, now, out)
+        }
         val it = pendingMisses.iterator()
         while (it.hasNext()) {
             val p = it.next()
@@ -191,6 +198,30 @@ class AlertTracker(
         return out
     }
 
+    /**
+     * A Samsung call notification looks the same ringing or answered, so
+     * the phone's own state settles it: it can start ringing just after the
+     * notification shows, and be answered without a new one.
+     */
+    private fun followPhone(c: Call, now: Long, out: MutableList<Alert>) {
+        val state = phoneState()
+        if (c.unsureUntil > 0L) {
+            if (state == PhoneState.RINGING) startRinging(c, now, out)
+            else if (state == PhoneState.IN_CALL || now > c.unsureUntil) c.unsureUntil = 0L
+        } else if (!c.answered && state == PhoneState.IN_CALL) {
+            c.answered = true
+            out.add(Alert.Answered(c.caller, c.whatsapp))
+        }
+    }
+
+    private fun startRinging(c: Call, now: Long, out: MutableList<Alert>) {
+        c.unsureUntil = 0L
+        c.answered = false
+        c.since = now
+        c.shownAt = now
+        out.add(Alert.Ringing(c.caller, c.whatsapp))
+    }
+
     private fun repeatRinging(c: Call, now: Long, out: MutableList<Alert>) {
         if (!c.repeating) return
         if (now - c.since > MAX_RING_WAIT_MS) {
@@ -203,12 +234,13 @@ class AlertTracker(
     }
 
     /** True while [tick] has work: a call ringing, or a missed-call decision waiting. */
-    val hasPending: Boolean get() = pendingMisses.isNotEmpty() || calls.values.any { !it.answered && it.repeating }
+    val hasPending: Boolean get() = pendingMisses.isNotEmpty() || calls.values.any { (!it.answered && it.repeating) || it.unsureUntil > 0L }
 
     // ---- calls ------------------------------------------------------------
 
     private fun onCall(n: Notice, now: Long, out: MutableList<Alert>) {
-        val incoming = when (n.callType) {
+        val byPhone = ringsAsOngoing(n)
+        val incoming = when (callTypeNow(n, phoneState())) {
             TYPE_INCOMING, TYPE_SCREENING -> true
             TYPE_ONGOING -> false
             // Phone apps without CallStyle: guess from the wording.
@@ -228,9 +260,11 @@ class AlertTracker(
             if (call == null) {
                 calls[n.key] = Call(
                     caller, n.pkg, whatsapp, answered = false, saved = n.savedName != null,
-                    since = now, shownAt = now, known = knownCaller(n),
+                    since = now, shownAt = now, known = knownCaller(n), byPhone = byPhone,
                 )
                 out.add(Alert.Ringing(caller, whatsapp))
+            } else if (call.unsureUntil > 0L) {
+                startRinging(call, now, out)
             } else {
                 renameIfBetter(call, caller, n, whatsapp, now, out)
             }
@@ -253,7 +287,10 @@ class AlertTracker(
             out.add(Alert.Answered(swapped.call.caller, swapped.call.whatsapp))
         } else {
             // Outgoing call, or one already answered before we saw it.
-            calls[n.key] = Call(caller, n.pkg, whatsapp, answered = true)
+            calls[n.key] = Call(
+                caller, n.pkg, whatsapp, answered = true, saved = n.savedName != null, known = knownCaller(n),
+                byPhone = byPhone, unsureUntil = if (byPhone && phoneState() == PhoneState.IDLE) now + UNSURE_MS else 0L,
+            )
         }
     }
 
@@ -433,6 +470,8 @@ class AlertTracker(
         const val RING_REPEAT_MS = 10_000L
         /** Longest a call is taken to ring after its notification went. */
         const val MAX_RING_WAIT_MS = 120_000L
+        /** How long a new Samsung call is watched in case the phone starts ringing. */
+        const val UNSURE_MS = 3_000L
         /** A phone-app missed-call notification this soon after we counted one is the same call. */
         const val MISSED_NOTICE_WINDOW_MS = 30_000L
 
@@ -451,6 +490,15 @@ class AlertTracker(
             "com.samsung.android.dialer",
             "com.android.incallui",
         )
+
+        /** Samsung's phone app marks a call as ongoing while it's still ringing. */
+        private const val SAMSUNG_CALLS = "com.samsung.android.incallui"
+
+        private fun ringsAsOngoing(n: Notice) = n.pkg == SAMSUNG_CALLS && n.callType == TYPE_ONGOING
+
+        /** The call type, with Samsung's "ongoing" put right while the phone rings. */
+        fun callTypeNow(n: Notice, phone: PhoneState): Int =
+            if (ringsAsOngoing(n) && phone == PhoneState.RINGING) TYPE_INCOMING else n.callType
 
         fun isWhatsApp(pkg: String): Boolean = pkg in WHATSAPP_PACKAGES
 

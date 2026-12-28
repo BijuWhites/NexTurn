@@ -42,6 +42,62 @@ class AlertTrackerTest {
         assertEquals(emptyList<Alert>(), t.tick(10_000))
     }
 
+    // Samsung marks a call as ongoing while it rings; only the phone's state tells them apart.
+    private fun samsung() = call("s", 2, pkg = "com.samsung.android.incallui")
+
+    @Test fun samsungCallRingsThenIsMissed() {
+        var phone = AlertTracker.PhoneState.RINGING
+        val t = AlertTracker(phoneState = { phone })
+        assertEquals(listOf(Alert.Ringing("Mom", false)), t.posted(samsung(), 0))
+        assertEquals(emptyList<Alert>(), t.posted(samsung(), 500))
+        assertEquals(listOf(Alert.Ringing("Mom", false)), t.tick(10_000))
+        phone = AlertTracker.PhoneState.IDLE
+        t.removed(samsung(), 20_000)
+        assertEquals(listOf(Alert.Missed("Mom", 1, false)), t.tick(21_600))
+    }
+
+    @Test fun samsungCallAnswered() {
+        var phone = AlertTracker.PhoneState.RINGING
+        val t = AlertTracker(phoneState = { phone })
+        t.posted(samsung(), 0)
+        phone = AlertTracker.PhoneState.IN_CALL
+        // With or without a new notification, and told once.
+        assertEquals(listOf(Alert.Answered("Mom", false)), t.tick(4_000))
+        assertEquals(emptyList<Alert>(), t.posted(samsung(), 4_100))
+        assertTrue(!t.hasPending)
+        t.removed(samsung(), 60_000)
+        assertEquals(emptyList<Alert>(), t.tick(70_000))
+    }
+
+    @Test fun samsungNotificationBeforeThePhoneRings() {
+        var phone = AlertTracker.PhoneState.IDLE
+        val t = AlertTracker(phoneState = { phone })
+        assertEquals(emptyList<Alert>(), t.posted(samsung(), 0))
+        assertTrue(t.hasPending)
+        phone = AlertTracker.PhoneState.RINGING
+        assertEquals(listOf(Alert.Ringing("Mom", false)), t.tick(250))
+        phone = AlertTracker.PhoneState.IDLE
+        t.removed(samsung(), 20_000)
+        assertEquals(listOf(Alert.Missed("Mom", 1, false)), t.tick(21_600))
+    }
+
+    @Test fun samsungOutgoingCallStaysQuiet() {
+        var phone = AlertTracker.PhoneState.IDLE
+        val t = AlertTracker(phoneState = { phone })
+        assertEquals(emptyList<Alert>(), t.posted(samsung(), 0))
+        phone = AlertTracker.PhoneState.IN_CALL
+        assertEquals(emptyList<Alert>(), t.tick(500))
+        assertTrue(!t.hasPending)
+        t.removed(samsung(), 60_000)
+        assertEquals(emptyList<Alert>(), t.tick(70_000))
+    }
+
+    @Test fun otherPhonesOngoingCallIsNotRinging() {
+        val t = AlertTracker(phoneState = { AlertTracker.PhoneState.RINGING })
+        assertEquals(emptyList<Alert>(), t.posted(call("c", 2), 0))
+        assertTrue(!t.hasPending)
+    }
+
     @Test fun whatsAppCall() {
         val t = AlertTracker()
         assertEquals(listOf(Alert.Ringing("Raj", true)), t.posted(call("w", 1, "Raj", "com.whatsapp"), 0))
