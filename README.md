@@ -124,7 +124,9 @@ Real screens from a phone connected to a Gixxer SF 250. The bike's numbers come 
 
 ## Supported models
 
-Every bike and scooter that works with Suzuki Ride Connect in India:
+Zuki Nav supports the models sold in India with Suzuki Ride Connect. The same
+models are sold in other countries too, like Nepal, Bangladesh and Sri Lanka,
+and should work there as long as the dash has Suzuki Ride Connect:
 
 | Model | Type | Name code | Family |
 |---|---|---|---|
@@ -142,7 +144,6 @@ Every bike and scooter that works with Suzuki Ride Connect in India:
 
 The author rides a Gixxer SF 250, and that's the only bike it has been fully
 tested on. If you try another model, please [say how it went](https://t.me/Zuki_Nav_Chat).
-Bikes sold outside India use other connectivity systems and aren't supported.
 
 <details>
 <summary><b>What the name code and family mean</b></summary>
