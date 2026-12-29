@@ -69,6 +69,7 @@ object SettingsIndex {
         // Troubleshooting
         Entry("Dash Test", "Check arrows, calls and messages on your dash", "Settings › Troubleshooting", page(SettingsKeys.TROUBLESHOOTING), "test icons arrows display call message whatsapp sms"),
         Entry("Log", "View or share what the app did", "Settings › Troubleshooting", page(SettingsKeys.TROUBLESHOOTING), "logs debug bug report problem"),
+        Entry("Join The Support Group", "Ask for help on Telegram", "Settings › Troubleshooting", page(SettingsKeys.TROUBLESHOOTING), "telegram chat contact feedback bug problem issue"),
         // Bike tab
         Entry("Engine Warm-Up Temp", "°C the engine counts as warmed up", "Bike › Thermals", Target.Bike(BIKE_THERMALS), "warm warmed cold temperature temp engine"),
         Entry("Engine Heat Warning", "°C the engine counts as hot", "Bike › Thermals", Target.Bike(BIKE_THERMALS), "hot heat overheat temperature temp engine limit"),

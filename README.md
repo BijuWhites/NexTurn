@@ -20,6 +20,7 @@
     <a href="#supported-models">Supported models</a> ·
     <a href="#how-to">How to</a> ·
     <a href="#for-developers">For developers</a> ·
+    <a href="https://t.me/Zuki_Nav_Chat">Support group</a> ·
     <a href="https://github.com/th4rv4/Zuki_Nav/issues">Issues</a>
   </p>
 </div>
@@ -140,7 +141,7 @@ Every bike and scooter that works with Suzuki Ride Connect in India:
 | Avenis | Scooter | `BS21`, `BS22` | B |
 
 The author rides a Gixxer SF 250, and that's the only bike it has been fully
-tested on. If you try another model, please [say how it went](https://github.com/th4rv4/Zuki_Nav/issues).
+tested on. If you try another model, please [say how it went](https://t.me/Zuki_Nav_Chat).
 Bikes sold outside India use other connectivity systems and aren't supported.
 
 <details>
@@ -438,7 +439,8 @@ ui/         screens (Ride, Trips, Dash Test, Settings, Setup), themes and shared
 
 ## Contributing
 
-Found a bug or have an idea? [Open an issue](https://github.com/th4rv4/Zuki_Nav/issues), with the log from
+Found a bug or have an idea? Tell us in the [support group on Telegram](https://t.me/Zuki_Nav_Chat)
+or [open an issue](https://github.com/th4rv4/Zuki_Nav/issues), with the log from
 **Settings › Troubleshooting › Share Log** if something went wrong. Reports from
 other models help the most, especially results from **Dash Test › Cycle All**.
 

@@ -7,6 +7,9 @@ import android.widget.LinearLayout
 import com.th4rv4.zukinav.R
 import com.th4rv4.zukinav.update.Updater
 
+/** The riders' support group on Telegram. */
+internal const val SUPPORT_GROUP_URL = "https://t.me/Zuki_Nav_Chat"
+
 /** About Zuki Nav and its developer, links to the project, and Support The Developer. */
 class AboutScreen(host: MainActivity) : Screen(host) {
 
@@ -31,6 +34,7 @@ class AboutScreen(host: MainActivity) : Screen(host) {
             header,
             aboutCard(),
             ui.listCard(
+                linkRow(R.drawable.ic_sec_message, "Join The Support Group", "Help and updates on Telegram", SUPPORT_GROUP_URL),
                 linkRow(R.drawable.ic_code, "Source Code", "github.com/${Updater.REPO}", "https://github.com/${Updater.REPO}"),
                 linkRow(R.drawable.ic_globe, "Website", "th4rv4.github.io/Zuki_Nav", WEBSITE),
                 linkRow(R.drawable.ic_bug, "Report A Bug", "Opens GitHub Issues", "https://github.com/${Updater.REPO}/issues"),

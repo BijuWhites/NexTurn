@@ -758,6 +758,16 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
                     ui.navRow("View Log") { host.showLogDialog() },
                     ui.navRow("Share Log") { host.shareLog() },
                 ),
+                ui.listCard(
+                    ui.row("Join The Support Group", "Ask for help on Telegram, with your log", ui.text("↗", 16f, Palette.MUTED)).apply {
+                        isClickable = true
+                        isFocusable = true
+                        background = android.graphics.drawable.RippleDrawable(
+                            android.content.res.ColorStateList.valueOf(Palette.RIPPLE), null, ui.rounded(android.graphics.Color.WHITE, 8),
+                        )
+                        setOnClickListener { host.openUrl(SUPPORT_GROUP_URL) }
+                    },
+                ),
             ),
         )
     }
