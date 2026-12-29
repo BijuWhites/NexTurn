@@ -656,6 +656,19 @@ class DashService : Service(), ClusterLink.Listener {
         4
     }
 
+    private var signalLogged = -1
+    private var signalLoggedAt = 0L
+
+    /** For the log: the signal the dash is given, when it changes, once a minute at most. */
+    private fun logSignal(level: Int) {
+        val now = SystemClock.elapsedRealtime()
+        if (level == signalLogged || (signalLogged >= 0 && now - signalLoggedAt < 60_000)) return
+        signalLogged = level
+        signalLoggedAt = now
+        val sim = android.telephony.SubscriptionManager.getDefaultDataSubscriptionId() != android.telephony.SubscriptionManager.INVALID_SUBSCRIPTION_ID
+        AppLog.d("Dash", "Phone signal $level of 4${if (sim) "" else " (no SIM set for mobile data)"}")
+    }
+
     /** True while the loop runs every 200 ms. */
     private var loopFast = false
 
@@ -726,6 +739,7 @@ class DashService : Service(), ClusterLink.Listener {
             val tft = model.statusLayout == ClusterModel.StatusLayout.C
             val (battery, charging) = phoneBattery()
             val signal = signalLevel()
+            logSignal(signal)
             val status = SuzukiFrames.status(
                 LocalTime.now(), speedAlertKmh = prefs.speedAlertKmh, signalLevel = signal,
                 clearSms = clearSmsLeft > 0, clearMissedCall = clearMissedLeft > 0,
