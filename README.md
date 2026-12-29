@@ -2,13 +2,13 @@
   <img src="docs/readme/icon.png" alt="Zuki Nav app icon" width="96">
   <h1>Zuki Nav</h1>
   <p><strong>Google Maps turn-by-turn on your Suzuki's dash.</strong></p>
-  <p>For bikes and scooters with Suzuki Ride Connect. Free, open source, no account, no ads, and about 3 MB.</p>
+  <p>For bikes and scooters with Suzuki Ride Connect. Free, no account, no ads, and about 3 MB.</p>
 
   <p>
     <a href="https://github.com/th4rv4/Zuki_Nav/releases/latest"><img src="https://img.shields.io/github/v/release/th4rv4/Zuki_Nav?style=flat-square&color=2D6BFF" alt="Latest release"></a>
     <a href="https://github.com/th4rv4/Zuki_Nav/releases"><img src="https://img.shields.io/github/downloads/th4rv4/Zuki_Nav/total?style=flat-square&color=2D6BFF" alt="Downloads"></a>
     <img src="https://img.shields.io/badge/Android-10%20and%20up-333?style=flat-square&logo=android&logoColor=white" alt="Android 10 and up">
-    <a href="LICENSE"><img src="https://img.shields.io/github/license/th4rv4/Zuki_Nav?style=flat-square&color=333" alt="License: MIT"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-free%2C%20never%20for%20sale-333?style=flat-square" alt="License: PolyForm Noncommercial"></a>
     <a href="https://th4rv4.github.io/Zuki_Nav/#support"><img src="https://img.shields.io/badge/UPI-support-FF4F8B?style=flat-square" alt="Support with UPI"></a>
   </p>
 
@@ -39,7 +39,7 @@ traffic and routes. Then it grew into a diary for your rides.
 | --- | --- | --- |
 | Directions from | **Google Maps** | Mappls |
 | Starting a route | Any way you open Google Maps | In Suzuki's app |
-| Source code | **Open, MIT** | Closed |
+| Source code | **Open to read and change, never to sell** | Closed |
 | Price | Free | Free |
 
 <sub>Zuki Nav is unofficial and not affiliated with Suzuki. Use it at your own risk, and don't fiddle with your phone while riding.</sub>
@@ -444,7 +444,7 @@ other models help the most, especially results from **Dash Test › Cycle All**.
 
 ## Support The Developer
 
-Zuki Nav is free and open source, built in spare time on real rides. If it
+Zuki Nav is free, built in spare time on real rides. If it
 made your trips better, you can support its development with a UPI tip:
 
 **UPI ID: `atharvaagnihotri@upi`**
@@ -457,8 +457,16 @@ much.
 ## Acknowledgements
 
 The way Maps' arrows and notification layouts are read follows
-[KTM-Nav-GEN3](https://github.com/Pavanayi1/KTM-Nav-GEN3) (MIT).
+[KTM-Nav-GEN3](https://github.com/Pavanayi1/KTM-Nav-GEN3) (MIT, see
+[Third-party notices](THIRD_PARTY_NOTICES.md)).
 
 ## License
 
-[MIT](LICENSE)
+Zuki Nav is made for the culture and the community. It is free, and stays free
+for every rider. **If you paid someone for
+it, you were cheated**: get it for free from the
+[releases page](https://github.com/th4rv4/Zuki_Nav/releases/latest).
+
+You're welcome to read the code, change it, fork it and share it with other
+riders. You may not sell it, or use it commercially in any other way. The full
+terms are the [PolyForm Noncommercial License 1.0.0](LICENSE).

@@ -60,7 +60,7 @@ class AboutScreen(host: MainActivity) : Screen(host) {
             ui.vstack(
                 2,
                 ui.text("Zuki Nav", 18f, Palette.TEXT, Ui.Weight.BOLD).apply { gravity = Gravity.CENTER },
-                ui.text("v${host.versionName()} · Free and open source · MIT licence", 12f, Palette.MUTED).apply { gravity = Gravity.CENTER },
+                ui.text("v${host.versionName()} · Free, never for sale", 12f, Palette.MUTED).apply { gravity = Gravity.CENTER },
             ),
             ui.text(DEVELOPER, 13f, Palette.TEXT_SOFT).apply { gravity = Gravity.CENTER },
             gapDp = 10,
