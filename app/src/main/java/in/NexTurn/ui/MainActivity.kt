@@ -52,6 +52,8 @@ class MainActivity : Activity() {
         content.setPadding(0, 0, 0, if (tabDock.visibility == View.VISIBLE) 0 else navInset)
     }
     private val tabViews = ArrayList<Pair<Tab, LinearLayout>>()
+    /** The dot above the active tab item, so it can be animated in and out. */
+    private val tabDots = ArrayList<android.view.View>()
 
     enum class Tab(val label: String, val icon: Int) {
         RIDE("Ride", R.drawable.ic_tab_ride),
@@ -434,21 +436,29 @@ class MainActivity : Activity() {
             addView(tabBar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
         for (tab in Tab.entries) {
+            // The dot sits above the icon and is lit only on the active tab.
+            val dot = View(this).apply {
+                background = ui.rounded(Palette.ACCENT_SOFT, 2)
+                alpha = 0f
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
             val item = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setPadding(0, ui.dp(8), 0, ui.dp(8))
-                minimumHeight = ui.dp(56)
+                setPadding(0, ui.dp(6), 0, ui.dp(6))
+                minimumHeight = ui.dp(60)
                 isClickable = true
                 isFocusable = true
                 contentDescription = tab.label
                 background = ui.pressable(Palette.NAV_BG, 20)
-                addView(ui.icon(tab.icon, 24, Palette.MUTED), LinearLayout.LayoutParams(ui.dp(24), ui.dp(24)))
+                addView(dot, LinearLayout.LayoutParams(ui.dp(4), ui.dp(4)).apply { topMargin = ui.dp(2) })
+                addView(ui.icon(tab.icon, 24, Palette.MUTED), LinearLayout.LayoutParams(ui.dp(24), ui.dp(24)).apply { topMargin = ui.dp(2) })
                 addView(ui.text(tab.label, 11f, Palette.MUTED, Ui.Weight.MEDIUM).apply { gravity = Gravity.CENTER })
                 setOnClickListener { ui.haptic(item); showTab(tab) }
             }
             tabBar.addView(item, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             tabViews += tab to item
+            tabDots += dot
         }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -517,28 +527,63 @@ class MainActivity : Activity() {
 
     private fun screen(key: String, make: () -> Screen): Screen = screens.getOrPut(key, make)
 
-    private fun swapTo(next: Screen) {
+    /**
+     * Replaces the page with [next]'s view. [slideDir] non-zero slides the two
+     * in from the sides (+1 the new one comes from the right, the tab bar's
+     * neighbour further right; -1 the other way) when motion is allowed;
+     * drill-ins (a trip, a settings page) pass 0 and just swap.
+     */
+    private fun swapTo(next: Screen, slideDir: Int = 0) {
         if (current === next) { next.onShow(); return }
         if (resumed) current?.onHide()
+        val old = current
         current = next
-        content.removeAllViews()
+        val oldView = old?.view
         content.addView(next.view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        if (oldView != null && oldView !== next.view) {
+            if (resumed && slideDir != 0 && Anim.on(this) && content.width > 0) {
+                // The new page slides in from its side; the old one leaves out the other.
+                val w = content.width.toFloat()
+                next.view.translationX = slideDir * w
+                next.view.alpha = 0f
+                next.view.animate().translationX(0f).alpha(1f).setDuration(200).start()
+                oldView.animate().translationX(-slideDir * w).alpha(0f).setDuration(200).withEndAction {
+                    oldView.translationX = 0f
+                    oldView.alpha = 1f
+                    content.removeView(oldView)
+                }.start()
+            } else {
+                content.removeView(oldView)
+            }
+        }
         if (resumed) next.onShow()
     }
 
     fun showTab(tab: Tab) {
+        val prev = currentTab
         currentTab = tab
         tabDock.visibility = View.VISIBLE
         padContent()
-        for ((t, item) in tabViews) {
-            val color = if (t == tab) Palette.ACCENT_SOFT else Palette.MUTED
-            (item.getChildAt(0) as android.widget.ImageView).imageTintList = android.content.res.ColorStateList.valueOf(color)
-            (item.getChildAt(1) as TextView).apply {
+        Tab.entries.forEachIndexed { i, t ->
+            val item = tabViews[i].second
+            val active = t == tab
+            val color = if (active) Palette.ACCENT_SOFT else Palette.MUTED
+            // The dot now sits above the icon: it is child 0, icon child 1, label child 2.
+            (item.getChildAt(1) as android.widget.ImageView).imageTintList = android.content.res.ColorStateList.valueOf(color)
+            (item.getChildAt(2) as TextView).apply {
                 setTextColor(color)
-                typeface = if (t == tab) Typeface.DEFAULT_BOLD else Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                typeface = if (active) Typeface.DEFAULT_BOLD else Typeface.create("sans-serif-medium", Typeface.NORMAL)
             }
-            item.isSelected = t == tab
+            item.isSelected = active
+            val dot = tabDots[i]
+            dot.animate().cancel()
+            dot.alpha = if (active) 1f else 0f
         }
+        // The active tab's dot glides in, everything else just dims out.
+        tabDots[Tab.entries.indexOf(tab)].animate()
+            .alpha(1f).setDuration(if (Anim.on(this)) 180 else 0).start()
+        // Which way the screen slides in: +1 for a tab further right, -1 for one to the left.
+        val dir = if (prev == null || prev == tab) 0 else Tab.entries.indexOf(tab) - Tab.entries.indexOf(prev)
         swapTo(
             when (tab) {
                 Tab.RIDE -> screen("ride") { RideScreen(this) }
@@ -551,6 +596,7 @@ class MainActivity : Activity() {
                 }
                 Tab.SETTINGS -> screen("settings") { SettingsScreen(this) }
             },
+            slideDir = dir,
         )
     }
 
