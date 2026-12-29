@@ -69,6 +69,9 @@ class DashPanel(private val host: MainActivity) {
     private val odo = numberText(19f, Palette.TEXT)
     private val tripA = numberText(19f, Palette.TEXT)
     private val tripB = numberText(19f, Palette.TEXT)
+    private lateinit var odoChip: LinearLayout
+    private lateinit var tripAChip: LinearLayout
+    private lateinit var tripBChip: LinearLayout
     private val sync = ui.text("", 12f, Palette.MUTED).apply { gravity = Gravity.CENTER }
     /** When the numbers were last read, in the card's top right corner. */
     private val syncedAt = ui.text("", 11f, Palette.MUTED).apply {
@@ -158,9 +161,12 @@ class DashPanel(private val host: MainActivity) {
         content.background = ui.rounded(Palette.SURFACE, 22, Palette.BORDER)
         view = content
 
+        odoChip = chip("Odo", odo)
+        tripAChip = chip("Trip A", tripA)
+        tripBChip = chip("Trip B", tripB)
         chips = ui.vstack(
             10,
-            ui.hstack(8, chip("Odo", odo), chip("Trip A", tripA), chip("Trip B", tripB), weighted = true),
+            ui.hstack(8, odoChip, tripAChip, tripBChip, weighted = true),
             sync,
         )
     }
@@ -233,6 +239,9 @@ class DashPanel(private val host: MainActivity) {
         odo.text = data?.let { String.format(Locale.US, "%,d", it.odoKm) } ?: "--"
         tripA.text = data?.let { String.format(Locale.US, "%.1f", it.tripAKm) } ?: "--"
         tripB.text = data?.let { String.format(Locale.US, "%.1f", it.tripBKm) } ?: "--"
+        odoChip.contentDescription = "Odometer $odo.text"
+        tripAChip.contentDescription = "Trip A $tripA.text kilometres"
+        tripBChip.contentDescription = "Trip B $tripB.text kilometres"
         sync.text = syncNote.orEmpty()
         sync.visibility = if (syncNote.isNullOrBlank()) View.GONE else View.VISIBLE
         sync.setTextColor(if (live) Palette.OK else Palette.MUTED)

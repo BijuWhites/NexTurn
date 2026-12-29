@@ -109,6 +109,7 @@ class RideScreen(host: MainActivity) : Screen(host) {
         avatar.apply {
             isClickable = true
             isFocusable = true
+            contentDescription = "Your rider; tap to pick your avatar"
             setOnClickListener { AvatarSheet(host, onPhoto = { host.pickAvatarPhoto() }, onSaved = { refresh() }).show() }
         }
         val titleRow = LinearLayout(ui.ctx).apply {
@@ -152,6 +153,7 @@ class RideScreen(host: MainActivity) : Screen(host) {
         rideCard = ui.card(rideMain, savedRow, gapDp = 0).apply {
             isClickable = true
             isFocusable = true
+            contentDescription = "Ride summary; tap to open the Trips tab"
             setOnClickListener { host.showTab(MainActivity.Tab.TRIPS) }
         }
 

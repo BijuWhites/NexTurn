@@ -43,6 +43,7 @@ class ThermalsScreen(host: MainActivity) : Screen(host) {
     private val openRide = ui.text("Open Ride ›", 12f, Palette.ACCENT_SOFT, Ui.Weight.MEDIUM).apply {
         visibility = View.GONE
         setPadding(ui.dp(8), ui.dp(4), 0, ui.dp(4))
+        contentDescription = "Open this ride"
         setOnClickListener { picked?.let { host.showTrip(it.id) } }
     }
     private val noReading = ui.text(

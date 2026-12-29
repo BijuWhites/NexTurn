@@ -34,6 +34,8 @@ class MonthCard(private val host: MainActivity) {
     private val km = stat()
     private val rides = stat()
     private val time = stat()
+    /** The clickable totals block, so [reload] can keep its TalkBack text in step with the numbers. */
+    private lateinit var totalsRef: LinearLayout
 
     private val reminderIcon = ui.icon(R.drawable.ic_sec_wrench, 14, Palette.WARN)
     private val reminderName = ui.text("", 13f, Palette.TEXT).apply {
@@ -71,7 +73,7 @@ class MonthCard(private val host: MainActivity) {
             addView(monthName, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             addView(ui.text("›", 16f, Palette.MUTED))
         }
-        val totals = LinearLayout(ui.ctx).apply {
+        val totals: LinearLayout = LinearLayout(ui.ctx).apply {
             orientation = LinearLayout.VERTICAL
             isClickable = true
             isFocusable = true
@@ -80,6 +82,7 @@ class MonthCard(private val host: MainActivity) {
             addView(head)
             addView(ui.hstack(0, column(km, "km"), column(rides, "Rides"), column(time, "Riding"), weighted = true),
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = ui.dp(4) })
+            totalsRef = this
         }
         view = ui.card(totals, reminderRow, gapDp = 10, padDp = 14)
     }
@@ -93,7 +96,9 @@ class MonthCard(private val host: MainActivity) {
         km.text = if (dist < 10) String.format(Locale.US, "%.1f", dist) else dist.toInt().toString()
         rides.text = n.toString()
         time.text = TripFormat.shortDuration(TripFormat.monthSeconds(all))
-        view.contentDescription = "This month: ${km.text} km, $n rides, ${time.text} riding"
+        val summary = "This month: ${km.text} km, $n rides, ${time.text} riding; tap to open the Trips tab"
+        view.contentDescription = summary
+        totalsRef.contentDescription = summary
 
         val next = soonest(host)
         hasReminder = next != null

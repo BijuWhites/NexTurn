@@ -266,7 +266,7 @@ class MotionScreen(host: MainActivity) : Screen(host) {
      * One of the four Motion cards: a name with its icon, a big figure (with [accessory]
      * beside it if given), a line under it, and which ride it is from.
      */
-    private inner class StatCard(iconRes: Int, tint: Int, name: String, accessory: View? = null, private val gradient: Boolean = false) {
+    private inner class StatCard(iconRes: Int, tint: Int, private val name: String, accessory: View? = null, private val gradient: Boolean = false) {
         private val value = TextView(ui.ctx).apply {
             typeface = DashFonts.numbers
             textSize = 30f
@@ -299,6 +299,7 @@ class MotionScreen(host: MainActivity) : Screen(host) {
             sub.text = subText ?: ""
             sub.visibility = if (subText == null) View.GONE else View.VISIBLE
             foot.text = footText
+            card.contentDescription = "$name: $valueText" + (if (footText.isNotEmpty()) " · $footText" else "")
         }
 
         /** A hard braking or acceleration: its g, how the speed changed, and which ride. */
