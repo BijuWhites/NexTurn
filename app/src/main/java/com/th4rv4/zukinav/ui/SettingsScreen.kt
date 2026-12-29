@@ -133,6 +133,7 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
     /** Shows the settings matching [query] in place of the menu. */
     private fun search(query: String) {
         val found = SettingsIndex.search(query)
+            .filter { host.hasEngineTemp || it.target != SettingsIndex.Target.Bike(MainActivity.BIKE_THERMALS) }
         val active = query.isNotBlank()
         if (active != searching) {
             searching = active

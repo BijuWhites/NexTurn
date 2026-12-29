@@ -77,6 +77,10 @@ object Route {
     fun fastest(points: List<RoutePoint>): Int =
         if (points.isEmpty()) -1 else points.indices.maxByOrNull { points[it].speedKmh } ?: -1
 
+    /** Without engine temperatures when they are 0 all the way: a scooter that has none, saved by an older version. */
+    fun realTemps(points: List<RoutePoint>): List<RoutePoint> =
+        if (points.any { (it.engineC ?: 0) > 0 }) points else points.map { if (it.engineC == null) it else it.copy(engineC = null) }
+
     /** Index of the point with the hottest engine, or -1 when none was read. */
     fun hottest(points: List<RoutePoint>): Int =
         points.indices.filter { points[it].engineC != null }.maxByOrNull { points[it].engineC!! } ?: -1

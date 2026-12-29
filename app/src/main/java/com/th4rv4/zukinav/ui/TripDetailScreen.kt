@@ -281,9 +281,14 @@ class TripDetailScreen(host: MainActivity, private val id: Long) : Screen(host) 
                     if (m.accels > 0) Palette.OK else Palette.MUTED, hardest(false)),
                 weighted = true))
         }
-        // Rebuild the picker when Motion comes or goes for this ride.
-        val wanted = if (motion != null) listOf(Prefs.ROUTE_SPEED, Prefs.ROUTE_ENGINE, Prefs.ROUTE_MOTION, Prefs.ROUTE_PLAIN)
-            else listOf(Prefs.ROUTE_SPEED, Prefs.ROUTE_ENGINE, Prefs.ROUTE_PLAIN)
+        route = RouteStore.points(host, t)
+        // Rebuild the picker when Thermals or Motion comes or goes for this ride.
+        val wanted = listOfNotNull(
+            Prefs.ROUTE_SPEED,
+            Prefs.ROUTE_ENGINE.takeIf { route.any { p -> p.engineC != null } },
+            Prefs.ROUTE_MOTION.takeIf { motion != null },
+            Prefs.ROUTE_PLAIN,
+        )
         if (wanted != modes) {
             modes = wanted
             val i = routeCardRef.indexOfChild(modePicker)
@@ -294,7 +299,6 @@ class TripDetailScreen(host: MainActivity, private val id: Long) : Screen(host) 
 
         odo.text = "${TripFormat.odo(t.startOdo)} → ${TripFormat.odo(t.endOdo)}"
 
-        route = RouteStore.points(host, t)
         val has = route.size >= 2
         routeCard.visibility = if (has) View.VISIBLE else View.GONE
         mapsCard.visibility = if (has) View.VISIBLE else View.GONE
@@ -323,7 +327,7 @@ class TripDetailScreen(host: MainActivity, private val id: Long) : Screen(host) 
         }
     }
 
-    /** The saved colouring, or Speed when it's Motion and this ride has none. */
+    /** The saved colouring, or Speed when this ride has nothing recorded for it. */
     private fun shownMode(): Int = prefs.routeColours.takeIf { it in modes } ?: Prefs.ROUTE_SPEED
 
     /** Puts this ride's lean and hard events on a map, for the Motion view. */
@@ -533,8 +537,8 @@ class ShareSheet(private val host: MainActivity, private val trip: Trip, private
             prefs.setShareShows("stats", it)
             refresh()
         }
-        // Lean and g-force rows only for rides that measured them.
-        ShareImage.STATS.filter { !it.motion || motion != null }.forEach { s ->
+        // Engine temperature, lean and g-force rows only for rides that measured them.
+        ShareImage.STATS.filter { (!it.motion || motion != null) && (it.key != "engine" || trip.maxEngineC != null) }.forEach { s ->
             val available = ShareImage.value(trip, s.key, motion) != null
             val row = ui.switchRow(s.label, if (available) null else "Not recorded for this ride", prefs.shareShows(s.key, s.default)) {
                 prefs.setShareShows(s.key, it)

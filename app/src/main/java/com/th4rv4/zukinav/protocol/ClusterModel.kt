@@ -36,6 +36,12 @@ data class ClusterModel(
             Family.C -> StatusLayout.C
         }
 
+    /**
+     * The Burgman Street TFT has no engine temperature: a rider's log shows it
+     * always sends 0. The other TFT models haven't been seen yet, so they stay as they are.
+     */
+    val hasEngineTemp: Boolean get() = code != "CS1"
+
     /** C-series clusters get a space instead of a leading zero in the ETA (`d2.D()`). */
     val etaLeadingSpace: Boolean get() = family == Family.C
 

@@ -68,4 +68,12 @@ class RouteTest {
         assertEquals(2, Route.hottest(pts))
         assertEquals(-1, Route.hottest(pts.map { it.copy(engineC = null) }))
     }
+
+    @Test fun zeroAllTheWayIsNoTemperature() {
+        val pts = listOf(0, 0, null, 0).mapIndexed { i, c -> RoutePoint(28.0, 77.0, i.toLong(), 30, c) }
+        assertEquals(true, Route.realTemps(pts).all { it.engineC == null })
+        // A cold start in winter keeps its 0.
+        val cold = listOf(0, 20, 60).mapIndexed { i, c -> RoutePoint(28.0, 77.0, i.toLong(), 30, c) }
+        assertEquals(cold, Route.realTemps(cold))
+    }
 }

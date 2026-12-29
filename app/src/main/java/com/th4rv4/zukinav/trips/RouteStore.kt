@@ -27,7 +27,7 @@ object RouteStore {
         val f = file(ctx, trip.id)
         if (!f.exists()) return emptyList()
         return try {
-            Route.trim(f.readLines().mapNotNull { Route.decode(it) }, trip.start, trip.end)
+            Route.realTemps(Route.trim(f.readLines().mapNotNull { Route.decode(it) }, trip.start, trip.end))
         } catch (e: Exception) {
             AppLog.d("Route", "Could not read route ${trip.id}: $e")
             emptyList()

@@ -563,7 +563,7 @@ class DashService : Service(), ClusterLink.Listener {
         }
         lastHeardAt = SystemClock.elapsedRealtime()
         keepAwake()
-        val data = BikeData.parse(value)
+        val data = BikeData.parse(value)?.on(ClusterModels.fromBleName(link.deviceName ?: prefs.clusterName))
         if (data == null) {
             // Alive but not a reading this app reads (another model's layout, say): say so once, don't drop the link.
             if (!unreadLogged) {

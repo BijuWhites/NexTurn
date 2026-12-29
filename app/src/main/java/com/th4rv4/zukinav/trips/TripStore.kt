@@ -187,8 +187,9 @@ object TripStore {
             endLng = d("lng1"),
             startPlace = s("place0"),
             endPlace = s("place1"),
-            maxEngineC = if (o.has("engMax")) o.getInt("engMax") else null,
-            avgEngineC = if (o.has("engAvg")) o.getInt("engAvg") else null,
+            // A ride that never got above 0 °C was on a scooter with no engine temperature, saved by an older version.
+            maxEngineC = o.optInt("engMax", 0).takeIf { it > 0 },
+            avgEngineC = if (o.has("engAvg") && o.optInt("engMax", 0) > 0) o.getInt("engAvg") else null,
             movedAt = if (o.has("moved")) o.getLong("moved") else null,
             warmUp = o.optBoolean("warmUp"),
             warmFromC = if (o.has("warm0")) o.getInt("warm0") else null,
