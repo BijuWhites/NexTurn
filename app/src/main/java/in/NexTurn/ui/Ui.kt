@@ -107,7 +107,7 @@ object Palette {
         ACCENT = a[0]
         ACCENT_MID = a[1]
         ACCENT_END = a[2]
-        ON_ACCENT = if (light) Color.WHITE else if (Accents.luminance(ACCENT) > 0.42) 0xFF101010.toInt() else Color.WHITE
+        ON_ACCENT = if (Accents.luminance(ACCENT) > 0.42) 0xFF101010.toInt() else Color.WHITE
         BUTTON_END = Accents.blend(ACCENT, ACCENT_END, 0.45f)
         ACCENT_SOFT = if (light) a[0] else a[1]
         ACCENT_BG = Accents.withAlpha(ACCENT, if (light) 0x1F else 0x2E)
@@ -128,7 +128,7 @@ object Palette {
         // were derived: recompute the button gradient and on-accent text.
         if (v.ACCENT != null || v.ACCENT_END != null) {
             BUTTON_END = Accents.blend(ACCENT, ACCENT_END, 0.45f)
-            ON_ACCENT = if (light) Color.WHITE else if (Accents.luminance(ACCENT) > 0.42) 0xFF101010.toInt() else Color.WHITE
+            ON_ACCENT = if (Accents.luminance(ACCENT) > 0.42) 0xFF101010.toInt() else Color.WHITE
         }
     }
 
