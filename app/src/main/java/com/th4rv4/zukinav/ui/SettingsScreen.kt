@@ -44,6 +44,52 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
         visibility = View.GONE
     }
 
+    /** Invites riders to the support group, until they open it or tap ×. */
+    private val supportCard: View = LinearLayout(ui.ctx).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        background = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+            intArrayOf(Accents.withAlpha(Palette.ACCENT, 0x24), Accents.withAlpha(Palette.ACCENT_END, 0x24)),
+        ).apply {
+            cornerRadius = ui.dp(20).toFloat()
+            setStroke(ui.dp(1), Accents.withAlpha(Palette.ACCENT_END, 0x45))
+        }
+        setPadding(ui.dp(16), ui.dp(12), ui.dp(4), ui.dp(12))
+        isClickable = true
+        isFocusable = true
+        addView(icon(R.drawable.ic_sec_message), iconParams())
+        addView(
+            ui.vstack(
+                2,
+                ui.text("Join The Support Group", 15f, Palette.TEXT, Ui.Weight.MEDIUM),
+                ui.text("Got a problem, or it works on your bike? Tell us on Telegram", 12f, Palette.MUTED),
+            ),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+        )
+        addView(
+            ui.text("×", 20f, Palette.MUTED).apply {
+                gravity = Gravity.CENTER
+                isClickable = true
+                isFocusable = true
+                contentDescription = "Hide"
+                setOnClickListener {
+                    prefs.supportCardDone = true
+                    showSupportCard()
+                }
+            },
+            LinearLayout.LayoutParams(ui.dp(44), ui.dp(44)),
+        )
+        setOnClickListener {
+            host.openSupportGroup()
+            showSupportCard()
+        }
+    }
+
+    private fun showSupportCard() {
+        supportCard.visibility = if (prefs.supportCardDone) View.GONE else View.VISIBLE
+    }
+
     /** Search: while something is typed, results replace the menu. */
     private val results = ui.listCard().apply { visibility = View.GONE }
     private val noResults = ui.text("Nothing matches. Try another word, like \"fuel\" or \"calls\".", 13f, Palette.MUTED)
@@ -95,6 +141,7 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
             noResults,
             riderCard,
             setupBanner,
+            supportCard,
             ui.listCard(
                 // The bike and staying connected to it, then what reaches the dash.
                 menuRow(PAGE_DASH, R.drawable.ic_sec_gauge, "Dash"),
@@ -188,6 +235,7 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
     override fun onShow() {
         if (searching) return
         if (wakeRow != null) showWake()
+        showSupportCard()
         avatar.show(prefs.avatar, prefs.riderName)
         riderName.text = prefs.riderName.ifBlank { "Rider" }
         val bike = prefs.clusterName
@@ -765,7 +813,7 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
                         background = android.graphics.drawable.RippleDrawable(
                             android.content.res.ColorStateList.valueOf(Palette.RIPPLE), null, ui.rounded(android.graphics.Color.WHITE, 8),
                         )
-                        setOnClickListener { host.openUrl(SUPPORT_GROUP_URL) }
+                        setOnClickListener { host.openSupportGroup() }
                     },
                 ),
             ),
