@@ -642,7 +642,7 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
                 ),
                 ui.accentPicker(prefs.accent) { host.setAccentChoice(it) },
                 ui.text("Fuel and warning colours stay the same in every accent.", 12f, Palette.MUTED),
-                ui.switchRow("Reduce Motion", "Disable gauge needle animation", prefs.reduceMotion) {
+                ui.switchRow("Reduce Motion", "Turn off the gauge, tab and transition animations (the system's own setting does this too)", prefs.reduceMotion) {
                     prefs.reduceMotion = it
                 },
                 ui.switchRow("Ride Summary Notification", "Post a notification when a ride is saved", prefs.rideSummaryNotif) {

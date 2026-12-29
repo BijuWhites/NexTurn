@@ -12,9 +12,12 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.view.View
-import android.view.animation.DecelerateInterpolator
+import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 /** Fonts for the live dash panel; system fonts, so nothing extra is bundled. */
 object DashFonts {
@@ -33,8 +36,31 @@ private fun withAlpha(color: Int, alpha: Float) =
     Color.argb((Color.alpha(color) * alpha).roundToInt(), Color.red(color), Color.green(color), Color.blue(color))
 
 /**
+ * A short under-damped spring (~180 ms, one small overshoot then settle).
+ * Hand-rolled — AndroidX's SpringAnimation is not on this app's classpath, and
+ * the app is built out of plain views on purpose. The curve is a physical
+ * spring, normalised so it is exactly 0 at the start and 1 at the end.
+ */
+private class SpringInterpolator(private val zeta: Float = 0.72f, private val omega: Float = 34f) :
+    android.view.animation.Interpolator {
+    private val mu = omega * kotlin.math.sqrt(1f - zeta * zeta)
+    /** The denominator normalises f(1) to exactly 1, so the value lands on target. */
+    private val f1 = 1f - expF(-zeta * omega) * (cos(mu) + zeta / mu * sin(mu))
+
+    override fun getInterpolation(u: Float): Float {
+        if (u <= 0f) return 0f
+        if (u >= 1f) return 1f
+        val raw = 1f - expF(-zeta * omega * u) * (cos(mu * u) + zeta / mu * sin(mu * u))
+        return raw / f1
+    }
+}
+
+private fun expF(x: Float) = exp(x.toDouble()).toFloat()
+
+/**
  * Speedometer: a 270° arc that fills through the three accent colours, with a
- * soft glow, and the speed in large digits. Null speed shows "--".
+ * soft glow, and the speed in large digits. Null speed shows "--". The needle
+ * (and the digit) settle with a short spring instead of a plain ease-out.
  */
 class SpeedGaugeView(private val ctx: Context) : View(ctx) {
 
@@ -45,6 +71,7 @@ class SpeedGaugeView(private val ctx: Context) : View(ctx) {
     private val digits = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = DashFonts.numbers }
     private val unit = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val oval = RectF()
+    private val spring = SpringInterpolator()
 
     private var shown = 0f
     private var speed: Int? = null
@@ -62,17 +89,22 @@ class SpeedGaugeView(private val ctx: Context) : View(ctx) {
         speed = kmh
         val target = (kmh ?: 0).toFloat()
         animator?.cancel()
-        if (in.NexTurn.util.Prefs(ctx).reduceMotion) {
+        if (!Anim.on(ctx)) {
             shown = target; invalidate()
         } else {
+            // ~180 ms spring: a touch of overshoot, then it settles on the mark.
             animator = ValueAnimator.ofFloat(shown, target).apply {
-                duration = 450
-                interpolator = DecelerateInterpolator()
+                duration = 180
+                interpolator = spring
                 addUpdateListener { shown = it.animatedValue as Float; invalidate() }
+                addListener(object : android.animation.AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(animation: android.animation.Animator) { shown = target; invalidate() }
+                })
                 start()
             }
         }
-        contentDescription = if (kmh == null) "Speed unknown" else "$kmh km/h"
+        // The digit itself is the speedometer reading: say it, not just the container.
+        contentDescription = if (kmh == null) "Speed unknown" else "$kmh kilometres per hour"
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -139,10 +171,14 @@ class TurnRingView(ctx: Context) : View(ctx) {
         this.art = art
         val target = if (art == null || metersToTurn == null) 0f else (metersToTurn / 500.0).toFloat().coerceIn(0f, 1f)
         animator?.cancel()
-        animator = ValueAnimator.ofFloat(shown, target).apply {
-            duration = 400
-            addUpdateListener { shown = it.animatedValue as Float; invalidate() }
-            start()
+        if (Anim.on(context)) {
+            animator = ValueAnimator.ofFloat(shown, target).apply {
+                duration = 400
+                addUpdateListener { shown = it.animatedValue as Float; invalidate() }
+                start()
+            }
+        } else {
+            shown = target; invalidate()
         }
         alpha = if (art == null) 0.35f else 1f
         invalidate()
@@ -259,8 +295,9 @@ class FuelCellsView(ctx: Context) : View(ctx) {
         this.filled = filled.coerceIn(0, total)
         this.total = total
         // Fuel pulses only in reserve (0 bars), when the E bar blinks on the dash;
-        // battery has no reserve, so it pulses on its last step.
-        val low = if (showE) filled == 0 else filled <= 1
+        // battery has no reserve, so it pulses on its last step. With Reduce Motion
+        // on, it stays lit solid instead of blinking — the colour still says it.
+        val low = (if (showE) filled == 0 else filled <= 1) && Anim.on(context)
         if (low && pulser == null) {
             pulser = ValueAnimator.ofFloat(1f, 0.35f).apply {
                 duration = 1_100
