@@ -205,7 +205,7 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
         ).joinToString(" · ")
         summaries[PAGE_MESSAGES]?.text = if (prefs.messageAlerts) "On · WhatsApp and SMS" else "Off"
         summaries[PAGE_APPEARANCE]?.text =
-            themeName(prefs.theme) + " · " + Variants.name(prefs.variant) + " · " + Accents.name(prefs.accent)
+            themeName(prefs.theme) + " · " + Variants.name(prefs.variant)
         summaries[PAGE_UPDATES]?.text = "Installed v${host.versionName()}"
         summaries[PAGE_BACKUP]?.text = if (prefs.backupLastAt > 0) "Last backup " + whenText(prefs.backupLastAt) else "No backup yet"
         summaries[PAGE_TROUBLESHOOTING]?.text = "Dash Test, arrows, logs"
@@ -611,7 +611,7 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
         host, "Appearance",
         listOf(
             ui.card(
-                ui.text("Theme", 15f, Palette.TEXT, Ui.Weight.MEDIUM),
+                ui.text("Mode", 15f, Palette.TEXT, Ui.Weight.MEDIUM),
                 ui.segmented(listOf("System", "Light", "Dark", "AMOLED"), themeIndex(prefs.theme), padDp = 6, fill = true) { i ->
                     host.setThemeChoice(
                         when (i) {
@@ -624,24 +624,13 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
                 },
                 ui.vstack(
                     2,
-                    ui.text("Variant", 15f, Palette.TEXT, Ui.Weight.MEDIUM),
-                    ui.text("Full colour personality — changes backgrounds, surfaces and accents together.", 12f, Palette.MUTED),
+                    ui.text("Theme", 15f, Palette.TEXT, Ui.Weight.MEDIUM),
+                    ui.text("Colour personality — changes the backgrounds, surfaces and accents together.", 12f, Palette.MUTED),
                 ),
                 ui.segmented(Variants.allKeys().map { Variants.label(it) }, Variants.allKeys().indexOf(prefs.variant).coerceAtLeast(0), padDp = 5, fill = true) { i ->
-                    val key = Variants.allKeys().getOrNull(i) ?: Variants.DEFAULT
+                    val key = Variants.allKeys().getOrNull(i) ?: Variants.INITIAL
                     host.setVariantChoice(key)
                 },
-                ui.vstack(
-                    2,
-                    ui.text("Accent", 15f, Palette.TEXT, Ui.Weight.MEDIUM),
-                    ui.text(
-                        if (Accents.wallpaperSupported) "Colours for the gauge, rings and buttons. Wallpaper takes them from your phone's wallpaper."
-                        else "Colours for the gauge, rings and buttons",
-                        12f, Palette.MUTED,
-                    ),
-                ),
-                ui.accentPicker(prefs.accent) { host.setAccentChoice(it) },
-                ui.text("Fuel and warning colours stay the same in every accent.", 12f, Palette.MUTED),
                 ui.switchRow("Reduce Motion", "Turn off the gauge, tab and transition animations (the system's own setting does this too)", prefs.reduceMotion) {
                     prefs.reduceMotion = it
                 },

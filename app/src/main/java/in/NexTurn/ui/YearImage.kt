@@ -30,7 +30,7 @@ import java.util.Locale
  * @param roads short versions of the year's routes, longest ride first
  * @param hero the full route of the longest ride that has one
  * @param biggest the full route of the longest ride, empty if it has none
- * @param accent the accent's three colours, see [Accents.resolve]
+ * @param accent the chosen theme's three colours, see [Accents.triple]
  */
 class YearImage(
     private val r: YearRecap,

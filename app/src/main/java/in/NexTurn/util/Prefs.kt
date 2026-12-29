@@ -168,14 +168,9 @@ class Prefs(context: Context) {
         get() = sp.getString(K_AVATAR, null) ?: "initial"
         set(v) = sp.edit().putString(K_AVATAR, v).apply()
 
-    /** Accent preset key, see Accents; "wallpaper" follows the phone's wallpaper colours. */
-    var accent: String
-        get() = sp.getString(K_ACCENT, null) ?: "aurora"
-        set(v) = sp.edit().putString(K_ACCENT, v).apply()
-
-    /** Variant key, see Variants; overrides palette colours on top of the chosen theme and accent. */
+    /** Colour scheme key, see Variants; one of the six schemes in docs/theme-preview.html. */
     var variant: String
-        get() = sp.getString(K_VARIANT, Variants.DEFAULT) ?: Variants.DEFAULT
+        get() = sp.getString(K_VARIANT, null) ?: Variants.INITIAL
         set(v) = sp.edit().putString(K_VARIANT, v).apply()
 
     /** True once the first-launch coach marks have been shown on the Ride tab. */
@@ -467,7 +462,6 @@ class Prefs(context: Context) {
         const val THEME_LIGHT = 1
         const val THEME_DARK = 2
         const val THEME_AMOLED = 3
-        private const val K_ACCENT = "accent"
         private const val K_VARIANT = "variant"
         private const val K_COACH_SEEN = "coach_marks_seen"
         private const val K_RIDE_NOTIF = "ride_summary_notif"

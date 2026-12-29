@@ -207,8 +207,8 @@ class YearRecapView private constructor(
                 .take(YearImage.MAX_ROADS).toList()
             val hero = routed.firstOrNull()?.let { RouteStore.points(host, it) }.orEmpty()
             val biggest = if (routed.firstOrNull()?.id == recap.biggest.id) hero else emptyList()
-            val accent = host.prefs.accent
-            val image = YearImage(recap, routed.map { RouteStore.thumb(host, it) }, hero, biggest) { light -> Accents.resolve(host, accent, light) }
+            val variant = host.prefs.variant
+            val image = YearImage(recap, routed.map { RouteStore.thumb(host, it) }, hero, biggest) { light -> Accents.triple(variant, light) }
             return { YearRecapView(host, recap, image, recap.slides(routed.size)) }
         }
     }

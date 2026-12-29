@@ -72,7 +72,7 @@ class MainActivity : Activity() {
         prefs = Prefs(this)
         val mode = themeMode()
         val light = mode == Palette.Mode.LIGHT
-        Palette.apply(this, mode, prefs.accent, prefs.variant)
+        Palette.apply(this, mode, prefs.variant)
         setTheme(if (light) R.style.Theme_NexTurn_Light else R.style.Theme_NexTurn)
         super.onCreate(savedInstanceState)
         ui = Ui(this)
@@ -148,14 +148,7 @@ class MainActivity : Activity() {
         if (themeMode() != currentMode()) recreate()
     }
 
-    /** Switches the accent colours; the screen is rebuilt in them. */
-    fun setAccentChoice(key: String) {
-        if (prefs.accent == key) return
-        prefs.accent = key
-        recreate()
-    }
-
-    /** Switches the colour variant; the screen is rebuilt in it. */
+    /** Switches the colour scheme; the screen is rebuilt in it. */
     fun setVariantChoice(key: String) {
         if (prefs.variant == key) return
         prefs.variant = key

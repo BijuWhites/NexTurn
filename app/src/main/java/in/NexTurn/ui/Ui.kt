@@ -20,8 +20,8 @@ import android.widget.Switch
 import android.widget.TextView
 
 /**
- * The app's colours. [apply] picks the theme (Dark, AMOLED or Light) and the
- * accent before the screens are built.
+ * The app's colours. [apply] picks the mode (System / Light / Dark / AMOLED),
+ * the colour scheme and the accent before the screens are built.
  */
 object Palette {
     var isLight = false
@@ -60,9 +60,9 @@ object Palette {
 
     enum class Mode { DARK, AMOLED, LIGHT }
 
-    init { apply(null, Mode.DARK, Accents.DEFAULT) }
+    init { apply(null, Mode.DARK, Variants.INITIAL) }
 
-    fun apply(ctx: Context?, mode: Mode, accentKey: String, variantKey: String = Variants.DEFAULT) {
+    fun apply(ctx: Context?, mode: Mode, variantKey: String) {
         val light = mode == Mode.LIGHT
         val amoled = mode == Mode.AMOLED
         isLight = light
@@ -102,19 +102,20 @@ object Palette {
         GLASS_BORDER = c(0x17FFFFFF, 0xFF1C1D22, 0x14101624)
         TRACK = c(0x17FFFFFF, 0xFF16171C, 0x17101624)
 
-        val a = Accents.resolve(ctx, accentKey, light)
+        // The scheme's accent triple drives the gauges, rings and buttons.
+        val a = Accents.triple(variantKey, light)
         ACCENT = a[0]
         ACCENT_MID = a[1]
         ACCENT_END = a[2]
-        ON_ACCENT = a[3]
-        BUTTON_END = Accents.blend(a[0], a[2], 0.45f)
+        ON_ACCENT = if (light) Color.WHITE else if (Accents.luminance(ACCENT) > 0.42) 0xFF101010.toInt() else Color.WHITE
+        BUTTON_END = Accents.blend(ACCENT, ACCENT_END, 0.45f)
         ACCENT_SOFT = if (light) a[0] else a[1]
         ACCENT_BG = Accents.withAlpha(ACCENT, if (light) 0x1F else 0x2E)
         ACCENT_GLOW = if (light) 0 else Accents.withAlpha(ACCENT_MID, 0x8C)
         BG_GLOW_1 = when (mode) { Mode.DARK -> Accents.withAlpha(ACCENT, 0x61); Mode.LIGHT -> Accents.withAlpha(ACCENT, 0x29); Mode.AMOLED -> 0 }
         BG_GLOW_2 = when (mode) { Mode.DARK -> Accents.withAlpha(ACCENT_END, 0x29); Mode.LIGHT -> Accents.withAlpha(ACCENT_END, 0x1A); Mode.AMOLED -> 0 }
 
-        // Variant overrides on top of everything else.
+        // The scheme's overrides go on top of everything else.
         val v = Variants.overrides(variantKey)
         v.BG?.let { BG = it }; v.SURFACE?.let { SURFACE = it }; v.BORDER?.let { BORDER = it }
         v.NAV_BG?.let { NAV_BG = it }; v.TEXT?.let { TEXT = it }; v.TEXT_SOFT?.let { TEXT_SOFT = it }
@@ -123,16 +124,16 @@ object Palette {
         v.ACCENT_BG?.let { ACCENT_BG = it }; v.ACCENT_GLOW?.let { ACCENT_GLOW = it }
         v.BG_GLOW_1?.let { BG_GLOW_1 = it }; v.BG_GLOW_2?.let { BG_GLOW_2 = it }
         v.TILE?.let { TILE = it }; v.DIVIDER?.let { DIVIDER = it }; v.RIPPLE?.let { RIPPLE = it }
-        // The variant may have replaced ACCENT/ACCENT_END after the base values
+        // The scheme may have replaced ACCENT/ACCENT_END after the base values
         // were derived: recompute the button gradient and on-accent text.
         if (v.ACCENT != null || v.ACCENT_END != null) {
             BUTTON_END = Accents.blend(ACCENT, ACCENT_END, 0.45f)
-            ON_ACCENT = if (Accents.luminance(ACCENT) > 0.42) 0xFF101010.toInt() else android.graphics.Color.WHITE
+            ON_ACCENT = if (light) Color.WHITE else if (Accents.luminance(ACCENT) > 0.42) 0xFF101010.toInt() else Color.WHITE
         }
     }
 
-    /** Older callers: Dark or Light with the default accent, no variant. */
-    fun apply(light: Boolean) = apply(null, if (light) Mode.LIGHT else Mode.DARK, Accents.DEFAULT)
+    /** Older callers: Dark or Light with the initial scheme. */
+    fun apply(light: Boolean) = apply(null, if (light) Mode.LIGHT else Mode.DARK, Variants.INITIAL)
 }
 
 /** Small view factory so every screen shares one look. Built in code; no AndroidX. */
@@ -499,45 +500,6 @@ class Ui(val ctx: Context) {
             LinearLayout.LayoutParams(dp(7), dp(7)).apply { marginEnd = dp(6) },
         )
         addView(text(label, 12f, color, Weight.MEDIUM))
-    }
-
-    /**
-     * Grid of accent swatches, three per row. [onPick] gets the preset key.
-     * The Wallpaper option shows only where the phone supports it.
-     */
-    fun accentPicker(selected: String, onPick: (String) -> Unit): LinearLayout {
-        val keys = ArrayList<String>()
-        if (Accents.wallpaperSupported) keys += Accents.WALLPAPER
-        Accents.presets.forEach { keys += it.key }
-        val grid = vstack(12)
-        keys.chunked(3).forEach { rowKeys ->
-            val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-            for (i in 0 until 3) {
-                val key = rowKeys.getOrNull(i)
-                if (key == null) { row.addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f)); continue }
-                val a = Accents.resolve(ctx, key, Palette.isLight)
-                val chosen = key == selected
-                val cell = LinearLayout(ctx).apply {
-                    orientation = LinearLayout.VERTICAL
-                    addView(SwatchView(ctx, intArrayOf(a[0], a[1], a[2]), chosen),
-                        LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56)))
-                    addView(text(Accents.name(key), 12f, if (chosen) Palette.TEXT else Palette.MUTED, if (chosen) Weight.BOLD else Weight.MEDIUM)
-                        .apply { gravity = Gravity.CENTER },
-                        LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) })
-                }.apply {
-                    isClickable = true
-                    isFocusable = true
-                    contentDescription = "Accent ${Accents.name(key)}"
-                    isSelected = chosen
-                    background = RippleDrawable(ColorStateList.valueOf(Palette.RIPPLE), null, rounded(Color.WHITE, 14))
-                    setPadding(0, dp(4), 0, dp(4))
-                    setOnClickListener { onPick(key) }
-                }
-                row.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            }
-            grid.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        }
-        return grid
     }
 
     /**
