@@ -5,6 +5,12 @@
   <p>For bikes and scooters with Suzuki Ride Connect. Free, no account, no ads, and about 3 MB.</p>
 
   <p>
+    <a href="https://github.com/th4rv4/Zuki_Nav/releases/latest"><img src="https://img.shields.io/badge/Download_the_APK-2D6BFF?style=for-the-badge&logo=android&logoColor=white" alt="Download the APK" height="36"></a>
+    <a href="https://t.me/Zuki_Nav_Chat"><img src="https://img.shields.io/badge/Join_the_support_group-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Join the support group on Telegram" height="36"></a>
+  </p>
+  <p>Got a problem, or it works on your bike? Tell us in the group.</p>
+
+  <p>
     <a href="https://github.com/th4rv4/Zuki_Nav/releases/latest"><img src="https://img.shields.io/github/v/release/th4rv4/Zuki_Nav?style=flat-square&color=2D6BFF" alt="Latest release"></a>
     <a href="https://github.com/th4rv4/Zuki_Nav/releases"><img src="https://img.shields.io/github/downloads/th4rv4/Zuki_Nav/total?style=flat-square&color=2D6BFF" alt="Downloads"></a>
     <img src="https://img.shields.io/badge/Android-10%20and%20up-333?style=flat-square&logo=android&logoColor=white" alt="Android 10 and up">
@@ -20,7 +26,6 @@
     <a href="#supported-models">Supported models</a> ·
     <a href="#how-to">How to</a> ·
     <a href="#for-developers">For developers</a> ·
-    <a href="https://t.me/Zuki_Nav_Chat">Support group</a> ·
     <a href="https://github.com/th4rv4/Zuki_Nav/issues">Issues</a>
   </p>
 </div>
