@@ -1047,6 +1047,26 @@ class DashService : Service(), ClusterLink.Listener {
         val nav = NavRepository.current?.takeIf { RouteWatch.isOpen(this, now) }
         val data = bike ?: prefs.lastBike
         val range = data?.takeIf { it.fuelBars != null }?.let { FuelStore.range(this, it.odoKm)?.km }
+        // What ride the notification should be about, and whether it just ended:
+        // while riding, the open ride's live numbers; when the bike has switched
+        // off, the ride that was just saved, with a way to share it.
+        val active = TripLog.active(this)
+        val riding = active != null && link.state == ClusterLink.State.READY
+        val savedTrip = if (!riding && TripLog.bikeOff) recentSavedTrip() else null
+        val rideInput = when {
+            riding -> NotifText.Ride(
+                liveSpeedKmh = bike?.speedKmh,
+                topKmh = active.topSpeed,
+                distanceKm = active.distanceKm,
+                movingSeconds = active.movingMs / 1000,
+            )
+            savedTrip != null -> NotifText.Ride(
+                topKmh = savedTrip.topSpeedKmh,
+                distanceKm = savedTrip.distanceKm,
+                movingSeconds = savedTrip.durationSeconds,
+            )
+            else -> null
+        }
         val shown = NotifText.compose(
             NotifText.Input(
                 link = linkNow,
@@ -1055,6 +1075,7 @@ class DashService : Service(), ClusterLink.Listener {
                 routeKmLeft = nav?.remainingMeters?.let { it / 1000.0 },
                 eta = nav?.eta,
                 rangeKm = range,
+                ride = rideInput,
             ),
         )
         val title: CharSequence = if (shown.hot) {
@@ -1065,8 +1086,8 @@ class DashService : Service(), ClusterLink.Listener {
             shown.title
         }
         // The ride timer, while riding.
-        val rideStart = if (linkNow == NotifText.Link.CONNECTED) TripLog.active(this)?.start else null
-        return Notification.Builder(this, CHANNEL)
+        val rideStart = if (linkNow == NotifText.Link.CONNECTED) active?.start else null
+        val builder = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_nav)
             .setContentTitle(title)
             .setContentText(shown.text)
@@ -1074,22 +1095,52 @@ class DashService : Service(), ClusterLink.Listener {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .apply {
-                if (shown.hot) setColor(HOT_COLOR)
-                if (rideStart != null) {
-                    setWhen(rideStart)
-                    setShowWhen(true)
-                    setUsesChronometer(true)
-                } else {
-                    setShowWhen(false)
-                }
-            }
-            .build()
+        if (shown.hot) builder.setColor(HOT_COLOR)
+        // A just-ended ride: the same notification that followed the ride now
+        // carries the summary and a Share button.
+        if (savedTrip != null) {
+            val trip = savedTrip
+            builder.addAction(
+                Notification.Action.Builder(
+                    R.drawable.ic_share,
+                    "Share",
+                    PendingIntent.getActivity(this, SHARE_RIDE, shareRideIntent(trip),
+                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),
+                ).build(),
+            )
+        }
+        if (rideStart != null) {
+            builder.setWhen(rideStart)
+            builder.setShowWhen(true)
+            builder.setUsesChronometer(true)
+        } else {
+            builder.setShowWhen(false)
+        }
+        return builder.build()
+    }
+
+    /** The most recent saved ride, only if it ended in the last few minutes (i.e. this is the ride that just finished, not one from days ago). */
+    private fun recentSavedTrip(): in.NexTurn.trips.Trip? =
+        in.NexTurn.trips.TripStore.all(this).firstOrNull()?.takeIf {
+            System.currentTimeMillis() - it.end <= RECENT_TRIP_MS
+        }
+
+    /** An ACTION_SEND chooser for one ride's summary text, for the notification's Share button. */
+    private fun shareRideIntent(trip: in.NexTurn.trips.Trip): Intent {
+        val send = Intent(Intent.ACTION_SEND)
+            .setType("text/plain")
+            .putExtra(Intent.EXTRA_SUBJECT, in.NexTurn.trips.TripFormat.title(trip))
+            .putExtra(Intent.EXTRA_TEXT, in.NexTurn.trips.TripFormat.shareText(trip, DateFormat.is24HourFormat(this)))
+        return Intent.createChooser(send, "Share ride").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
 
     companion object {
         private const val CHANNEL = "dash_link"
         private const val NOTIF_ID = 17
+        /** The Share button's pending intent; the others use 0, 2, 3 and 41. */
+        private const val SHARE_RIDE = 42
+        /** Only a ride that ended within this is the one just finished, not an old one. */
+        private const val RECENT_TRIP_MS = 10 * 60_000L
 
         /** How often the engine temperature in the notification may change. */
         private const val ENGINE_REFRESH_MS = 30_000L

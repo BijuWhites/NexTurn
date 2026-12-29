@@ -249,7 +249,9 @@ object TripLog {
         val app = ctx.applicationContext
         TripStore.add(app, trip)
         in.NexTurn.backup.Backup.afterTrip(app)
-        if (prefs.rideSummaryNotif) TripNotifier.notifyRideSaved(app, trip)
+        // The dash link's own notification already carries the summary and a Share
+        // button while it is running; a separate one would say the same twice.
+        if (prefs.rideSummaryNotif && in.NexTurn.service.DashService.instance == null) TripNotifier.notifyRideSaved(app, trip)
         if (trip.startLat != null || trip.endLat != null) {
             Thread {
                 val withNames = trip.copy(

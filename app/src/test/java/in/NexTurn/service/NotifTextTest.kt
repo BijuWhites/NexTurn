@@ -50,4 +50,40 @@ class NotifTextTest {
         assertEquals("Dash Not Answering", s.title)
         assertEquals("", s.text)
     }
+
+    @Test fun ridingShowsLiveSpeedDistanceTime() {
+        val s = NotifText.compose(
+            Input(
+                Link.CONNECTED,
+                ride = NotifText.Ride(liveSpeedKmh = 64, topKmh = 98, distanceKm = 4.8, movingSeconds = 1520),
+            ),
+        )
+        assertEquals("Riding", s.title)
+        assertEquals("64 km/h · 4.8 km · 25m", s.text)
+    }
+
+    @Test fun ridingWithoutDashSpeedFallsBackToTop() {
+        val s = NotifText.compose(
+            Input(Link.CONNECTED, ride = NotifText.Ride(topKmh = 98, distanceKm = 3.2, movingSeconds = 45)),
+        )
+        assertEquals("Riding", s.title)
+        assertEquals("Top 98 km/h · 3.2 km · 45s", s.text)
+    }
+
+    @Test fun savedRideSummary() {
+        // The notification after the bike is judged off: the just-saved ride's figures lead.
+        val s = NotifText.compose(
+            Input(Link.BIKE_OFF, ride = NotifText.Ride(topKmh = 78, distanceKm = 4.2, movingSeconds = 2000)),
+        )
+        assertEquals("Bike Off", s.title)
+        assertEquals("Top 78 km/h · 4.2 km · 33m", s.text)
+    }
+
+    @Test fun rideClock() {
+        assertEquals("45s", NotifText.clock(45))
+        assertEquals("25m", NotifText.clock(1520))
+        assertEquals("1h 04m", NotifText.clock(3840))
+        assertEquals("3h 5m", NotifText.clock(3 * 3600 + 300))
+        assertEquals("3h 0m", NotifText.clock(3 * 3600))
+    }
 }
