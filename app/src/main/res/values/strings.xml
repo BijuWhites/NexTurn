@@ -2,5 +2,5 @@
 <resources>
     <string name="app_name">NexTurn</string>
     <string name="channel_link">Dash Link</string>
-    <string name="widget_range_description">Fuel range, ODO and whether the bike is connected</string>
+    <string name="widget_ride_description">Speed, fuel and engine temperature; opens the Ride tab</string>
 </resources>

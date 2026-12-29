@@ -14,34 +14,27 @@ import android.widget.RemoteViews
 import in.NexTurn.R
 import in.NexTurn.ble.ClusterLink
 import in.NexTurn.fuel.FuelStore
-import in.NexTurn.protocol.BikeData
 import in.NexTurn.service.DashService
 import in.NexTurn.ui.MainActivity
 import in.NexTurn.util.Prefs
-import java.util.Locale
 
 /**
- * 2×2 home screen widget: fuel range (or battery on e-ACCESS), the gauge,
- * ODO and a dot that turns green while the bike is connected.
+ * 4×2 home screen widget: the dash's current speed (while the link is up),
+ * the fuel (or battery) level with its bars, and the engine temperature.
+ * Tapping it opens the app on the Ride tab.
  *
  * It never refreshes on a timer. The app pushes an update when something it
  * shows has actually changed, so it costs nothing while the bike is parked.
  */
-class RangeWidget : AppWidgetProvider() {
+class RideWidget : AppWidgetProvider() {
 
     override fun onUpdate(ctx: Context, manager: AppWidgetManager, ids: IntArray) {
         last = null
         push(ctx, manager, ids)
     }
 
-    /** Resized, or the launcher's grid changed: square it up again. */
-    override fun onAppWidgetOptionsChanged(ctx: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
-        last = null
-        push(ctx, manager, intArrayOf(id))
-    }
-
     companion object {
-        /** What the widgets show right now, so repeated calls cost nothing. */
+        /** What the widget shows right now, so repeated calls cost nothing. */
         @Volatile private var last: String? = null
 
         private val BARS = intArrayOf(R.id.bar1, R.id.bar2, R.id.bar3, R.id.bar4, R.id.bar5, R.id.bar6)
@@ -50,7 +43,7 @@ class RangeWidget : AppWidgetProvider() {
         fun refresh(ctx: Context) {
             try {
                 val manager = AppWidgetManager.getInstance(ctx) ?: return
-                val ids = manager.getAppWidgetIds(ComponentName(ctx, RangeWidget::class.java))
+                val ids = manager.getAppWidgetIds(ComponentName(ctx, RideWidget::class.java))
                 if (ids.isEmpty()) return
                 push(ctx, manager, ids)
             } catch (_: Exception) {
@@ -64,46 +57,60 @@ class RangeWidget : AppWidgetProvider() {
             val bars = data?.fuelBars
             val battery = if (bars == null) data?.batteryPercent else null
             val range = if (bars != null) data?.let { FuelStore.range(ctx, it.odoKm) } else null
+            val temp = data?.engineTempC
             val colors = Colors.of(ctx, prefs.theme)
 
-            val value = when {
-                battery != null -> battery.toString()
-                range != null -> range.km.toString()
-                else -> "--"
-            }
-            val unit = if (battery != null) "%" else "km"
-            val odo = data?.let { "ODO " + String.format(Locale.US, "%,d", it.odoKm) } ?: "ODO --"
-            val key = listOf(value, unit, odo, bars, battery, connected, colors.bg).joinToString("|")
-            if (key == last) return
-            last = key
+            // The speed is a live reading: while the link is down it shows nothing, not a stale number.
+            val speed = if (connected) data?.speedKmh else null
 
-            val low = (bars != null && bars <= 1) || (battery != null && battery <= 15)
-            val fill = if (low) colors.warn else colors.ok
             fun build(): RemoteViews {
-                val v = RemoteViews(ctx.packageName, R.layout.widget_range)
+                val v = RemoteViews(ctx.packageName, R.layout.widget_ride)
                 v.setInt(R.id.widget_bg, "setColorFilter", colors.bg)
-                v.setImageViewResource(R.id.widget_icon, if (battery != null) R.drawable.ic_battery else R.drawable.ic_fuel)
-                v.setInt(R.id.widget_icon, "setColorFilter", if (data == null) colors.muted else fill)
                 v.setInt(R.id.widget_dot, "setColorFilter", if (connected) colors.ok else colors.track)
-                v.setTextViewText(R.id.widget_value, value)
-                v.setTextColor(R.id.widget_value, colors.text)
-                v.setTextViewText(R.id.widget_unit, unit)
-                v.setTextColor(R.id.widget_unit, colors.muted)
-                v.setTextViewText(R.id.widget_odo, odo)
-                v.setTextColor(R.id.widget_odo, colors.muted)
-                // Battery models have no bars; the percentage says it all.
-                v.setViewVisibility(R.id.widget_bars, if (battery != null) android.view.View.GONE else android.view.View.VISIBLE)
+
+                v.setTextViewText(R.id.widget_speed, speed?.toString() ?: "--")
+                v.setTextColor(R.id.widget_speed, if (speed != null) colors.text else colors.muted)
+
+                val batteryMode = battery != null
+                v.setImageViewResource(R.id.widget_fuel_icon, if (batteryMode) R.drawable.ic_battery else R.drawable.ic_fuel)
+                v.setInt(R.id.widget_fuel_icon, "setColorFilter", if (data == null) colors.muted else colors.text)
+                v.setTextViewText(R.id.widget_range, when {
+                    batteryMode -> "Battery $battery %"
+                    range != null -> "≈ ${range.km} km"
+                    else -> ""
+                })
+                v.setTextColor(R.id.widget_range, colors.muted)
+                v.setViewVisibility(R.id.widget_bars, if (batteryMode) android.view.View.GONE else android.view.View.VISIBLE)
+                val low = (bars != null && bars <= 1) || (battery != null && battery <= 15)
+                val fill = if (low) colors.warn else colors.ok
                 BARS.forEachIndexed { i, id ->
                     v.setInt(id, "setColorFilter", if (bars != null && i < bars) fill else colors.track)
                 }
-                val label = when {
-                    battery != null -> "Battery $battery percent"
-                    range != null -> "Range about ${range.km} kilometres"
-                    else -> "Range not known yet"
-                } + ", $odo, " + if (connected) "bike connected" else "bike not connected"
+
+                val hasTemp = temp != null
+                v.setViewVisibility(R.id.widget_temp_block, if (hasTemp) android.view.View.VISIBLE else android.view.View.GONE)
+                v.setInt(R.id.widget_temp_icon, "setColorFilter", if (hasTemp) colors.text else colors.muted)
+                v.setTextViewText(R.id.widget_temp, if (hasTemp) temp.toString() else "--")
+                v.setTextColor(R.id.widget_temp, if (hasTemp) colors.text else colors.muted)
+
+                val label = buildString {
+                    append("NexTurn. ")
+                    append(if (speed != null) "Speed $speed km/h, " else "")
+                    append(when {
+                        batteryMode -> "Battery $battery percent, "
+                        range != null -> "About ${range.km} km of fuel left, "
+                        else -> "Fuel not read yet, "
+                    })
+                    if (hasTemp) append("engine $temp degrees, ")
+                    append(if (connected) "bike connected" else "bike not connected")
+                    append(". Opens the Ride tab")
+                }
                 v.setContentDescription(R.id.widget_root, label)
 
-                val open = Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                // The shortcut the spec asks for: straight into the Ride tab, not just the app.
+                val open = Intent(ctx, MainActivity::class.java)
+                    .putExtra(MainActivity.EXTRA_OPEN_RIDE, true)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 v.setOnClickPendingIntent(
                     R.id.widget_root,
                     PendingIntent.getActivity(ctx, 41, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
@@ -111,29 +118,28 @@ class RangeWidget : AppWidgetProvider() {
                 return v
             }
 
-            // Each widget is drawn as a square in the middle of its cell, whatever the grid.
+            val key = listOf(speed, battery, bars, temp, range?.km, connected, colors.bg).joinToString("|")
+            if (key == last) return
+            last = key
+
             for (id in ids) {
-                val views = try {
-                    squared(ctx, manager.getAppWidgetOptions(id)) { build() }
-                } catch (_: Exception) {
-                    build()
-                }
-                manager.updateAppWidget(id, views)
+                manager.updateAppWidget(id, fit(ctx, manager.getAppWidgetOptions(id)) { build() })
             }
         }
 
         /**
-         * Launcher cells are rarely square (a 5×6 grid makes them tall), so the
-         * card is padded down to a square centred in whatever space it's given.
+         * The launcher's 4×2 slot is rarely exactly the card's aspect ratio,
+         * so it is padded to a 4:2 centred in whatever space it gets.
          * On Android 12+ the launcher lists each exact size; older ones give a
          * range, of which portrait uses the min width and max height.
          */
-        private fun squared(ctx: Context, options: Bundle, build: () -> RemoteViews): RemoteViews {
+        private fun fit(ctx: Context, options: Bundle, build: () -> RemoteViews): RemoteViews {
             val density = ctx.resources.displayMetrics.density
             fun pad(v: RemoteViews, wDp: Float, hDp: Float): RemoteViews {
                 if (wDp <= 0f || hDp <= 0f) return v
-                val side = minOf(wDp, hDp)
-                val x = ((wDp - side) / 2f * density).toInt()
+                // A 4×2 cell is four times a square's width for two of its height: 4:2 in dp.
+                val side = minOf(wDp / 2f, hDp)
+                val x = ((wDp - 2 * side) / 2f * density).toInt()
                 val y = ((hDp - side) / 2f * density).toInt()
                 v.setViewPadding(R.id.widget_root, x, y, x, y)
                 return v

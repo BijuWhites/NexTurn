@@ -50,7 +50,7 @@ import in.NexTurn.util.AppLog
 import in.NexTurn.util.Clock
 import in.NexTurn.util.Prefs
 import in.NexTurn.util.SimHooks
-import in.NexTurn.widget.RangeWidget
+import in.NexTurn.widget.RideWidget
 import java.time.LocalTime
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -186,7 +186,7 @@ class DashService : Service(), ClusterLink.Listener {
         TripLog.removeListener(tripListener)
         link.release()
         notifyState()
-        RangeWidget.refresh(this)
+        RideWidget.refresh(this)
         super.onDestroy()
     }
 
@@ -404,7 +404,7 @@ class DashService : Service(), ClusterLink.Listener {
             }
             updateNotification()
             notifyState()
-            RangeWidget.refresh(this)
+            RideWidget.refresh(this)
         }
     }
 
@@ -608,7 +608,7 @@ class DashService : Service(), ClusterLink.Listener {
                 (data.fuelBars?.let { "fuel $it/${BikeData.MAX_FUEL_BARS}" } ?: "battery ${data.batteryPercent}%") +
                 (data.engineTempC?.let { ", engine $it°C" } ?: ""))
             notifyState()
-            RangeWidget.refresh(this)
+            RideWidget.refresh(this)
         } else if (speedChanged) {
             // The Ride tab's speedometer follows the bike.
             notifyState()

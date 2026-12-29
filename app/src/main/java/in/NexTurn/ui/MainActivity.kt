@@ -248,7 +248,7 @@ class MainActivity : Activity() {
         resumed = false
         current?.onHide()
         // Picks up a theme change, and anything the app changed while open.
-        in.NexTurn.widget.RangeWidget.refresh(this)
+        in.NexTurn.widget.RideWidget.refresh(this)
         super.onPause()
     }
 
