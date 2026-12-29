@@ -59,6 +59,9 @@ class DashPanel(private val host: MainActivity) {
     private val engineState = ui.text("", 11f, Palette.MUTED, Ui.Weight.MEDIUM)
     private val engineBlock: LinearLayout
 
+    /** Under the gauge while the link is off: what to do next, in one line. */
+    private val gaugeHint = ui.text("", 12f, Palette.MUTED).apply { gravity = Gravity.CENTER }
+
     private val eta = numberText(17f, Palette.TEXT)
     private val remaining = numberText(17f, Palette.TEXT)
     private val etaRow: LinearLayout
@@ -102,6 +105,10 @@ class DashPanel(private val host: MainActivity) {
         content.addView(android.widget.FrameLayout(ui.ctx).apply {
             addView(speed, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(190)))
             addView(engineState, android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL,
+            ).apply { bottomMargin = ui.dp(4) })
+            // Same slot, shown only while there is no reading at all: what to do next.
+            addView(gaugeHint, android.widget.FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL,
             ).apply { bottomMargin = ui.dp(4) })
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -190,7 +197,13 @@ class DashPanel(private val host: MainActivity) {
         if (data == null) {
             fuelRow.visibility = View.GONE
             reserveBanner.visibility = View.GONE
+            // Nothing read yet: say what will bring numbers to this card.
+            gaugeHint.visibility = View.VISIBLE
+            gaugeHint.text = if (prefs.clusterAddress != null)
+                "Tap Connect and start your bike's ignition"
+            else "Pair your bike in Settings, then start the ignition"
         } else {
+            gaugeHint.visibility = View.GONE
             fuelRow.visibility = View.VISIBLE
             val battery = data.batteryPercent
             val filled = if (battery != null) (battery * BikeData.MAX_FUEL_BARS + 50) / 100 else data.fuelBars ?: 0
