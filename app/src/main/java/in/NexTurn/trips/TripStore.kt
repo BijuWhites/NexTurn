@@ -3,15 +3,11 @@ package in.NexTurn.trips
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-<<<<<<< HEAD:app/src/main/java/in/NexTurn/trips/TripStore.kt
+import in.NexTurn.motion.MotionRecorder
+import in.NexTurn.motion.MotionRawStore
+import in.NexTurn.motion.MotionStore
+import in.NexTurn.thermal.RideTemps
 import in.NexTurn.util.AppLog
-=======
-import com.th4rv4.zukinav.motion.MotionRecorder
-import com.th4rv4.zukinav.motion.MotionRawStore
-import com.th4rv4.zukinav.motion.MotionStore
-import com.th4rv4.zukinav.thermal.RideTemps
-import com.th4rv4.zukinav.util.AppLog
->>>>>>> d045037d5d5ba95c19544afda61765ad71b633d8:app/src/main/java/com/th4rv4/zukinav/trips/TripStore.kt
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File

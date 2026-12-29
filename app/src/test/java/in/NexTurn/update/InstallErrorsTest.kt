@@ -1,4 +1,4 @@
-package com.th4rv4.zukinav.update
+package in.NexTurn.update
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

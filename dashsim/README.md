@@ -1,7 +1,7 @@
 # NexTurn Dash Sim
 
 A spare phone pretending to be the Gixxer SF 250's dash, so NexTurn can be
-tested at home. It talks to **NexTurn Sim**, a test build of Zuki Nav that
+tested at home. It talks to **NexTurn Sim**, a test build of NexTurn that
 installs next to the real app and keeps its own settings, rides and log.
 
 ## Build

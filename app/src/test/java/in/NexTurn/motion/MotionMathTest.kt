@@ -1,4 +1,4 @@
-package com.th4rv4.zukinav.motion
+package in.NexTurn.motion
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

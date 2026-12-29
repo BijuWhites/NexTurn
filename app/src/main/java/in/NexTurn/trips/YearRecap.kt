@@ -1,8 +1,8 @@
-package com.th4rv4.zukinav.trips
+package in.NexTurn.trips
 
-import com.th4rv4.zukinav.fuel.FuelBook
-import com.th4rv4.zukinav.fuel.Refill
-import com.th4rv4.zukinav.motion.RideMotion
+import in.NexTurn.fuel.FuelBook
+import in.NexTurn.fuel.Refill
+import in.NexTurn.motion.RideMotion
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate

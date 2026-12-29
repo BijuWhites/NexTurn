@@ -1,9 +1,9 @@
-package com.th4rv4.zukinav.service
+package in.NexTurn.service
 
 import android.content.Context
 import android.os.PowerManager
 import android.os.SystemClock
-import com.th4rv4.zukinav.util.AppLog
+import in.NexTurn.util.AppLog
 
 /**
  * Keeps the phone's processor awake while a ride's route or lean is recorded; the screen can
@@ -28,7 +28,7 @@ class StayAwake(private val ctx: Context) {
         if (held && now - renewedAt < RENEW_MS) return
         try {
             val w = l ?: (ctx.getSystemService(PowerManager::class.java) ?: return)
-                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ZukiNav:ride")
+                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "NexTurn:ride")
                 .apply { setReferenceCounted(false) }
                 .also { lock = it }
             w.acquire(HOLD_MS)

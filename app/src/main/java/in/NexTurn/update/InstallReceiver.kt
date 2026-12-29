@@ -36,7 +36,6 @@ class InstallReceiver : BroadcastReceiver() {
                 AppLog.d("Update", "Installed ${intent.getStringExtra(EXTRA_VERSION)}")
                 Updater.finished(true, null)
             }
-<<<<<<< HEAD:app/src/main/java/in/NexTurn/update/InstallReceiver.kt
             PackageInstaller.STATUS_FAILURE_CONFLICT -> {
                 // Signed with a different key from the installed app, which
                 // happens once when the app moves to its release key.
@@ -47,8 +46,6 @@ class InstallReceiver : BroadcastReceiver() {
                         "version. Uninstall NexTurn, then install the new version from GitHub. This is needed only once.",
                 )
             }
-=======
->>>>>>> d045037d5d5ba95c19544afda61765ad71b633d8:app/src/main/java/com/th4rv4/zukinav/update/InstallReceiver.kt
             else -> {
                 AppLog.d("Update", "Install ended: status $status, $message")
                 Updater.finished(false, InstallErrors.explain(status, message))

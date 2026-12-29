@@ -6,24 +6,14 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.Switch
-<<<<<<< HEAD:app/src/main/java/in/NexTurn/ui/TripsScreen.kt
 import in.NexTurn.R
 import in.NexTurn.trips.Trip
 import in.NexTurn.trips.TripFormat
 import in.NexTurn.trips.RouteStore
 import in.NexTurn.trips.TripLog
 import in.NexTurn.trips.TripStore
+import in.NexTurn.trips.YearRecap
 import in.NexTurn.util.Places
-=======
-import com.th4rv4.zukinav.R
-import com.th4rv4.zukinav.trips.Trip
-import com.th4rv4.zukinav.trips.TripFormat
-import com.th4rv4.zukinav.trips.RouteStore
-import com.th4rv4.zukinav.trips.TripLog
-import com.th4rv4.zukinav.trips.TripStore
-import com.th4rv4.zukinav.trips.YearRecap
-import com.th4rv4.zukinav.util.Places
->>>>>>> d045037d5d5ba95c19544afda61765ad71b633d8:app/src/main/java/com/th4rv4/zukinav/ui/TripsScreen.kt
 import java.util.Locale
 
 /** Trips tab: every saved ride, newest first, with a Starred filter. */
@@ -37,11 +27,7 @@ class TripsScreen(host: MainActivity) : Screen(host) {
     private val list = ui.vstack(10)
     private val recapTitle = ui.text("", 15f, Palette.TEXT, Ui.Weight.MEDIUM)
     private val recapSub = ui.text("", 12f, Palette.MUTED)
-<<<<<<< HEAD:app/src/main/java/in/NexTurn/ui/TripsScreen.kt
     private var recap: in.NexTurn.trips.MonthRecap? = null
-    private val recapCard: LinearLayout = LinearLayout(ui.ctx).apply {
-=======
-    private var recap: com.th4rv4.zukinav.trips.MonthRecap? = null
     private val recapCard: LinearLayout = offerCard(recapTitle, recapSub, "Share", { recap?.let { RecapSheet(host, it).show() } }) {
         prefs.recapDismissed = recap?.month?.toString()
     }
@@ -54,7 +40,6 @@ class TripsScreen(host: MainActivity) : Screen(host) {
 
     /** A recap on offer at the top of the tab: tap to open, ✕ to hide it. */
     private fun offerCard(title: View, sub: View, action: String, open: () -> Unit, hide: () -> Unit): LinearLayout = LinearLayout(ui.ctx).apply {
->>>>>>> d045037d5d5ba95c19544afda61765ad71b633d8:app/src/main/java/com/th4rv4/zukinav/ui/TripsScreen.kt
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         background = ui.pressable(Palette.SURFACE, 20, Palette.BORDER)

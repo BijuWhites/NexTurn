@@ -79,7 +79,7 @@ class TripDetailScreen(host: MainActivity, private val id: Long) : Screen(host) 
     }
 
     // Lean & G-Force for this ride, when it was measured.
-    private var motion: com.th4rv4.zukinav.motion.RideMotion? = null
+    private var motion: in.NexTurn.motion.RideMotion? = null
     private var motionLines: List<String> = emptyList()
     /** The map's colourings in the order the picker shows them; Motion only for rides that have it. */
     private var modes = listOf(Prefs.ROUTE_SPEED, Prefs.ROUTE_ENGINE, Prefs.ROUTE_PLAIN)
@@ -265,8 +265,8 @@ class TripDetailScreen(host: MainActivity, private val id: Long) : Screen(host) 
             grid.addView(ui.hstack(8, cell("Average Engine Temp", "$avgC °C", engineColor(avgC)),
                 cell("Max Engine Temp", "$maxC °C", engineColor(maxC)), weighted = true))
         }
-        motionLines = com.th4rv4.zukinav.motion.MotionStore.read(host, t.id)
-        motion = com.th4rv4.zukinav.motion.RideMotion.parse(motionLines)
+        motionLines = in.NexTurn.motion.MotionStore.read(host, t.id)
+        motion = in.NexTurn.motion.RideMotion.parse(motionLines)
         motion?.let { m ->
             grid.addView(ui.text("Motion", 15f, Palette.TEXT, Ui.Weight.MEDIUM).apply { setPadding(ui.dp(4), ui.dp(10), 0, ui.dp(2)) })
             grid.addView(ui.hstack(8,
@@ -322,8 +322,8 @@ class TripDetailScreen(host: MainActivity, private val id: Long) : Screen(host) 
     /** Puts this ride's lean and hard events on a map, for the Motion view. */
     private fun motionOn(map: RouteView) {
         val m = motion
-        map.leans = if (m == null) emptyList() else com.th4rv4.zukinav.motion.RideMotion.leans(motionLines)
-        map.events = if (m == null) emptyList() else com.th4rv4.zukinav.motion.RideMotion.events(motionLines)
+        map.leans = if (m == null) emptyList() else in.NexTurn.motion.RideMotion.leans(motionLines)
+        map.events = if (m == null) emptyList() else in.NexTurn.motion.RideMotion.events(motionLines)
         map.maxLeft = m?.leftDeg ?: 0.0
         map.maxRight = m?.rightDeg ?: 0.0
     }
@@ -407,7 +407,7 @@ class TripDetailScreen(host: MainActivity, private val id: Long) : Screen(host) 
 
     /** Where the speed went in this ride's hardest braking or launch ("73 → 27 km/h in 4 s"), when it was kept. */
     private fun hardest(braking: Boolean): String? =
-        com.th4rv4.zukinav.motion.RideMotion.events(motionLines)
+        in.NexTurn.motion.RideMotion.events(motionLines)
             .filter { it.braking == braking }.maxByOrNull { it.g }?.speedText
 
     private fun cell(label: String, value: String, color: Int = Palette.TEXT, detail: String? = null): View =
@@ -470,7 +470,7 @@ class ShareSheet(private val host: MainActivity, private val trip: Trip, private
     private val ui = host.ui
     private val prefs = host.prefs
     /** The ride's lean and g-force, if Lean & G-Force was on for it. */
-    private val motion = com.th4rv4.zukinav.motion.RideMotion.parse(com.th4rv4.zukinav.motion.MotionStore.read(host, trip.id))
+    private val motion = in.NexTurn.motion.RideMotion.parse(in.NexTurn.motion.MotionStore.read(host, trip.id))
     private val preview = android.widget.ImageView(ui.ctx).apply {
         adjustViewBounds = true
         maxHeight = ui.dp(340)
@@ -543,13 +543,8 @@ class ShareSheet(private val host: MainActivity, private val trip: Trip, private
 
         lateinit var dialog: android.app.Dialog
         val save = ui.button("Save", Ui.Btn.SECONDARY, 48) {
-<<<<<<< HEAD:app/src/main/java/in/NexTurn/ui/TripDetailScreen.kt
-            val ok = ShareImage.save(host, ShareImage.render(trip, route, options()), "nexturn-${trip.id}")
+            val ok = ShareImage.save(host, ShareImage.render(trip, route, options(), motion = motion), "nexturn-${trip.id}")
             host.toast(if (ok) "Saved to Pictures/NexTurn" else "Couldn't save the image")
-=======
-            val ok = ShareImage.save(host, ShareImage.render(trip, route, options(), motion = motion), "zuki-nav-${trip.id}")
-            host.toast(if (ok) "Saved to Pictures/Zuki Nav" else "Couldn't save the image")
->>>>>>> d045037d5d5ba95c19544afda61765ad71b633d8:app/src/main/java/com/th4rv4/zukinav/ui/TripDetailScreen.kt
         }
         val share = ui.button("Share", Ui.Btn.PRIMARY, 48) {
             if (!ShareImage.share(host, ShareImage.render(trip, route, options(), motion = motion))) host.toast("Couldn't make the image")

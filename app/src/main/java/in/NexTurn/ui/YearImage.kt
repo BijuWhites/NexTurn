@@ -1,4 +1,4 @@
-package com.th4rv4.zukinav.ui
+package in.NexTurn.ui
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -10,12 +10,12 @@ import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
-import com.th4rv4.zukinav.trips.Route
-import com.th4rv4.zukinav.trips.RoutePoint
-import com.th4rv4.zukinav.trips.Trip
-import com.th4rv4.zukinav.trips.TripFormat
-import com.th4rv4.zukinav.trips.YearRecap
-import com.th4rv4.zukinav.trips.YearRecap.Slide
+import in.NexTurn.trips.Route
+import in.NexTurn.trips.RoutePoint
+import in.NexTurn.trips.Trip
+import in.NexTurn.trips.TripFormat
+import in.NexTurn.trips.YearRecap
+import in.NexTurn.trips.YearRecap.Slide
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -77,7 +77,7 @@ class YearImage(
                 Slide.MOTION -> motion()
                 Slide.SUMMARY -> summary()
             }
-            text("Zuki Nav", LEFT, 1836f, 42f, ink, 600)
+            text("NexTurn", LEFT, 1836f, 42f, ink, 600)
             text(r.year.toString(), RIGHT, 1836f, 42f, soft, 500, Paint.Align.RIGHT)
         }
 
@@ -388,7 +388,7 @@ class YearImage(
     private fun whole(km: Double) = if (km < 10) String.format(Locale.US, "%.1f", km) else String.format(Locale.US, "%,d", km.toInt())
     private fun km(km: Double) = whole(km) + " km"
     private fun date(t: Trip): LocalDate = Instant.ofEpochMilli(t.start).atZone(ZoneId.systemDefault()).toLocalDate()
-    private fun speeds(e: com.th4rv4.zukinav.motion.RideMotion.Event) =
+    private fun speeds(e: in.NexTurn.motion.RideMotion.Event) =
         if (e.fromKmh != null && e.toKmh != null) "${e.fromKmh} → ${e.toKmh} km/h" else null
 
     companion object {

@@ -1,93 +1,40 @@
-<<<<<<< HEAD
-# NexTurn
-
-**Google Maps turn-by-turn on your Suzuki's dash.** If your bike or scooter
-has **Suzuki Ride Connect**, NexTurn shows the next turn, the distance to it
-and your arrival time on the dash, straight from the Google Maps you already
-use. It also keeps a diary of your rides, watches your engine temperature,
-learns your real fuel range and handles calls so you don't have to touch your
-phone.
-=======
 <div align="center">
-  <img src="docs/readme/icon.png" alt="Zuki Nav app icon" width="96">
-  <h1>Zuki Nav</h1>
+  <img src="docs/readme/icon.png" alt="NexTurn app icon" width="96">
+  <h1>NexTurn</h1>
   <p><strong>Google Maps turn-by-turn on your Suzuki's dash.</strong></p>
   <p>For bikes and scooters with Suzuki Ride Connect. Free, open source, no account, no ads, and about 3 MB.</p>
 
   <p>
-    <a href="https://github.com/th4rv4/Zuki_Nav/releases/latest"><img src="https://img.shields.io/github/v/release/th4rv4/Zuki_Nav?style=flat-square&color=2D6BFF" alt="Latest release"></a>
-    <a href="https://github.com/th4rv4/Zuki_Nav/releases"><img src="https://img.shields.io/github/downloads/th4rv4/Zuki_Nav/total?style=flat-square&color=2D6BFF" alt="Downloads"></a>
+    <a href="https://github.com/BijuWhites/NexTurn/releases/latest"><img src="https://img.shields.io/github/v/release/BijuWhites/NexTurn?style=flat-square&color=2D6BFF" alt="Latest release"></a>
+    <a href="https://github.com/BijuWhites/NexTurn/releases"><img src="https://img.shields.io/github/downloads/BijuWhites/NexTurn/total?style=flat-square&color=2D6BFF" alt="Downloads"></a>
     <img src="https://img.shields.io/badge/Android-10%20and%20up-333?style=flat-square&logo=android&logoColor=white" alt="Android 10 and up">
-    <a href="LICENSE"><img src="https://img.shields.io/github/license/th4rv4/Zuki_Nav?style=flat-square&color=333" alt="License: MIT"></a>
-    <a href="https://th4rv4.github.io/Zuki_Nav/#support"><img src="https://img.shields.io/badge/UPI-support-FF4F8B?style=flat-square" alt="Support with UPI"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/BijuWhites/NexTurn?style=flat-square&color=333" alt="License: MIT"></a>
+    <a href="https://bijuwhites.github.io/NexTurn/#support"><img src="https://img.shields.io/badge/UPI-support-FF4F8B?style=flat-square" alt="Support with UPI"></a>
   </p>
->>>>>>> d045037d5d5ba95c19544afda61765ad71b633d8
 
   <p>
-    <a href="https://th4rv4.github.io/Zuki_Nav/">Website</a> ·
-    <a href="https://github.com/th4rv4/Zuki_Nav/releases/latest">Download</a> ·
+    <a href="https://bijuwhites.github.io/NexTurn/">Website</a> ·
+    <a href="https://github.com/BijuWhites/NexTurn/releases/latest">Download</a> ·
     <a href="#features">Features</a> ·
     <a href="#installation">Installation</a> ·
     <a href="#supported-models">Supported models</a> ·
     <a href="#how-to">How to</a> ·
     <a href="#for-developers">For developers</a> ·
-    <a href="https://github.com/th4rv4/Zuki_Nav/issues">Issues</a>
+    <a href="https://github.com/BijuWhites/NexTurn/issues">Issues</a>
   </p>
+
+  <p><strong>Forked & customized by bijuwhites</strong> · Based on <a href="https://github.com/th4rv4/Zuki_Nav">Zuki Nav</a> by <a href="https://github.com/th4rv4">th4rv4</a> · <a href="https://github.com/BijuWhites/NexTurn">BijuWhites/NexTurn</a></p>
+  <p><sub>Unofficial and not affiliated with Suzuki. Use it at your own risk, and don't fiddle with your phone while riding.</sub></p>
+
+  <img src="docs/readme/hero.webp" alt="Five NexTurn screens: fuel range, a trip coloured by speed, the live Ride tab with the next turn, lean and g-force, and the list of trips" width="100%">
 </div>
 
-<<<<<<< HEAD
-**Website:** [bijuwhites.github.io/NexTurn](https://bijuwhites.github.io/NexTurn) ·
-**Download:** [latest release](https://github.com/BijuWhites/NexTurn/releases/latest)
-
-
-**Forked & customized by bijuwhites** · Based on [Zuki Nav](https://github.com/th4rv4/Zuki_Nav) by [th4rv4](https://github.com/th4rv4) · [Report bugs](https://github.com/BijuWhites/NexTurn/issues)
-Unofficial and not affiliated with Suzuki. Use at your own risk, and don't
-fiddle with your phone while riding.
-=======
-<p align="center">
-  <img src="docs/readme/hero.webp" alt="Five Zuki Nav screens: fuel range, a trip coloured by speed, the live Ride tab with the next turn, lean and g-force, and the list of trips" width="100%">
-</p>
-
-## Why Zuki Nav
->>>>>>> d045037d5d5ba95c19544afda61765ad71b633d8
+## Why NexTurn
 
 Suzuki Ride Connect only shows directions on the dash when you navigate inside
-its own app. Zuki Nav reads the directions Google Maps already shows on your
+its own app. NexTurn reads the directions Google Maps already shows on your
 phone and sends them to the same dash, so you keep your saved places, live
 traffic and routes. Then it grew into a diary for your rides.
-
-<<<<<<< HEAD
-- **Google Maps on your dash.** Real Maps guidance with live traffic and
-  reroutes. Nothing new to learn.
-- **Calls and messages.** See who's calling or messaging on the dash. Decline
-  unknown callers, send a "riding, will call back" reply on WhatsApp, and keep
-  bank and OTP texts off the dash.
-- **A diary of every ride.** Distance from your bike's own trip meter, time,
-  speeds, stops, a map of the route and your parked spot. A chai break doesn't
-  cut a ride in two.
-- **Engine temperature.** Shown live, with **WARMED UP** and **ENGINE HOT**
-  alerts on the dash.
-- **Fuel range that learns.** It works out how far each fuel bar really takes
-  you, so the range gets better with every tank.
-- **Maintenance reminders.** Chain every 500 km or 60 days, General Service
-  every 5,000 km or 182 days, plus your own reminders with km, day or month
-  intervals — whichever comes first.
-- **Share your ride.** Turn any ride into a route poster for Instagram or
-  WhatsApp.
-- **Easy on the battery.** With **Wake On Ignition** the app doesn't run at
-  all while the bike is parked.
-- **Private.** Nothing leaves your phone except update checks and place names
-  for your trips. A backup after every ride goes to your own Google Drive or
-  Downloads folder.
-=======
-| | Zuki Nav | Suzuki Ride Connect |
-| --- | --- | --- |
-| Directions from | **Google Maps** | Mappls |
-| Starting a route | Any way you open Google Maps | In Suzuki's app |
-| Source code | **Open, MIT** | Closed |
-| Price | Free | Free |
-
-<sub>Zuki Nav is unofficial and not affiliated with Suzuki. Use it at your own risk, and don't fiddle with your phone while riding.</sub>
 
 ## Table of contents
 
@@ -101,9 +48,9 @@ traffic and routes. Then it grew into a diary for your rides.
 - [Lean & G-Force](#lean--g-force-beta)
 - [Troubleshooting](#troubleshooting)
 - [Privacy](#privacy)
+- [Support](#support)
 - [For developers](#for-developers)
 - [Contributing](#contributing)
-- [Support The Developer](#support-the-developer)
 - [License](#license)
 
 ## Features
@@ -137,13 +84,19 @@ traffic and routes. Then it grew into a diary for your rides.
 - **Widget:** range left, fuel bars and ODO on your home screen.
 - **Backup & Restore:** one zip with everything, after every ride if you like.
 - **Updates from inside the app:** checks GitHub for a new release and installs it when you say so.
->>>>>>> d045037d5d5ba95c19544afda61765ad71b633d8
 
 ## Screenshots
 
 <p align="center">
   <img src="docs/readme/features.webp" alt="A message on a real Gixxer SF 250 dash, a Year Recap slide, a ride shared over a photo, service reminders, call settings, message settings, and themes and accents" width="100%">
 </p>
+
+<table>
+  <tr>
+    <td align="center" valign="top"><img src="docs/screens/real-message.webp" width="400" alt="A new SMS shown on the dash's message screen"><br><sub><b>A message, without picking up the phone</b></sub></td>
+    <td align="center" valign="top"><img src="docs/screens/real-widget.webp" width="400" alt="The square NexTurn widget on a home screen, showing 267 km of range, fuel bars and ODO"><br><sub><b>Range, fuel and ODO on your home screen</b></sub></td>
+  </tr>
+</table>
 
 <details>
 <summary><b>More screens</b></summary>
@@ -167,28 +120,10 @@ Real screens from a phone connected to a Gixxer SF 250. The bike's numbers come 
 
 </details>
 
-<<<<<<< HEAD
-<table>
-  <tr>
-    <td align="center" valign="top"><img src="docs/screens/real-message.webp" width="400" alt="A new SMS shown on the dash's message screen"><br><sub><b>A message, without picking up the phone</b></sub></td>
-    <td align="center" valign="top"><img src="docs/screens/real-widget.webp" width="400" alt="The square NexTurn widget on a home screen, showing 267 km of range, fuel bars and ODO"><br><sub><b>Range, fuel and ODO on your home screen</b></sub></td>
-  </tr>
-</table>
-=======
 ## Supported models
->>>>>>> d045037d5d5ba95c19544afda61765ad71b633d8
 
 Every bike and scooter that works with Suzuki Ride Connect in India:
 
-<<<<<<< HEAD
-Any bike or scooter that works with Suzuki Ride Connect in India: Gixxer,
-Gixxer SF, Gixxer 250 and SF 250, V Strom 250 SX, Access (including the TFT
-edition and e-ACCESS), Burgman Street (including EX and TFT) and Avenis.
-
-The author rides a V Strom 250 SX, and that's the only bike it has been tested
-on so far. If you try another model, please share how it went. Bikes sold
-outside India use other connectivity systems and aren't supported.
-=======
 | Model | Type | Name code | Family |
 |---|---|---|---|
 | Gixxer / Gixxer SF | Motorcycle | `BM11` | B |
@@ -203,29 +138,12 @@ outside India use other connectivity systems and aren't supported.
 | Burgman Street TFT Edition | Scooter | `CS1x` | C |
 | Avenis | Scooter | `BS21`, `BS22` | B |
 
-The author rides a Gixxer SF 250, and that's the only bike it has been fully
-tested on. If you try another model, please [say how it went](https://github.com/th4rv4/Zuki_Nav/issues).
+The upstream project was fully tested on a Gixxer SF 250. If you try another model, please [say how it went](https://github.com/BijuWhites/NexTurn/issues).
 Bikes sold outside India use other connectivity systems and aren't supported.
->>>>>>> d045037d5d5ba95c19544afda61765ad71b633d8
 
 <details>
 <summary><b>What the name code and family mean</b></summary>
 
-<<<<<<< HEAD
-1. Install the APK from the [latest release](https://github.com/BijuWhites/NexTurn/releases/latest).
-2. Open NexTurn and follow the setup screen:
-   - **Nearby Devices** and **Notification Access**. This is how it reads
-     Google Maps, calls and messages. Nothing else is needed for them.
-   - **Contacts** (optional): shows callers by the name you saved them under.
-     Read on the phone only.
-   - **Remove Suzuki Ride Connect.** The dash talks to one app at a time, and
-     Suzuki's app can take it back mid-ride. Setup has an Uninstall button.
-   - **Remove Zuki Nav.** If the original Zuki Nav is still installed, Setup
-     offers to uninstall it too — it talks to the same dash, and only one app
-     can hold the link at a time.
-   - **Your Name** for the greeting (optional).
-3. Switch the ignition on, pick your bike from the list and tap **Finish Setup**.
-=======
 The model is detected from the dash's Bluetooth name (`S` + family letter +
 model code, e.g. `SBM21…`). An unknown code still works: the family letter
 picks the checksum and layout.
@@ -245,16 +163,22 @@ Frame bytes are checked against the Suzuki app's own code for every model.
 
 ## Installation
 
-1. Download the APK from the [latest release](https://github.com/th4rv4/Zuki_Nav/releases/latest) and install it. If your phone asks, allow installs from your browser.
-2. Open Zuki Nav and follow the setup screen:
-   - **Nearby Devices** and **Notification Access** let it reach the dash and read Google Maps, calls and messages.
-   - **Contacts** (optional) shows callers by the name you saved them under.
-   - **Remove Suzuki Ride Connect.** The dash talks to one app at a time.
-3. Switch the ignition on, pick your bike and tap **Finish Setup**.
->>>>>>> d045037d5d5ba95c19544afda61765ad71b633d8
+1. Download the APK from the [latest release](https://github.com/BijuWhites/NexTurn/releases/latest) and install it. If your phone asks, allow installs from your browser.
+2. Open NexTurn and follow the setup screen:
+   - **Nearby Devices** and **Notification Access**. This is how it reads
+     Google Maps, calls and messages. Nothing else is needed for them.
+   - **Contacts** (optional): shows callers by the name you saved them under.
+     Read on the phone only.
+   - **Remove Suzuki Ride Connect.** The dash talks to one app at a time, and
+     Suzuki's app can take it back mid-ride. Setup has an Uninstall button.
+   - **Remove Zuki Nav.** If the original Zuki Nav is still installed, Setup
+     offers to uninstall it too — it talks to the same dash, and only one app
+     can hold the link at a time.
+   - **Your Name** for the greeting (optional).
+3. Switch the ignition on, pick your bike from the list and tap **Finish Setup**.
 4. Start a route in Google Maps and ride.
 
-Set Google Maps to English, as that's the only language Zuki Nav reads.
+Set Google Maps to English, as that's the only language NexTurn reads.
 
 <details>
 <summary><b>Updating</b></summary>
@@ -393,7 +317,7 @@ a mount. After each ride you get the most you leaned to each side, the
 cornering g-force, and the hardest braking and acceleration, with the speeds
 and how long it took. With **Record Route** on too, they show on the trip's map.
 
-<p align="center"><img src="docs/screens/how-motion-works.webp" width="420" alt="How Zuki Nav measures your ride: the phone, GPS and the bike's dash feed two questions. Lean is the average of what your speed and turning need and the sideways push the phone felt. A hard brake or launch needs both a hard push and a real speed change. Potholes, GPS jumps and leg movements are ignored."></p>
+<p align="center"><img src="docs/screens/how-motion-works.webp" width="420" alt="How NexTurn measures your ride: the phone, GPS and the bike's dash feed two questions. Lean is the average of what your speed and turning need and the sideways push the phone felt. A hard brake or launch needs both a hard push and a real speed change. Potholes, GPS jumps and leg movements are ignored."></p>
 
 It needs location allowed all the time, and keeps the phone awake while the
 bike is on. It's still being fine-tuned and has only been tested on the
@@ -416,7 +340,12 @@ author's phone and bike, so take the numbers as a guide.
 
 ## Privacy
 
-<<<<<<< HEAD
+Everything stays on your phone. The app goes online only to check for updates
+and to look up place names for your trips. Backups go to the folder you choose.
+Names and places are kept out of the log you share when you report a problem.
+
+The settings that shape all of this:
+
 - **Dash**: speed alert, startup animation, greeting and how long it shows.
 - **Calls** and **Messages**: what reaches the dash, Reject Unknown Callers,
   Auto-Reply.
@@ -439,20 +368,14 @@ made your trips better, you can support its development with a UPI tip:
 
 Paste it into GPay, PhonePe, Paytm or any UPI app, or use **Pay With UPI**
 on the [website](https://bijuwhites.github.io/NexTurn/#support) or in the
-app (Settings > About & Support) from your phone. Stars, bug reports and test results from other models help just as
-much.
-=======
-Everything stays on your phone. The app goes online only to check for updates
-and to look up place names for your trips. Backups go to the folder you choose.
-Names and places are kept out of the log you share when you report a problem.
->>>>>>> d045037d5d5ba95c19544afda61765ad71b633d8
+app (Settings > About & Support) from your phone. Stars, bug reports and test
+results from other models help just as much.
 
 Credit to the original author: [th4rv4](https://github.com/th4rv4) built
 [Zuki Nav](https://github.com/th4rv4/Zuki_Nav), which this project is forked from.
 
 ## For developers
 
-<<<<<<< HEAD
 Suzuki Ride Connect only navigates with Mappls. NexTurn reads the guidance
 notification Google Maps already shows and sends it to the cluster over
 Bluetooth LE, using the cluster's own protocol (see
@@ -460,73 +383,8 @@ Bluetooth LE, using the cluster's own protocol (see
 Ride Connect app and defaults to left-hand traffic. Suzuki bikes sold outside
 India use other connectivity systems and are not supported.
 
-### Supported models
-
-Every vehicle Suzuki Ride Connect 8.0 can pair with. The model is detected
-from the cluster's Bluetooth name (`S` + family letter + model code, e.g.
-`SBM21…`).
-
-| Model | Type | Name code | Family |
-|---|---|---|---|
-| Gixxer / Gixxer SF | Motorcycle | `BM11` | B |
-| Gixxer 250 / SF 250 / FFV | Motorcycle | `BM21`, `BM22` | B |
-| Gixxer SF 250 | Motorcycle | `BM01` | B |
-| Access 125 | Scooter | `AS01`, `AS02` | A |
-| Access | Scooter | `AS21`, `BS4x` | A / B |
-| Access TFT Edition | Scooter | `CS0x` | C |
-| e-ACCESS | Scooter | `CEx` | C |
-| Burgman Street | Scooter | `AS11`, `AS12`, `BS11`, `BS12`, `BS51` | A / B |
-| Burgman Street EX | Scooter | `BS31`, `BS32` | B |
-| Burgman Street TFT Edition | Scooter | `CS1x` | C |
-| Avenis | Scooter | `BS21`, `BS22` | B |
-
-What changes between models, all taken from the Suzuki app:
-
-- **Family A** uses a different checksum and a status frame without weather.
-- **Family C** (TFT) shows the ETA without a leading zero and gets no status
-  frame (the Suzuki app's own status frame for them is broken).
-- **Access-type** clusters (Access, e-ACCESS, TFT editions, Burgman `BS51`)
-  use other icon IDs for a left off-ramp and the first exit of a
-  counter-clockwise roundabout.
-
-An unknown code still works: the family letter picks the checksum and layout.
-
-Status: frame bytes are verified against the Suzuki app's own code for every
-model above, but no model has been tested on a real bike yet. The author's
-own bike is a Gixxer SF 250. Reports from other models are welcome,
-especially results from **Dash Test → Cycle All**.
-
-### How the turn arrow is chosen
-
-1. **The Maps arrow itself.** Google Maps ships its arrows as named drawables
-  (`maneuver_turn_sharp_left`, `maneuver_roundabout_enter_and_exit_cw_slight_right`, …).
-  On first use the app renders those from the installed Maps app and
-  fingerprints their shapes. Each notification arrow is matched to the
-  nearest one. No Google artwork is bundled.
-2. **The instruction text**, if Maps spells the maneuver out ("Sharp right",
-  "take the 2nd exit"). English only.
-3. **The previous arrow**, if neither gives an answer.
-
-This approach, and the Maps notification layouts, follow
-[KTM-Nav-GEN3](https://github.com/Pavanayi1/KTM-Nav-GEN3) (MIT).
-
-### Turn icons
-
-Run **Dash Test → Cycle All** once to check every icon on your dash.
-Icons 1 to 46 have all been checked on a Gixxer SF 250. Icons 47 to 64
-depend on the traffic side and the model: on a Gixxer SF 250, icon 46 is a
-"!" and 47 to 64 are blank. The app sends the icon the Traffic Side setting
-asks for either way.
-
-### Build
-=======
-Zuki Nav reads the guidance notification Google Maps already shows and sends
-it to the cluster over Bluetooth LE, using the cluster's own protocol. Every
-frame is described in [docs/PROTOCOL.md](docs/PROTOCOL.md).
-
 <details>
 <summary><b>Build from source</b></summary>
->>>>>>> d045037d5d5ba95c19544afda61765ad71b633d8
 
 GitHub Actions (`.github/workflows/build.yml`) builds when a version tag
 is pushed, or when started by hand (Actions → Build → Run workflow). Plain
@@ -581,6 +439,9 @@ them as environment variables) and run `./gradlew assembleRelease`.
    "take the 2nd exit"). English only.
 3. **The previous arrow**, if neither gives an answer.
 
+This approach, and the Maps notification layouts, follow
+[KTM-Nav-GEN3](https://github.com/Pavanayi1/KTM-Nav-GEN3) (MIT).
+
 </details>
 
 <details>
@@ -603,6 +464,7 @@ nav/        Maps notification parsing, arrow fingerprinting, listener
 ble/        GATT client
 service/    foreground service, boot receiver
 trips/      ride and stop rules, route recording, trip storage
+motion/     lean, g-force and hard-brake recording (beta)
 alerts/     calls, messages, Reject Unknown Callers, Auto-Reply
 fuel/       refills, mileage and range
 thermal/    engine temperature and its alerts
@@ -618,21 +480,9 @@ ui/         screens (Ride, Trips, Dash Test, Settings, Setup), themes and shared
 
 ## Contributing
 
-Found a bug or have an idea? [Open an issue](https://github.com/th4rv4/Zuki_Nav/issues), with the log from
+Found a bug or have an idea? [Open an issue](https://github.com/BijuWhites/NexTurn/issues), with the log from
 **Settings › Troubleshooting › Share Log** if something went wrong. Reports from
 other models help the most, especially results from **Dash Test › Cycle All**.
-
-## Support The Developer
-
-Zuki Nav is free and open source, built in spare time on real rides. If it
-made your trips better, you can support its development with a UPI tip:
-
-**UPI ID: `atharvaagnihotri@upi`**
-
-Paste it into GPay, PhonePe, Paytm or any UPI app, or use **Pay With UPI**
-on the [website](https://th4rv4.github.io/Zuki_Nav/#support) or in the
-app (Settings > About & Support) from your phone. Stars, bug reports and test results from other models help just as
-much.
 
 ## Acknowledgements
 

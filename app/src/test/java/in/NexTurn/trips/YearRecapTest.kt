@@ -1,6 +1,6 @@
-package com.th4rv4.zukinav.trips
+package in.NexTurn.trips
 
-import com.th4rv4.zukinav.motion.RideMotion
+import in.NexTurn.motion.RideMotion
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

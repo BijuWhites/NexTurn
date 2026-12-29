@@ -19,27 +19,16 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
-<<<<<<< HEAD:app/src/main/java/in/NexTurn/ui/MainActivity.kt
 import in.NexTurn.R
 import in.NexTurn.nav.MapsIconTemplates
 import in.NexTurn.nav.MapsNavListener
 import in.NexTurn.service.DashService
+import in.NexTurn.service.Wake
 import in.NexTurn.update.Updater
 import in.NexTurn.util.AppLog
 import in.NexTurn.util.Places
 import in.NexTurn.util.Prefs
 import kotlin.math.abs
-=======
-import com.th4rv4.zukinav.R
-import com.th4rv4.zukinav.nav.MapsIconTemplates
-import com.th4rv4.zukinav.nav.MapsNavListener
-import com.th4rv4.zukinav.service.DashService
-import com.th4rv4.zukinav.service.Wake
-import com.th4rv4.zukinav.update.Updater
-import com.th4rv4.zukinav.util.AppLog
-import com.th4rv4.zukinav.util.Places
-import com.th4rv4.zukinav.util.Prefs
->>>>>>> d045037d5d5ba95c19544afda61765ad71b633d8:app/src/main/java/com/th4rv4/zukinav/ui/MainActivity.kt
 
 /**
  * Hosts the five tabs (Ride, Trips, Fuel, Test, Settings) and the first-run Setup
@@ -294,7 +283,7 @@ class MainActivity : Activity() {
         if (bluetoothSnoozed || bluetoothSheet != null || isFinishing) return
         bluetoothSheet = offSheet(
             R.drawable.ic_bluetooth, "Bluetooth Is Off",
-            "Zuki Nav needs Bluetooth to talk to your dash. This closes by itself once it's on.",
+            "NexTurn needs Bluetooth to talk to your dash. This closes by itself once it's on.",
             "Turn On Bluetooth", { turnOnBluetooth() }, { bluetoothSnoozed = true },
         ).apply { setOnDismissListener { bluetoothSheet = null; if (resumed) checkLocation() } }
     }
@@ -310,14 +299,8 @@ class MainActivity : Activity() {
             iconRow,
             ui.vstack(
                 4,
-<<<<<<< HEAD:app/src/main/java/in/NexTurn/ui/MainActivity.kt
-                ui.text("Bluetooth Is Off", 18f, Palette.TEXT, Ui.Weight.BOLD).apply { gravity = Gravity.CENTER },
-                ui.text("NexTurn needs Bluetooth to talk to your dash. This closes by itself once it's on.", 13f, Palette.MUTED)
-                    .apply { gravity = Gravity.CENTER },
-=======
                 ui.text(title, 18f, Palette.TEXT, Ui.Weight.BOLD).apply { gravity = Gravity.CENTER },
                 ui.text(body, 13f, Palette.MUTED).apply { gravity = Gravity.CENTER },
->>>>>>> d045037d5d5ba95c19544afda61765ad71b633d8:app/src/main/java/com/th4rv4/zukinav/ui/MainActivity.kt
             ),
             ui.button(button, Ui.Btn.PRIMARY, 50) { turnOn() },
             ui.button("Not Now", Ui.Btn.SECONDARY, 48) {
@@ -356,7 +339,7 @@ class MainActivity : Activity() {
      * [again] asks even after Not Now.
      */
     fun checkLocation(again: Boolean = false) {
-        val wanted = prefs.motion && prefs.recordTrips && com.th4rv4.zukinav.util.Places.hasForeground(this)
+        val wanted = prefs.motion && prefs.recordTrips && in.NexTurn.util.Places.hasForeground(this)
         if (!wanted || gpsOn()) { locationSheet?.dismiss(); return }
         if (again) locationSnoozed = false
         if (locationSnoozed || locationSheet != null || bluetoothSheet != null || isFinishing) return
@@ -1117,19 +1100,14 @@ class MainActivity : Activity() {
         private const val REQ_NOTIFICATIONS = 9
         private const val REQ_CONTACTS = 10
         const val RIDE_CONNECT_PKG = "suzuki.com.suzuki"
-<<<<<<< HEAD:app/src/main/java/in/NexTurn/ui/MainActivity.kt
         /** The original Zuki Nav app: same dash, same Bluetooth link — only one can talk to the dash. */
         const val ZUKI_NAV_PKG = "com.th4rv4.zukinav"
-        const val BIKE_FUEL = 0
-        const val BIKE_THERMALS = 1
-        const val BIKE_SERVICE = 2
-=======
+
         // In the order the Bike tab's switcher shows them.
         const val BIKE_THERMALS = 0
         const val BIKE_FUEL = 1
         const val BIKE_MOTION = 2
         const val BIKE_SERVICE = 3
->>>>>>> d045037d5d5ba95c19544afda61765ad71b633d8:app/src/main/java/com/th4rv4/zukinav/ui/MainActivity.kt
         private const val REQ_LOCATION = 2
         private const val REQ_LOCATION_BG = 3
         private const val STATE_TAB = "tab"

@@ -1,4 +1,4 @@
-package com.th4rv4.zukinav.motion
+package in.NexTurn.motion
 
 import android.content.Context
 import java.io.BufferedWriter

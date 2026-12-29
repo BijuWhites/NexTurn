@@ -1,4 +1,4 @@
-package com.th4rv4.zukinav.ui
+package in.NexTurn.ui
 
 import android.app.Dialog
 import android.graphics.Color
@@ -12,13 +12,13 @@ import android.view.ViewOutlineProvider
 import android.view.WindowInsets
 import android.widget.ImageView
 import android.widget.LinearLayout
-import com.th4rv4.zukinav.R
-import com.th4rv4.zukinav.fuel.FuelStore
-import com.th4rv4.zukinav.motion.MotionStore
-import com.th4rv4.zukinav.motion.RideMotion
-import com.th4rv4.zukinav.trips.RouteStore
-import com.th4rv4.zukinav.trips.TripStore
-import com.th4rv4.zukinav.trips.YearRecap
+import in.NexTurn.R
+import in.NexTurn.fuel.FuelStore
+import in.NexTurn.motion.MotionStore
+import in.NexTurn.motion.RideMotion
+import in.NexTurn.trips.RouteStore
+import in.NexTurn.trips.TripStore
+import in.NexTurn.trips.YearRecap
 import kotlin.math.abs
 
 /**
@@ -34,7 +34,7 @@ class YearRecapView private constructor(
     private val ui = host.ui
     private val prefs = host.prefs
     private var at = 0
-    private val dialog = Dialog(ui.ctx, if (Palette.isLight) R.style.Theme_ZukiNav_Light else R.style.Theme_ZukiNav)
+    private val dialog = Dialog(ui.ctx, if (Palette.isLight) R.style.Theme_NexTurn_Light else R.style.Theme_NexTurn)
     private val marks = slides.map { View(ui.ctx) }
     private val preview = ImageView(ui.ctx)
     private val topSpeed = ui.button("", Ui.Btn.SECONDARY, 44) {
@@ -80,8 +80,8 @@ class YearRecapView private constructor(
             refresh()
         }
         val save = ui.button("Save", Ui.Btn.SECONDARY, 48) {
-            val ok = ShareImage.save(host, render(slides[at]), "zuki-nav-${recap.year}-${at + 1}")
-            host.toast(if (ok) "Saved to Pictures/Zuki Nav" else "Couldn't save the image")
+            val ok = ShareImage.save(host, render(slides[at]), "nexturn-${recap.year}-${at + 1}")
+            host.toast(if (ok) "Saved to Pictures/NexTurn" else "Couldn't save the image")
         }
         val all = ui.button("Share All", Ui.Btn.SECONDARY, 48) { shareAll() }
         val share = ui.button("Share", Ui.Btn.PRIMARY, 48) {
@@ -156,7 +156,7 @@ class YearRecapView private constructor(
     private fun shareAll() {
         host.toast("Getting your slides ready")
         Thread {
-            val uris = slides.mapIndexedNotNull { i, s -> ShareImage.forSharing(host, render(s), "zuki-nav-${recap.year}-${i + 1}.png") }
+            val uris = slides.mapIndexedNotNull { i, s -> ShareImage.forSharing(host, render(s), "nexturn-${recap.year}-${i + 1}.png") }
             host.runOnUiThread {
                 if (host.isFinishing || host.isDestroyed) return@runOnUiThread
                 if (uris.size < slides.size) host.toast("Couldn't make the images") else ShareImage.shareAll(host, uris)
@@ -178,7 +178,7 @@ class YearRecapView private constructor(
                 val made = try {
                     make(host, year)
                 } catch (e: Exception) {
-                    com.th4rv4.zukinav.util.AppLog.d("Trips", "Could not make the year recap: $e")
+                    in.NexTurn.util.AppLog.d("Trips", "Could not make the year recap: $e")
                     null
                 }
                 host.runOnUiThread {

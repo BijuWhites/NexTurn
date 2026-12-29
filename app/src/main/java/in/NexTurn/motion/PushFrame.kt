@@ -1,4 +1,4 @@
-package com.th4rv4.zukinav.motion
+package in.NexTurn.motion
 
 import kotlin.math.PI
 import kotlin.math.abs

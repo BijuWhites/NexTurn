@@ -1,4 +1,4 @@
-package com.th4rv4.zukinav.util
+package in.NexTurn.util
 
 /**
  * Keeps people and places out of the log while leaving what debugging needs.

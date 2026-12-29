@@ -1,7 +1,7 @@
-package com.th4rv4.zukinav.util
+package in.NexTurn.util
 
-import com.th4rv4.zukinav.alerts.Alert
-import com.th4rv4.zukinav.alerts.forLog
+import in.NexTurn.alerts.Alert
+import in.NexTurn.alerts.forLog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test

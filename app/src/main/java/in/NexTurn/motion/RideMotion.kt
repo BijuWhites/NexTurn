@@ -1,4 +1,4 @@
-package com.th4rv4.zukinav.motion
+package in.NexTurn.motion
 
 /**
  * One ride's lean and g-force, put together from its motion file (see

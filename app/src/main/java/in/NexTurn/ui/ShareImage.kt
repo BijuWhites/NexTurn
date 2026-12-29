@@ -16,20 +16,12 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
 import android.provider.OpenableColumns
-<<<<<<< HEAD:app/src/main/java/in/NexTurn/ui/ShareImage.kt
+import in.NexTurn.motion.RideMotion
 import in.NexTurn.trips.Route
 import in.NexTurn.trips.RoutePoint
 import in.NexTurn.trips.Trip
 import in.NexTurn.trips.TripFormat
 import in.NexTurn.util.AppLog
-=======
-import com.th4rv4.zukinav.motion.RideMotion
-import com.th4rv4.zukinav.trips.Route
-import com.th4rv4.zukinav.trips.RoutePoint
-import com.th4rv4.zukinav.trips.Trip
-import com.th4rv4.zukinav.trips.TripFormat
-import com.th4rv4.zukinav.util.AppLog
->>>>>>> d045037d5d5ba95c19544afda61765ad71b633d8:app/src/main/java/com/th4rv4/zukinav/ui/ShareImage.kt
 import java.io.File
 import java.util.Locale
 
@@ -230,9 +222,6 @@ object ShareImage {
         return true
     }
 
-<<<<<<< HEAD:app/src/main/java/in/NexTurn/ui/ShareImage.kt
-    /** Saves to Pictures/NexTurn in the Gallery. */
-=======
     /** Several images at once, each already written by [forSharing]. */
     fun shareAll(ctx: Context, uris: List<Uri>) {
         val send = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
@@ -243,8 +232,7 @@ object ShareImage {
         ctx.startActivity(Intent.createChooser(send, "Share recap").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
     }
 
-    /** Saves to Pictures/Zuki Nav in the Gallery. */
->>>>>>> d045037d5d5ba95c19544afda61765ad71b633d8:app/src/main/java/com/th4rv4/zukinav/ui/ShareImage.kt
+    /** Saves to Pictures/NexTurn in the Gallery. */
     fun save(ctx: Context, bmp: Bitmap, name: String): Boolean = try {
         val values = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, "$name.png")

@@ -19,16 +19,17 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.SystemClock
-<<<<<<< HEAD:app/src/main/java/in/NexTurn/service/DashService.kt
 import android.text.format.DateFormat
 import in.NexTurn.R
 import in.NexTurn.alerts.Alert
 import in.NexTurn.alerts.ParkedAlerts
+import in.NexTurn.alerts.forLog
 import in.NexTurn.ble.ClusterLink
 import in.NexTurn.fuel.FuelStore
 import in.NexTurn.fuel.Refill
 import in.NexTurn.maint.MaintNotifier
 import in.NexTurn.maint.MaintStore
+import in.NexTurn.motion.MotionRecorder
 import in.NexTurn.nav.NavRepository
 import in.NexTurn.nav.NavSnapshot
 import in.NexTurn.nav.RouteWatch
@@ -38,6 +39,7 @@ import in.NexTurn.protocol.ClusterModel
 import in.NexTurn.protocol.ClusterModels
 import in.NexTurn.protocol.DashDistance
 import in.NexTurn.protocol.SuzukiFrames
+import in.NexTurn.service.Wake
 import in.NexTurn.thermal.ThermalSession
 import in.NexTurn.thermal.Thermals
 import in.NexTurn.trips.DropJudge
@@ -49,37 +51,6 @@ import in.NexTurn.util.Clock
 import in.NexTurn.util.Prefs
 import in.NexTurn.util.SimHooks
 import in.NexTurn.widget.RangeWidget
-=======
-import com.th4rv4.zukinav.R
-import com.th4rv4.zukinav.alerts.Alert
-import com.th4rv4.zukinav.alerts.ParkedAlerts
-import com.th4rv4.zukinav.alerts.forLog
-import com.th4rv4.zukinav.ble.ClusterLink
-import com.th4rv4.zukinav.fuel.FuelStore
-import com.th4rv4.zukinav.fuel.Refill
-import com.th4rv4.zukinav.maint.MaintNotifier
-import com.th4rv4.zukinav.maint.MaintStore
-import com.th4rv4.zukinav.nav.NavRepository
-import com.th4rv4.zukinav.nav.NavSnapshot
-import com.th4rv4.zukinav.nav.RouteWatch
-import com.th4rv4.zukinav.protocol.BikeData
-import com.th4rv4.zukinav.protocol.ClusterIcon
-import com.th4rv4.zukinav.protocol.ClusterModel
-import com.th4rv4.zukinav.protocol.ClusterModels
-import com.th4rv4.zukinav.protocol.DashDistance
-import com.th4rv4.zukinav.protocol.SuzukiFrames
-import com.th4rv4.zukinav.thermal.ThermalSession
-import com.th4rv4.zukinav.thermal.Thermals
-import com.th4rv4.zukinav.trips.DropJudge
-import com.th4rv4.zukinav.trips.DropWatch
-import com.th4rv4.zukinav.trips.TripLog
-import com.th4rv4.zukinav.ui.MainActivity
-import com.th4rv4.zukinav.util.AppLog
-import com.th4rv4.zukinav.util.Clock
-import com.th4rv4.zukinav.util.Prefs
-import com.th4rv4.zukinav.util.SimHooks
-import com.th4rv4.zukinav.widget.RangeWidget
->>>>>>> d045037d5d5ba95c19544afda61765ad71b633d8:app/src/main/java/com/th4rv4/zukinav/service/DashService.kt
 import java.time.LocalTime
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -336,9 +307,6 @@ class DashService : Service(), ClusterLink.Listener {
         main.postDelayed(connectTimeout, if (background) SLOW_WAIT_MS else CONNECT_TIMEOUT_MS)
     }
 
-<<<<<<< HEAD:app/src/main/java/in/NexTurn/service/DashService.kt
-    /** NexTurn Sim is looking for the simulated dash (see [SimHooks.findDash]). */
-=======
     private val reconnect = Runnable { connectIfNeeded() }
 
     /**
@@ -361,8 +329,7 @@ class DashService : Service(), ClusterLink.Listener {
         }
     }
 
-    /** Zuki Sim is looking for the simulated dash (see [SimHooks.findDash]). */
->>>>>>> d045037d5d5ba95c19544afda61765ad71b633d8:app/src/main/java/com/th4rv4/zukinav/service/DashService.kt
+    /** NexTurn Sim is looking for the simulated dash (see [SimHooks.findDash]). */
     private var simSearching = false
 
     private fun isSaving(): Boolean =
@@ -614,9 +581,9 @@ class DashService : Service(), ClusterLink.Listener {
     private fun onBikeData(data: BikeData) {
         // Link health runs on real time, not ride time (which NexTurn Sim can skip ahead).
         lastReadingAt = SystemClock.elapsedRealtime()
-        com.th4rv4.zukinav.motion.MotionRecorder.onDash(data.speedKmh)
+        in.NexTurn.motion.MotionRecorder.onDash(data.speedKmh)
         TripLog.onReading(this, data)
-        com.th4rv4.zukinav.trips.Parking.onSpeed(this, data.speedKmh)
+        in.NexTurn.trips.Parking.onSpeed(this, data.speedKmh)
         data.fuelBars?.let { bars -> FuelStore.onReading(this, data.odoKm, bars)?.let { askAboutRefill(it) } }
         if (data.odoKm > 0) MaintNotifier.show(this, MaintStore.onOdo(this, data.odoKm))
         data.engineTempC?.let { c ->

@@ -1,4 +1,4 @@
-package com.th4rv4.zukinav.ui
+package in.NexTurn.ui
 
 import android.graphics.LinearGradient
 import android.graphics.Shader
@@ -8,14 +8,14 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.Switch
 import android.widget.TextView
-import com.th4rv4.zukinav.R
-import com.th4rv4.zukinav.motion.MotionRecorder
-import com.th4rv4.zukinav.motion.MotionStore
-import com.th4rv4.zukinav.motion.RideMotion
-import com.th4rv4.zukinav.trips.Trip
-import com.th4rv4.zukinav.trips.TripFormat
-import com.th4rv4.zukinav.trips.TripStore
-import com.th4rv4.zukinav.util.Places
+import in.NexTurn.R
+import in.NexTurn.motion.MotionRecorder
+import in.NexTurn.motion.MotionStore
+import in.NexTurn.motion.RideMotion
+import in.NexTurn.trips.Trip
+import in.NexTurn.trips.TripFormat
+import in.NexTurn.trips.TripStore
+import in.NexTurn.util.Places
 import java.util.Locale
 
 /**

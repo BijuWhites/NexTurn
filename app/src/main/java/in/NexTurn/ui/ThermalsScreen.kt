@@ -5,26 +5,16 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
-<<<<<<< HEAD:app/src/main/java/in/NexTurn/ui/ThermalsScreen.kt
 import in.NexTurn.R
 import in.NexTurn.protocol.EngineState
 import in.NexTurn.service.DashService
+import in.NexTurn.thermal.RideTemps
+import in.NexTurn.thermal.ThermalSession
 import in.NexTurn.thermal.Thermals
+import in.NexTurn.trips.RouteStore
 import in.NexTurn.trips.Trip
 import in.NexTurn.trips.TripFormat
 import in.NexTurn.trips.TripStore
-=======
-import com.th4rv4.zukinav.R
-import com.th4rv4.zukinav.protocol.EngineState
-import com.th4rv4.zukinav.service.DashService
-import com.th4rv4.zukinav.thermal.RideTemps
-import com.th4rv4.zukinav.thermal.ThermalSession
-import com.th4rv4.zukinav.thermal.Thermals
-import com.th4rv4.zukinav.trips.RouteStore
-import com.th4rv4.zukinav.trips.Trip
-import com.th4rv4.zukinav.trips.TripFormat
-import com.th4rv4.zukinav.trips.TripStore
->>>>>>> d045037d5d5ba95c19544afda61765ad71b633d8:app/src/main/java/com/th4rv4/zukinav/ui/ThermalsScreen.kt
 import java.util.Locale
 
 /**

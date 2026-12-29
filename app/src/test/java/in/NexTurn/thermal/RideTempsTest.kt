@@ -1,6 +1,6 @@
-package com.th4rv4.zukinav.thermal
+package in.NexTurn.thermal
 
-import com.th4rv4.zukinav.thermal.ThermalSession.Sample
+import in.NexTurn.thermal.ThermalSession.Sample
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

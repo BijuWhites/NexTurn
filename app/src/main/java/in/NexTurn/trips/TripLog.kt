@@ -3,24 +3,15 @@ package in.NexTurn.trips
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-<<<<<<< HEAD:app/src/main/java/in/NexTurn/trips/TripLog.kt
+import in.NexTurn.motion.MotionRecorder
+import in.NexTurn.motion.MotionStore
 import in.NexTurn.nav.RouteWatch
 import in.NexTurn.protocol.BikeData
+import in.NexTurn.thermal.RideTemps
 import in.NexTurn.util.AppLog
 import in.NexTurn.util.Clock
 import in.NexTurn.util.Places
 import in.NexTurn.util.Prefs
-=======
-import com.th4rv4.zukinav.motion.MotionRecorder
-import com.th4rv4.zukinav.motion.MotionStore
-import com.th4rv4.zukinav.nav.RouteWatch
-import com.th4rv4.zukinav.protocol.BikeData
-import com.th4rv4.zukinav.thermal.RideTemps
-import com.th4rv4.zukinav.util.AppLog
-import com.th4rv4.zukinav.util.Clock
-import com.th4rv4.zukinav.util.Places
-import com.th4rv4.zukinav.util.Prefs
->>>>>>> d045037d5d5ba95c19544afda61765ad71b633d8:app/src/main/java/com/th4rv4/zukinav/trips/TripLog.kt
 
 /**
  * Records rides from the dash readings and saves them to [TripStore].
@@ -64,7 +55,7 @@ object TripLog {
         dashLost = false
         changed()
         val id = recorder.active?.start ?: return
-        AppLog.d("Trips", "Bike off · Zuki Nav ${AppLog.version}")
+        AppLog.d("Trips", "Bike off · NexTurn ${AppLog.version}")
         if (RouteRecorder.recordingId != null) RouteRecorder.update(ctx, id, null, keyOn = false, routeOpen = RouteWatch.isOpen(ctx))
         MotionRecorder.pause()
         RideTemps.flush(ctx)
@@ -113,7 +104,7 @@ object TripLog {
         val maxStep = (TripRecorder.MAX_STEP_MS * maxOf(1.0, Clock.speed / 5)).toLong()
         recorder.onReading(d, now, routeOpen, here, gapWasRiding, maxStep)?.let { save(ctx, it) }
         if (recorder.justStarted) {
-            AppLog.d("Trips", "Ride started at ODO ${d.odoKm} · Zuki Nav ${AppLog.version}")
+            AppLog.d("Trips", "Ride started at ODO ${d.odoKm} · NexTurn ${AppLog.version}")
             if (prefs.tripPlaces) Places.locate(ctx) { lat, lng -> main.post { recorder.setStartPlace(lat, lng); persist(ctx) } }
         } else if ((recorder.active?.stops?.size ?: 0) > stopsBefore) {
             val s = recorder.active!!.stops.last()
@@ -254,7 +245,7 @@ object TripLog {
             RideTemps.delete(ctx, trip.id)
             return false
         }
-        AppLog.d("Trips", "Ride saved: ${trip.distanceKm} km, top ${trip.topSpeedKmh} km/h · Zuki Nav ${AppLog.version}")
+        AppLog.d("Trips", "Ride saved: ${trip.distanceKm} km, top ${trip.topSpeedKmh} km/h · NexTurn ${AppLog.version}")
         val app = ctx.applicationContext
         TripStore.add(app, trip)
         in.NexTurn.backup.Backup.afterTrip(app)

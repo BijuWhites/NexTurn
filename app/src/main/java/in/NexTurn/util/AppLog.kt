@@ -86,7 +86,7 @@ object AppLog {
         }
         writer.post { prune(d) }
         // The kept days can span an update: this marks where each version took over.
-        d("App", "Zuki Nav $version running")
+        d("App", "NexTurn $version running")
     }
 
     private fun readVersion(ctx: Context): String = try {
@@ -98,7 +98,7 @@ object AppLog {
 
     /** The first line of a shared log: the app, phone and Android it came from. */
     private fun header() =
-        "Zuki Nav $version · ${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE}"
+        "NexTurn $version · ${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE}"
 
     fun snapshot(): List<String> = synchronized(lines) { lines.toList() }
 
@@ -177,7 +177,7 @@ object AppLog {
                 val cleaned = f.readLines().map(LogPrivacy::scrubOld)
                 f.writeText(cleaned.joinToString("") { it + "\n" })
             } catch (e: Exception) {
-                Log.d("ZukiNav", "Could not clean ${f.name}, removing it: $e")
+                Log.d("NexTurn", "Could not clean ${f.name}, removing it: $e")
                 f.delete()
             }
         }

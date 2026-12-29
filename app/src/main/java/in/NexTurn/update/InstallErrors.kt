@@ -1,4 +1,4 @@
-package com.th4rv4.zukinav.update
+package in.NexTurn.update
 
 /** Why Android didn't install an update, and what to do about it, in plain words. */
 object InstallErrors {
@@ -21,7 +21,7 @@ object InstallErrors {
             "VERIFICATION" in m || status == BLOCKED ->
                 "Your phone blocked the install, usually Play Protect. Try again and choose to install anyway if it asks."
             status == ABORTED ->
-                "The update wasn't installed. If your phone asked to allow installs from Zuki Nav, allow it and try again."
+                "The update wasn't installed. If your phone asked to allow installs from NexTurn, allow it and try again."
             status == STORAGE -> "There isn't enough free storage for the update."
             status == INCOMPATIBLE -> "This release doesn't support your phone."
             else -> "Android couldn't install the update." + (message?.takeIf { it.isNotBlank() }?.let { " It said: $it" } ?: "")
@@ -29,5 +29,5 @@ object InstallErrors {
     }
 
     private fun reinstall() =
-        "Save a backup in Settings › Backup & Restore, uninstall Zuki Nav, then install the new version from GitHub. After that, updates work from here."
+        "Save a backup in Settings › Backup & Restore, uninstall NexTurn, then install the new version from GitHub. After that, updates work from here."
 }

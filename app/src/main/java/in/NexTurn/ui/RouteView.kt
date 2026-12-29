@@ -12,16 +12,10 @@ import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
-<<<<<<< HEAD:app/src/main/java/in/NexTurn/ui/RouteView.kt
+import in.NexTurn.motion.RideMotion
 import in.NexTurn.trips.Route
 import in.NexTurn.trips.RoutePoint
 import in.NexTurn.util.Prefs
-=======
-import com.th4rv4.zukinav.motion.RideMotion
-import com.th4rv4.zukinav.trips.Route
-import com.th4rv4.zukinav.trips.RoutePoint
-import com.th4rv4.zukinav.util.Prefs
->>>>>>> d045037d5d5ba95c19544afda61765ad71b633d8:app/src/main/java/com/th4rv4/zukinav/ui/RouteView.kt
 
 /**
  * A ride's route on a plain dark background, Strava style: coloured by

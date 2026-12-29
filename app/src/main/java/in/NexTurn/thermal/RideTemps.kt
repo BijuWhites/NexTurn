@@ -1,7 +1,7 @@
-package com.th4rv4.zukinav.thermal
+package in.NexTurn.thermal
 
 import android.content.Context
-import com.th4rv4.zukinav.util.AppLog
+import in.NexTurn.util.AppLog
 import java.io.File
 
 /**

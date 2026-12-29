@@ -1,4 +1,4 @@
-package com.th4rv4.zukinav.motion
+package in.NexTurn.motion
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -13,11 +13,11 @@ import android.os.Handler
 import android.os.Build
 import android.os.HandlerThread
 import android.os.SystemClock
-import com.th4rv4.zukinav.service.DashService
-import com.th4rv4.zukinav.util.AppLog
-import com.th4rv4.zukinav.util.Clock
-import com.th4rv4.zukinav.util.Places
-import com.th4rv4.zukinav.util.Prefs
+import in.NexTurn.service.DashService
+import in.NexTurn.util.AppLog
+import in.NexTurn.util.Clock
+import in.NexTurn.util.Places
+import in.NexTurn.util.Prefs
 import kotlin.math.abs
 
 /**

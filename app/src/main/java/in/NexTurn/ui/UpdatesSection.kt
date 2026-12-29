@@ -77,7 +77,7 @@ class UpdatesSection(private val host: MainActivity) {
                 card.addView(ui.button("Show The Prompt Again", Ui.Btn.SECONDARY, 44) {
                     val prompt = Updater.prompt
                     if (prompt == null) host.toast("Android is still getting the update ready")
-                    else try { host.startActivity(prompt) } catch (_: Exception) { host.toast("Android didn't show it. Close Zuki Nav and try again.") }
+                    else try { host.startActivity(prompt) } catch (_: Exception) { host.toast("Android didn't show it. Close NexTurn and try again.") }
                 })
             }
             is State.Failed -> {

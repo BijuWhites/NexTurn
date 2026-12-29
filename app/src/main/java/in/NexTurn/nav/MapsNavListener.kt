@@ -9,40 +9,23 @@ import android.os.Looper
 import android.provider.Telephony
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
-<<<<<<< HEAD:app/src/main/java/in/NexTurn/nav/MapsNavListener.kt
 import in.NexTurn.alerts.Alert
 import in.NexTurn.alerts.AlertTracker
 import in.NexTurn.alerts.AutoReply
 import in.NexTurn.alerts.CallFilter
 import in.NexTurn.alerts.ContactNames
 import in.NexTurn.alerts.Notice
+import in.NexTurn.alerts.ParkedAlerts
+import in.NexTurn.alerts.forLog
 import in.NexTurn.ble.ClusterLink
 import in.NexTurn.protocol.ClusterIcon
 import in.NexTurn.protocol.SuzukiFrames
 import in.NexTurn.service.DashService
 import in.NexTurn.util.AppLog
 import in.NexTurn.util.Clock
+import in.NexTurn.util.LogPrivacy
 import in.NexTurn.util.Prefs
 import in.NexTurn.util.SimHooks
-=======
-import com.th4rv4.zukinav.alerts.Alert
-import com.th4rv4.zukinav.alerts.AlertTracker
-import com.th4rv4.zukinav.alerts.AutoReply
-import com.th4rv4.zukinav.alerts.CallFilter
-import com.th4rv4.zukinav.alerts.ContactNames
-import com.th4rv4.zukinav.alerts.Notice
-import com.th4rv4.zukinav.alerts.ParkedAlerts
-import com.th4rv4.zukinav.alerts.forLog
-import com.th4rv4.zukinav.ble.ClusterLink
-import com.th4rv4.zukinav.protocol.ClusterIcon
-import com.th4rv4.zukinav.protocol.SuzukiFrames
-import com.th4rv4.zukinav.service.DashService
-import com.th4rv4.zukinav.util.AppLog
-import com.th4rv4.zukinav.util.Clock
-import com.th4rv4.zukinav.util.LogPrivacy
-import com.th4rv4.zukinav.util.Prefs
-import com.th4rv4.zukinav.util.SimHooks
->>>>>>> d045037d5d5ba95c19544afda61765ad71b633d8:app/src/main/java/com/th4rv4/zukinav/nav/MapsNavListener.kt
 import java.time.LocalTime
 
 /**
