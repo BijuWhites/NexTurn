@@ -138,7 +138,9 @@ Every bike and scooter that works with Suzuki Ride Connect in India:
 | Burgman Street TFT Edition | Scooter | `CS1x` | C |
 | Avenis | Scooter | `BS21`, `BS22` | B |
 
-The upstream project was fully tested on a Gixxer SF 250. If you try another model, please [say how it went](https://github.com/BijuWhites/NexTurn/issues).
+The upstream project was fully tested on a Gixxer SF 250. NexTurn is tested
+on a V-Strom 250 SX. If you try another model, please
+[say how it went](https://github.com/BijuWhites/NexTurn/issues).
 Bikes sold outside India use other connectivity systems and aren't supported.
 
 <details>
