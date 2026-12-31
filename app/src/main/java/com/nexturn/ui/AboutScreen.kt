@@ -41,9 +41,6 @@ class AboutScreen(host: MainActivity) : Screen(host) {
             aboutCard(),
             ui.listCard(
                 linkRow(R.drawable.ic_sec_message, "Join The Support Group", "Help and updates on WhatsApp") { host.openSupportGroup() },
-                linkRow(R.drawable.ic_code, "Source Code", "github.com/${Updater.REPO}", "https://github.com/${Updater.REPO}"),
-                linkRow(R.drawable.ic_globe, "NexTurn", "github.com/BijuWhites/NexTurn", WEBSITE),
-                linkRow(R.drawable.ic_globe, "Original App", "th4rv4.github.io/Zuki_Nav", "https://th4rv4.github.io/Zuki_Nav/"),
                 linkRow(R.drawable.ic_bug, "Report A Bug", "Opens GitHub Issues", "https://github.com/${Updater.REPO}/issues"),
             ),
             supportCard(),
@@ -140,7 +137,6 @@ class AboutScreen(host: MainActivity) : Screen(host) {
 
     private companion object {
         const val UPI_ID = "9895990272@pz"
-        const val WEBSITE = "https://github.com/BijuWhites/NexTurn"
         const val DEVELOPER = "A free, open-source continuation of Zuki Nav, carried forward as NexTurn " +
             "by bijuwhites with extra bikes, extra themes, and quicker fixes."
     }
