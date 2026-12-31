@@ -478,6 +478,7 @@ class Ui(val ctx: Context) {
         val singleLine = labels.size >= 4
         val buttons = labels.map { label ->
             text(label, 13f, Palette.MUTED, Weight.BOLD).apply {
+                val tv = this
                 gravity = Gravity.CENTER
                 setPadding(dp(padDp), dp(7), dp(padDp), dp(7))
                 isClickable = true
@@ -489,16 +490,16 @@ class Ui(val ctx: Context) {
                     // option's width (only the 4+-option switchers reach this),
                     // instead of letting it wrap to a second line.
                     var sized = false
-                    addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
-                        if (sized || v.width <= 0) return@addOnLayoutChangeListener
+                    addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                        if (sized || tv.width <= 0) return@addOnLayoutChangeListener
                         sized = true
-                        val available = v.width - v.paddingLeft - v.paddingRight
+                        val available = tv.width - tv.paddingLeft - tv.paddingRight
                         var size = 13f
-                        while (size > 8f && v.paint.measureText(label) > available) {
+                        while (size > 8f && tv.paint.measureText(label) > available) {
                             size -= 0.5f
-                            v.textSize = size
+                            tv.textSize = size
                         }
-                        v.textSize = size.coerceAtLeast(8f)
+                        tv.textSize = size.coerceAtLeast(8f)
                     }
                 }
             }
