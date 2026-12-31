@@ -34,7 +34,7 @@ object CoachMarks {
             gravity = Gravity.CENTER
             setPadding(ui.dp(8), ui.dp(8), ui.dp(8), ui.dp(8))
         }
-        val step = ui.text("${index + 1} / ${tips.size}", 11f, Palette.MUTED, Ui.Weight.MEDIUM).apply {
+        val step = ui.text("${index + 1} / ${tips.size}", 11f, Palette.TEXT, Ui.Weight.MEDIUM).apply {
             gravity = Gravity.CENTER
         }
         val next = ui.button(if (index == tips.size - 1) "Got It" else "Next", Ui.Btn.PRIMARY, 44) {

@@ -76,6 +76,30 @@ object Variants {
         val TILE: Int?        = null,
         val DIVIDER: Int?     = null,
         val RIPPLE: Int?      = null,
+        /** Light-mode versions of this scheme, applied only in Light mode. */
+        val light: Light?     = null,
+    )
+
+    /**
+     * Light-mode colours for a scheme. Every non-default scheme is designed
+     * for dark/AMOLED (light text on a dark background); in Light mode we
+     * need dark text on light surfaces, otherwise those dark-only text
+     * colours are almost invisible on the base light cards. Nulls keep the
+     * base light value. Contrast-checked against the base light surfaces.
+     */
+    data class Light(
+        val BG: Int?,
+        val SURFACE: Int?,
+        val BORDER: Int?,
+        val NAV_BG: Int?,
+        val TEXT: Int?,
+        val TEXT_SOFT: Int?,
+        val MUTED: Int?,
+        val ACCENT: Int?,
+        val ACCENT_MID: Int?,
+        val ACCENT_END: Int?,
+        val ACCENT_SOFT: Int?,
+        val ACCENT_BG: Int?,
     )
 
     /** Overrides for the default (blue-violet) Dark / Light / AMOLED. */
@@ -100,6 +124,21 @@ object Variants {
         TILE        = 0x18FFFFFF.toInt(),
         DIVIDER     = 0x14FFFFFF.toInt(),
         RIPPLE      = 0x22FFFFFF.toInt(),
+        light = Light(
+            BG           = 0xFFF7F9FC.toInt(),
+            SURFACE      = 0xFFFFFFFF.toInt(),
+            BORDER       = 0xFFDDE3EE.toInt(),
+            NAV_BG       = 0xFFFFFFFF.toInt(),
+            TEXT         = 0xFF101828.toInt(),
+            TEXT_SOFT    = 0xFF333F54.toInt(),
+            MUTED        = 0xFF55627A.toInt(),
+            ACCENT       = 0xFFDC2626.toInt(),
+            ACCENT_MID   = 0xFF0891B2.toInt(),
+            ACCENT_END   = 0xFF00B4D8.toInt(),
+            ACCENT_SOFT  = 0xFFB91C1C.toInt(),
+            ACCENT_BG    = 0x1FDC2626.toInt(),
+
+        ),
     )
 
     private val amberOverrides = Overrides(
@@ -121,6 +160,21 @@ object Variants {
         TILE        = 0x18FFFFFF.toInt(),
         DIVIDER     = 0x14FFFFFF.toInt(),
         RIPPLE      = 0x22FFFFFF.toInt(),
+        light = Light(
+            BG           = 0xFFFAF9F6.toInt(),
+            SURFACE      = 0xFFFFFFFF.toInt(),
+            BORDER       = 0xFFE5E0D8.toInt(),
+            NAV_BG       = 0xFFFFFFFF.toInt(),
+            TEXT         = 0xFF1C1917.toInt(),
+            TEXT_SOFT    = 0xFF4A4640.toInt(),
+            MUTED        = 0xFF6F6A62.toInt(),
+            ACCENT       = 0xFFD97706.toInt(),
+            ACCENT_MID   = 0xFFC2410C.toInt(),
+            ACCENT_END   = 0xFFF59E0B.toInt(),
+            ACCENT_SOFT  = 0xFFB45309.toInt(),
+            ACCENT_BG    = 0x1FD97706.toInt(),
+
+        ),
     )
 
     private val emeraldOverrides = Overrides(
@@ -142,6 +196,21 @@ object Variants {
         TILE        = 0x18FFFFFF.toInt(),
         DIVIDER     = 0x14FFFFFF.toInt(),
         RIPPLE      = 0x22FFFFFF.toInt(),
+        light = Light(
+            BG           = 0xFFF5FBF8.toInt(),
+            SURFACE      = 0xFFFFFFFF.toInt(),
+            BORDER       = 0xFFD9E7E0.toInt(),
+            NAV_BG       = 0xFFFFFFFF.toInt(),
+            TEXT         = 0xFF0B2B22.toInt(),
+            TEXT_SOFT    = 0xFF325147.toInt(),
+            MUTED        = 0xFF4F6E63.toInt(),
+            ACCENT       = 0xFF059669.toInt(),
+            ACCENT_MID   = 0xFF65A30D.toInt(),
+            ACCENT_END   = 0xFF84CC16.toInt(),
+            ACCENT_SOFT  = 0xFF047857.toInt(),
+            ACCENT_BG    = 0x1F059669.toInt(),
+
+        ),
     )
 
     private val cyanOverrides = Overrides(
@@ -163,6 +232,21 @@ object Variants {
         TILE        = 0x14FFFFFF.toInt(),
         DIVIDER     = 0x1AFFFFFF.toInt(),
         RIPPLE      = 0x1AFFFFFF.toInt(),
+        light = Light(
+            BG           = 0xFFF5FBFD.toInt(),
+            SURFACE      = 0xFFFFFFFF.toInt(),
+            BORDER       = 0xFFD9E5EA.toInt(),
+            NAV_BG       = 0xFFFFFFFF.toInt(),
+            TEXT         = 0xFF0C2530.toInt(),
+            TEXT_SOFT    = 0xFF33555F.toInt(),
+            MUTED        = 0xFF4E6C77.toInt(),
+            ACCENT       = 0xFF164E63.toInt(),
+            ACCENT_MID   = 0xFF0891B2.toInt(),
+            ACCENT_END   = 0xFF0E7490.toInt(),
+            ACCENT_SOFT  = 0xFF0E7490.toInt(),
+            ACCENT_BG    = 0x1F164E63.toInt(),
+
+        ),
     )
 
     private val roseOverrides = Overrides(
@@ -184,6 +268,21 @@ object Variants {
         TILE        = 0x18FFFFFF.toInt(),
         DIVIDER     = 0x14FFFFFF.toInt(),
         RIPPLE      = 0x22FFFFFF.toInt(),
+        light = Light(
+            BG           = 0xFFFDF5F9.toInt(),
+            SURFACE      = 0xFFFFFFFF.toInt(),
+            BORDER       = 0xFFEED6E4.toInt(),
+            NAV_BG       = 0xFFFFFFFF.toInt(),
+            TEXT         = 0xFF2D0A1F.toInt(),
+            TEXT_SOFT    = 0xFF55303F.toInt(),
+            MUTED        = 0xFF7A4A5C.toInt(),
+            ACCENT       = 0xFFE11D48.toInt(),
+            ACCENT_MID   = 0xFF7E22CE.toInt(),
+            ACCENT_END   = 0xFFDB2777.toInt(),
+            ACCENT_SOFT  = 0xFFBE123C.toInt(),
+            ACCENT_BG    = 0x1FE11D48.toInt(),
+
+        ),
     )
 
     fun overrides(key: String): Overrides = when (key) {
@@ -212,7 +311,9 @@ object Accents {
 
     /** The Original scheme's accent triple: start, middle, end. Light gets deeper colours. */
     fun originalTriple(light: Boolean): IntArray = if (light) {
-        intArrayOf(0xFF2D4BE0.toInt(), 0xFF8B35D6.toInt(), 0xFFD6337F.toInt())
+        // The end of the button gradient is deepened in Light so white button
+        // text keeps its contrast across the whole gradient.
+        intArrayOf(0xFF2D4BE0.toInt(), 0xFF8B35D6.toInt(), 0xFFC42B6A.toInt())
     } else {
         intArrayOf(0xFF3B5BFF.toInt(), 0xFFA855F7.toInt(), 0xFFEC4899.toInt())
     }
@@ -220,6 +321,10 @@ object Accents {
     /** Start, middle, end accent colours for [key] in the given mode. */
     fun triple(key: String, light: Boolean): IntArray {
         val o = Variants.overrides(key)
+        val l = o.light
+        if (light && l != null && l.ACCENT != null && l.ACCENT_MID != null && l.ACCENT_END != null) {
+            return intArrayOf(l.ACCENT, l.ACCENT_MID, l.ACCENT_END)
+        }
         if (o.ACCENT != null && o.ACCENT_MID != null && o.ACCENT_END != null) {
             return intArrayOf(o.ACCENT, o.ACCENT_MID, o.ACCENT_END)
         }
@@ -241,6 +346,28 @@ object Accents {
     fun luminance(color: Int): Double {
         fun lin(v: Int): Double { val s = v / 255.0; return if (s <= 0.03928) s / 12.92 else Math.pow((s + 0.055) / 1.055, 2.4) }
         return 0.2126 * lin(Color.red(color)) + 0.7152 * lin(Color.green(color)) + 0.0722 * lin(Color.blue(color))
+    }
+
+    /**
+     * Button/segment text colour: white by default (the long-standing look),
+     * falling back to near-black when white drops below WCAG AA (3:1) anywhere
+     * along the start->end button gradient — the end of the gradient is often
+     * much lighter, so checking only the start colour gets it wrong.
+     */
+    fun onAccentText(start: Int, end: Int): Int {
+        fun ratio(bg: Int, fg: Int): Double {
+            val a = luminance(bg); val b = luminance(fg)
+            val (hi, lo) = if (a >= b) Pair(a, b) else Pair(b, a)
+            return (hi + 0.05) / (lo + 0.05)
+        }
+        fun worst(fg: Int): Double {
+            var w = Double.MAX_VALUE
+            for (i in 0..10) w = minOf(w, ratio(blend(start, end, i / 10f), fg))
+            return w
+        }
+        val white = worst(Color.WHITE)
+        val ink = worst(0xFF101010.toInt())
+        return if (white < 3.0 && ink >= white) 0xFF101010.toInt() else Color.WHITE
     }
 }
 

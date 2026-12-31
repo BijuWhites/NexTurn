@@ -107,8 +107,8 @@ object Palette {
         ACCENT = a[0]
         ACCENT_MID = a[1]
         ACCENT_END = a[2]
-        ON_ACCENT = if (Accents.luminance(ACCENT) > 0.42) 0xFF101010.toInt() else Color.WHITE
-        BUTTON_END = Accents.blend(ACCENT, ACCENT_END, 0.45f)
+        // ON_ACCENT and BUTTON_END are recomputed at the end of apply() once
+        // a scheme's overrides have had their say.
         ACCENT_SOFT = if (light) a[0] else a[1]
         ACCENT_BG = Accents.withAlpha(ACCENT, if (light) 0x1F else 0x2E)
         ACCENT_GLOW = if (light) 0 else Accents.withAlpha(ACCENT_MID, 0x8C)
@@ -124,12 +124,21 @@ object Palette {
         v.ACCENT_BG?.let { ACCENT_BG = it }; v.ACCENT_GLOW?.let { ACCENT_GLOW = it }
         v.BG_GLOW_1?.let { BG_GLOW_1 = it }; v.BG_GLOW_2?.let { BG_GLOW_2 = it }
         v.TILE?.let { TILE = it }; v.DIVIDER?.let { DIVIDER = it }; v.RIPPLE?.let { RIPPLE = it }
-        // The scheme may have replaced ACCENT/ACCENT_END after the base values
-        // were derived: recompute the button gradient and on-accent text.
-        if (v.ACCENT != null || v.ACCENT_END != null) {
-            BUTTON_END = Accents.blend(ACCENT, ACCENT_END, 0.45f)
-            ON_ACCENT = if (Accents.luminance(ACCENT) > 0.42) 0xFF101010.toInt() else Color.WHITE
+        // The scheme's light-mode block (dark text on light surfaces) applies
+        // only in Light mode; Dark and AMOLED keep the base dark palette.
+        if (light) {
+            val l = v.light
+            l?.BG?.let { BG = it }; l?.SURFACE?.let { SURFACE = it }; l?.BORDER?.let { BORDER = it }
+            l?.NAV_BG?.let { NAV_BG = it }; l?.TEXT?.let { TEXT = it }; l?.TEXT_SOFT?.let { TEXT_SOFT = it }
+            l?.MUTED?.let { MUTED = it }; l?.ACCENT?.let { ACCENT = it }; l?.ACCENT_MID?.let { ACCENT_MID = it }
+            l?.ACCENT_END?.let { ACCENT_END = it }; l?.ACCENT_SOFT?.let { ACCENT_SOFT = it }
+            l?.ACCENT_BG?.let { ACCENT_BG = it }
         }
+        // Recompute the derived accent values from the *final* ACCENT /
+        // ACCENT_END: the button gradient, and the button text colour, chosen
+        // against the worst part of the whole gradient.
+        BUTTON_END = Accents.blend(ACCENT, ACCENT_END, 0.45f)
+        ON_ACCENT = Accents.onAccentText(ACCENT, ACCENT_END)
     }
 
     /** Older callers: Dark or Light with the initial scheme. */
@@ -463,6 +472,10 @@ class Ui(val ctx: Context) {
             background = rounded(Palette.INSET, 12, Palette.INPUT_BORDER)
             setPadding(dp(4), dp(4), dp(4), dp(4))
         }
+        // Many short options (e.g. Thermals / Fuel / Motion / Service) must
+        // stay on one line: let the text auto-shrink within the option's width
+        // instead of wrapping to a second line.
+        val singleLine = labels.size >= 4
         val buttons = labels.map { label ->
             text(label, 13f, Palette.MUTED, Weight.BOLD).apply {
                 gravity = Gravity.CENTER
@@ -470,6 +483,14 @@ class Ui(val ctx: Context) {
                 isClickable = true
                 isFocusable = true
                 contentDescription = label
+                if (singleLine) {
+                    isSingleLine = true
+                    // Auto-size works in pixels, so convert the 8-13sp range with scaledDensity.
+                    val sp = ctx.resources.displayMetrics.scaledDensity
+                    setAutoSizeTextType(TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM)
+                    setAutoSizeMinTextSize(8 * sp)
+                    setAutoSizeMaxTextSize(13 * sp)
+                }
             }
         }
         fun paint(sel: Int) {
