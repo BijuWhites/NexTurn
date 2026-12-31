@@ -1,6 +1,7 @@
 package com.nexturn.ui
 
 import android.content.Context
+import android.provider.Settings
 
 /**
  * Whether the rider currently wants motion. False when Reduce Motion is on in
@@ -13,6 +14,11 @@ object Anim {
     fun on(ctx: Context): Boolean {
         if (com.nexturn.util.Prefs(ctx).reduceMotion) return false
         // 0 is "animations off" from the system's Display & Animation settings.
-        return ctx.resources.configuration.animatorDurationScale > 0f
+        val scale = try {
+            Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATION_SCALE, 1f)
+        } catch (e: Exception) {
+            1f
+        }
+        return scale > 0f
     }
 }

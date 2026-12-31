@@ -1,6 +1,6 @@
 package com.nexturn.ui
 
-import android.animation.DecelerateInterpolator
+import android.view.animation.DecelerateInterpolator
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.BlurMaskFilter
@@ -165,7 +165,7 @@ class SpeedGaugeView(private val ctx: Context) : View(ctx) {
             shown = target; invalidate()
             return
         }
-        if (ms == 450) {
+        if (ms == 450L) {
             // Speed: ~180 ms spring — a touch of overshoot, then it settles on the mark.
             animator = ValueAnimator.ofFloat(shown, target).apply {
                 duration = 180

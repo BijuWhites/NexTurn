@@ -448,7 +448,7 @@ class MainActivity : Activity() {
                 addView(dot, LinearLayout.LayoutParams(ui.dp(4), ui.dp(4)).apply { topMargin = ui.dp(2) })
                 addView(ui.icon(tab.icon, 24, Palette.MUTED), LinearLayout.LayoutParams(ui.dp(24), ui.dp(24)).apply { topMargin = ui.dp(2) })
                 addView(ui.text(tab.label, 11f, Palette.MUTED, Ui.Weight.MEDIUM).apply { gravity = Gravity.CENTER })
-                setOnClickListener { ui.haptic(item); showTab(tab) }
+                setOnClickListener { v -> ui.haptic(v); showTab(tab) }
             }
             tabBar.addView(item, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             tabViews += tab to item

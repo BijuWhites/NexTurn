@@ -326,13 +326,14 @@ object SuzukiFrames {
         count: Int,
         whatsapp: Boolean = false,
         mode: Checksum = Checksum.SUM,
+        app: Char = if (whatsapp) 'W' else 'N',
     ): ByteArray {
         val f = newFrame('5')
         f[2] = FF
         f[3] = 'Y'.code.toByte()
         f[4] = count.coerceIn(0, 255).toByte()
         f.putAscii(5, asciiOnly(sender.replace("+", "")).take(20))
-        f[25] = (if (whatsapp) 'W' else 'N').code.toByte()
+        f[25] = app.code.toByte()
         f[26] = FF
         f[27] = FF
         return seal(f, mode)
