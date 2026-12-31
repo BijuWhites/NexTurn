@@ -1374,7 +1374,7 @@ class DashService : Service(), ClusterLink.Listener {
         }
 
         /**
-         * Shows a call or a message from "Zuki Test", sent the way a real one
+         * Shows a call or a message from "NexTurn Test", sent the way a real one
          * is. The call ends after 8 s. False unless the dash is connected.
          */
         fun testStatus(iconId: Int, code: Char): Boolean {
