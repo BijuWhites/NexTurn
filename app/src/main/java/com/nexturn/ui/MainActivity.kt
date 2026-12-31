@@ -837,6 +837,9 @@ class MainActivity : Activity() {
     }
 
     fun openListenerSettings() {
+        // Deep-link to the app's own notification-access page; on Android 13+ that is where the
+        // "Allow notification access" toggle lives (enabled once ACCESS_NOTIFICATIONS is
+        // declared in the manifest). Falls back to the classic listener-settings list.
         val detail = Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(
             Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
             ComponentName(this, MapsNavListener::class.java).flattenToString(),
