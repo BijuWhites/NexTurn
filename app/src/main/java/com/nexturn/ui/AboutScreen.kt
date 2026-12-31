@@ -139,10 +139,9 @@ class AboutScreen(host: MainActivity) : Screen(host) {
 
 
     private companion object {
-        const val UPI_ID = "atharvaagnihotri@upi"
+        const val UPI_ID = "9895990272@pz"
         const val WEBSITE = "https://github.com/BijuWhites/NexTurn"
-        const val DEVELOPER = "Made by Atharva (th4rv4), a 21-year-old Android developer with a passion for riding, " +
-            "currently rocking his Gixxer SF 250. He built Zuki Nav to get Google Maps directions on his own " +
-            "Ride Connect dash, and kept adding what he wanted on every ride since."
+        const val DEVELOPER = "A free, open-source continuation of Zuki Nav, carried forward as NexTurn " +
+            "by bijuwhites with extra bikes, extra themes, and quicker fixes."
     }
 }
