@@ -684,6 +684,9 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
                     val key = Variants.allKeys().getOrNull(i) ?: Variants.INITIAL
                     host.setVariantChoice(key)
                 },
+                // The chosen scheme's BG / SURFACE / ACCENT as three dots, so picking a
+                // theme is visual, not guesswork. The page rebuilds on setVariantChoice.
+                themeSwatches(),
                 ui.switchRow("Reduce Motion", "Turn off the gauge, tab and transition animations (the system's own setting does this too)", prefs.reduceMotion) {
                     prefs.reduceMotion = it
                 },
@@ -694,6 +697,26 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
             ),
         ),
     )
+
+    /** Three dots (BG / SURFACE / ACCENT) plus the scheme name, for the chosen theme. */
+    private fun themeSwatches(): View {
+        val dots = LinearLayout(ui.ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            listOf(Palette.BG, Palette.SURFACE, Palette.ACCENT).forEachIndexed { i, c ->
+                addView(View(ui.ctx).apply {
+                    background = ui.rounded(c, 14, Palette.BORDER)
+                    val lp = LinearLayout.LayoutParams(ui.dp(28), ui.dp(28))
+                    lp.marginStart = if (i == 0) 0 else ui.dp(8)
+                    layoutParams = lp
+                })
+            }
+        }
+        val cap = ui.text(Variants.name(prefs.variant), 12f, Palette.MUTED, Ui.Weight.MEDIUM).apply {
+            gravity = Gravity.CENTER
+        }
+        return ui.vstack(4, dots, cap)
+    }
 
     private fun updatesPage(): SettingsPage {
         val updates = UpdatesSection(host)

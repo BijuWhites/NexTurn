@@ -485,10 +485,10 @@ class Ui(val ctx: Context) {
                 contentDescription = label
                 if (singleLine) {
                     isSingleLine = true
-                    // Auto-size works in pixels, so convert the 8-13sp range with scaledDensity.
+                    // Auto-size works in pixels, so convert the 10-13sp range with scaledDensity.
                     val sp = ctx.resources.displayMetrics.scaledDensity
                     setAutoSizeTextType(TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM)
-                    setAutoSizeMinTextSize(8 * sp)
+                    setAutoSizeMinTextSize(10 * sp)
                     setAutoSizeMaxTextSize(13 * sp)
                 }
             }

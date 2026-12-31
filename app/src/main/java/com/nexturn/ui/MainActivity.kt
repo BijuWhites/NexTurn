@@ -626,7 +626,7 @@ class MainActivity : Activity() {
     fun bikeHeader(section: Int): View {
         val sections = listOf(BIKE_THERMALS to "Thermals", BIKE_FUEL to "Fuel", BIKE_MOTION to "Motion", BIKE_SERVICE to "Service")
             .filter { it.first != BIKE_THERMALS || hasEngineTemp }
-        val switcher = ui.segmented(sections.map { it.second }, sections.indexOfFirst { it.first == section }, fill = true, stay = false) { i ->
+        val switcher = ui.segmented(sections.map { it.second }, sections.indexOfFirst { it.first == section }, padDp = 10, fill = true, stay = false) { i ->
             if (sections[i].first != bikeSection) showBikeSection(sections[i].first)
         }
         return ui.vstack(

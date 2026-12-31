@@ -41,7 +41,15 @@ object CoachMarks {
             d.dismiss()
             showTip(host, tips, index + 1)
         }
-        val card = ui.card(text, step, next, gapDp = 10, padDp = 20, radiusDp = 20)
+        val skip = ui.text("Skip", 13f, Palette.MUTED, Ui.Weight.MEDIUM).apply {
+            gravity = Gravity.CENTER
+            setPadding(ui.dp(10), ui.dp(4), ui.dp(10), ui.dp(4))
+            isClickable = true
+            isFocusable = true
+            contentDescription = "Skip tips"
+        }
+        skip.setOnClickListener { d.dismiss() }
+        val card = ui.card(text, step, next, skip, gapDp = 10, padDp = 20, radiusDp = 20)
         card.background = ui.rounded(Palette.SHEET, 20, Palette.BORDER)
         d.setContentView(card)
         d.window?.apply {
