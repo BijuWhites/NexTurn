@@ -4,7 +4,8 @@ package in.NexTurn.util
  * Keeps people and places out of the log while leaving what debugging needs.
  *
  * The log can be shared (Settings › Troubleshooting › Share Log), so it never
- * holds who called or messaged, what they wrote, or where the rider went.
+ * holds who called or messaged, what they wrote, where the rider went, or
+ * which bike it is.
  * Google Maps text keeps its shape: numbers, units and the direction words
  * stay, road and place names become ▪.
  */
@@ -41,6 +42,10 @@ object LogPrivacy {
         }
     }
 
+    /** The dash's Bluetooth name without the part that is this bike's own: "SBM21…" still tells the model. */
+    fun bikeName(name: String?): String = if (name == null) "?" else if (name.length > 5) name.take(5) + "…" else name
+
+    private val BIKE = Regex("""(Connecting to )(\S+) \((?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}\)""")
     private val PERSON = Regex("""\b(caller|sender)=[^,)]*""")
     private val QUOTED = Regex("\"[^\"]*\"")
     private val EXTRA_VALUE = Regex("""(android\.[A-Za-z]+)=([^;]*)""")
@@ -60,6 +65,7 @@ object LogPrivacy {
         "[Maps] title=" in line -> line.replace(QUOTED) { "\"${maskWords(it.value.trim('"'))}\"" }
         "[Dash] ->" in line -> line.replace(ALERT_HEX) { "-> $HIDDEN (${it.groupValues[1]})" }
             .replace(HELLO_HEX) { "-> hello (${it.groupValues[1]})" }
+        "[BLE] Connecting to" in line -> line.replace(BIKE) { it.groupValues[1] + bikeName(it.groupValues[2]) }
         "[Parking]" in line -> line.replace(PARKED_NEAR) { it.groupValues[1] }
         else -> line
     }

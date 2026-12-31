@@ -7,6 +7,7 @@ import android.os.Looper
 import in.NexTurn.protocol.ClusterModels
 import in.NexTurn.util.AppLog
 import in.NexTurn.util.Prefs
+import in.NexTurn.util.SafeFile
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -57,9 +58,11 @@ object FuelStore {
         val found: Refill?
         synchronized(lock) {
             before = load(ctx)
-            val (next, r) = FuelBook.onReading(before, odoKm, bars, System.currentTimeMillis())
+            val (read, r) = FuelBook.onReading(before, odoKm, bars, System.currentTimeMillis())
+            val next = if (r == null) read else read.copy(refills = FuelBook.joinSame(read.refills))
             after = next
-            found = r
+            // Already added by hand at the pump: nothing left to ask.
+            found = r?.takeIf { new -> next.refills.any { it.id == new.id && !it.answered } }
             cache = next
             // Written only when something worth keeping changed, not every 5 s.
             if (next.copy(pendingBars = null, pendingCount = 0) != before.copy(pendingBars = null, pendingCount = 0)) write(ctx, next)
@@ -76,7 +79,7 @@ object FuelStore {
     /** Saves what the rider typed for a refill (or a new refill added by hand). */
     fun save(ctx: Context, refill: Refill) = change(ctx) { s ->
         val list = s.refills.filter { it.id != refill.id } + refill
-        s.copy(refills = list.sortedByDescending { it.at })
+        s.copy(refills = FuelBook.joinSame(list.sortedByDescending { it.at }))
     }
 
     fun delete(ctx: Context, id: Long) = change(ctx) { s -> s.copy(refills = s.refills.filter { it.id != id }) }
@@ -104,23 +107,14 @@ object FuelStore {
 
     private fun load(ctx: Context): FuelState {
         cache?.let { return it }
-        var s = FuelState()
-        try {
-            val f = file(ctx)
-            if (f.exists()) s = fromJson(JSONObject(f.readText()))
-        } catch (e: Exception) {
-            AppLog.d("Fuel", "Could not read fuel data: $e")
-        }
+        val s = SafeFile.read(file(ctx), { AppLog.d("Fuel", it) }) { fromJson(JSONObject(it)) } ?: FuelState()
         cache = s
         return s
     }
 
     private fun write(ctx: Context, s: FuelState) {
         try {
-            val f = file(ctx)
-            val tmp = File(f.parentFile, f.name + ".tmp")
-            tmp.writeText(toJson(s).toString())
-            tmp.renameTo(f)
+            SafeFile.write(file(ctx), toJson(s).toString())
         } catch (e: Exception) {
             AppLog.d("Fuel", "Could not save fuel data: $e")
         }
@@ -177,7 +171,7 @@ object FuelStore {
             }
         }
         return FuelState(
-            refills = refills.sortedByDescending { it.at },
+            refills = FuelBook.joinSame(refills.sortedByDescending { it.at }),
             bars = bars,
             gaugeBars = optInt("gauge"),
             lastOdoKm = optInt("odo"),

@@ -16,6 +16,10 @@ data class BikeData(
     /** Engine temperature in whole °C, from byte 25; null when the dash sends no reading. */
     val engineTempC: Int? = null,
 ) {
+    /** The reading without an engine temperature on models that have none; on others 0 °C is just a cold morning. */
+    fun on(model: ClusterModel): BikeData =
+        if (!model.hasEngineTemp) copy(engineTempC = null) else this
+
     /** For saving the last reading: "odo;tripA;tripB;fuel;battery;engine" (speed is not kept). */
     fun encode(): String =
         listOf(odoKm, tripAKm, tripBKm, fuelBars ?: "", batteryPercent ?: "", engineTempC ?: "").joinToString(";")

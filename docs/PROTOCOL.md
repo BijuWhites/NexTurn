@@ -59,6 +59,10 @@ use `255 - sum` instead (`SuzukiApplication.a()`, flag `k0.g` set in
 [25..27] 0xFF
 ```
 
+With `0x00` in bytes 4 to 8 a Gixxer SF 250 leaves the digits of the distance
+empty and shows only the "M". Zuki Nav sends that when Google Maps gives no
+distance. `0xFF` shows four odd characters, and spaces show `*`.
+
 If the status is anything other than `1`, `3` or `5`, byte 2 is replaced with
 46. Sent every 200 ms while navigating (`y1.run()` default case). On exit the
 frame goes out 10 times with byte 24 = `'0'`.
@@ -76,9 +80,10 @@ handling:
 ### `'3'` status
 
 ```
-[2..3]   "1N"
+[2]      phone battery in quarters, '0'..'3'
+[3]      'Y' while the phone charges, else 'N'
 [4..6]   speed-alert limit "080", or FF FF FF when off
-[7]      signal bars '1'..'3', or 0x00
+[7]      signal, '0'..'3' ('3' lights all four bars), or 0x00 for none
 [8..13]  clock "hhmmss", 12-hour
 [14]     'Y' = clear SMS indicator, else 'N'
 [15]     'Y' = clear missed-call indicator, else 'N'
@@ -93,10 +98,15 @@ That is the B-series layout. The A-series layout matches it up to byte 15,
 except that byte 7 is always an ASCII digit. Bytes 16..27 are all 0xFF and
 the checksum is inverted.
 
-For C-series clusters the Suzuki app first does
-`Integer.parseInt(f0.H.substring(2), 16)`, but nothing ever sets `f0.H`. The
-exception is caught and an all-zero 30-byte frame goes out instead. Suzuki
-Nav sends no status frame to them.
+The C-series (TFT) layout is the B-series one with one change: byte 2 is
+the phone's battery percentage as one raw byte (`0x5D` = 93 %). `z.onReceive()` keeps the
+percentage in `f0.H` as `"0x5D"`, and `b0.run()` parses it back. The dash shows
+it in its top bar with the signal bars and the clock. The Suzuki app sends its
+status frame every second while connected, right after the first hello.
+
+Tried on a Gixxer SF 250: `'0'` to `'3'` light one to four signal bars, and
+`0x00` still shows one. For the battery, `'0'` to `'3'` light one to four
+segments.
 
 ### `'6'` hello
 
@@ -223,9 +233,9 @@ From `DeviceListingScanActivity.i()`. "Name" is the BLE name from character 1.
 
 | Name | Model | Family | Checksum | Status layout |
 |---|---|---|---|---|
-| `CE…` | e-ACCESS | C | sum | none (see above) |
-| `CS0…` | Access TFT Edition | C | sum | none |
-| `CS1…` | Burgman Street TFT Edition | C | sum | none |
+| `CE…` | e-ACCESS | C | sum | C |
+| `CS0…` | Access TFT Edition | C | sum | C |
+| `CS1…` | Burgman Street TFT Edition | C | sum | C |
 | `BS4…` | Access | B | sum | B |
 | `AS21` | Access | A | 255 − sum | A |
 | `AS01`, `AS02` | Access 125 | A | 255 − sum | A |
@@ -263,8 +273,8 @@ Cluster `SBM21`:
   Icons 47 to 64 are not drawn, including the right-hand-traffic
   roundabouts (47–52).
 - Switching the ignition off ends the link with status 19.
-- Nav status (byte 23) each shows its own text on the bottom line, tested
-  with the Dash Test Protocol Test: `0` SEARCHING NETWORK, `2` RE-ROUTING,
+- Nav status (byte 23) each shows its own text on the bottom line, as
+  tried on a Gixxer SF 250: `0` SEARCHING NETWORK, `2` RE-ROUTING,
   `3` VIA POINT, `4` SEARCHING GPS SIGNAL, `5` DESTINATION REACHED, `6`
   SEARCHING INTERNET. `2`, `4` and `6` swap the turn arrow for the "!"
   placeholder; `3` and `5` keep the arrow.

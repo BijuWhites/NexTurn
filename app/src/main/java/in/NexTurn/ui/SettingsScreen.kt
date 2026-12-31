@@ -7,10 +7,10 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import in.NexTurn.R
 import in.NexTurn.alerts.ParkedAlerts
+import in.NexTurn.protocol.ClusterModels
+import in.NexTurn.ble.ClusterLink
 import in.NexTurn.nav.MapsIconTemplates
 import in.NexTurn.nav.NavRepository
-import in.NexTurn.ble.ClusterLink
-import in.NexTurn.protocol.ClusterModels
 import in.NexTurn.service.DashService
 import in.NexTurn.util.Prefs
 
@@ -45,6 +45,52 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
         addView(ui.text("›", 20f, Palette.WARN))
         setOnClickListener { host.showSettingsPage(PAGE_CHECKLIST) }
         visibility = View.GONE
+    }
+
+    /** Invites riders to the support group, until they open it or tap ×. */
+    private val supportCard: View = LinearLayout(ui.ctx).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        background = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+            intArrayOf(Accents.withAlpha(Palette.ACCENT, 0x24), Accents.withAlpha(Palette.ACCENT_END, 0x24)),
+        ).apply {
+            cornerRadius = ui.dp(20).toFloat()
+            setStroke(ui.dp(1), Accents.withAlpha(Palette.ACCENT_END, 0x45))
+        }
+        setPadding(ui.dp(16), ui.dp(12), ui.dp(4), ui.dp(12))
+        isClickable = true
+        isFocusable = true
+        addView(icon(R.drawable.ic_sec_message), iconParams())
+        addView(
+            ui.vstack(
+                2,
+                ui.text("Join The Support Group", 15f, Palette.TEXT, Ui.Weight.MEDIUM),
+                ui.text("Got a problem, or it works on your bike? Tell us on Telegram", 12f, Palette.MUTED),
+            ),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+        )
+        addView(
+            ui.text("×", 20f, Palette.MUTED).apply {
+                gravity = Gravity.CENTER
+                isClickable = true
+                isFocusable = true
+                contentDescription = "Hide"
+                setOnClickListener {
+                    prefs.supportCardDone = true
+                    showSupportCard()
+                }
+            },
+            LinearLayout.LayoutParams(ui.dp(44), ui.dp(44)),
+        )
+        setOnClickListener {
+            host.openSupportGroup()
+            showSupportCard()
+        }
+    }
+
+    private fun showSupportCard() {
+        supportCard.visibility = if (prefs.supportCardDone) View.GONE else View.VISIBLE
     }
 
     /** Search: while something is typed, results replace the menu. */
@@ -98,6 +144,7 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
             noResults,
             riderCard,
             setupBanner,
+            supportCard,
             ui.listCard(
                 // The bike and staying connected to it, then what reaches the dash.
                 menuRow(PAGE_DASH, R.drawable.ic_sec_gauge, "Dash"),
@@ -136,6 +183,7 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
     /** Shows the settings matching [query] in place of the menu. */
     private fun search(query: String) {
         val found = SettingsIndex.search(query)
+            .filter { host.hasEngineTemp || it.target != SettingsIndex.Target.Bike(MainActivity.BIKE_THERMALS) }
         val active = query.isNotBlank()
         if (active != searching) {
             searching = active
@@ -190,6 +238,7 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
     override fun onShow() {
         if (searching) return
         if (wakeRow != null) showWake()
+        showSupportCard()
         avatar.show(prefs.avatar, prefs.riderName)
         riderName.text = prefs.riderName.ifBlank { "Rider" }
         val bike = prefs.clusterName
@@ -208,7 +257,7 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
             themeName(prefs.theme) + " · " + Variants.name(prefs.variant)
         summaries[PAGE_UPDATES]?.text = "Installed v${host.versionName()}"
         summaries[PAGE_BACKUP]?.text = if (prefs.backupLastAt > 0) "Last backup " + whenText(prefs.backupLastAt) else "No backup yet"
-        summaries[PAGE_TROUBLESHOOTING]?.text = "Dash Test, arrows, logs"
+        summaries[PAGE_TROUBLESHOOTING]?.text = "Dash Test, logs"
         summaries[PAGE_FAKE_ALERTS]?.text = "Calls and messages, without anyone calling"
         val items = SetupChecklist.items(host) {}
         val problems = items.filter { it.needed && !it.ok }
@@ -400,7 +449,11 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
                             prefs.speedAlertKmh = it.toIntOrNull()?.coerceIn(0, 999) ?: 0
                             DashService.instance?.wake()
                         }),
+                    ui.row("Traffic Side", "Decides roundabout and U-turn icons",
+                        ui.segmented("Left", "Right", if (prefs.leftHandTraffic) 0 else 1) { prefs.leftHandTraffic = it == 0 }),
                 ),
+                ui.text("Right-hand traffic uses roundabout icons 47 and up, which some dashes (e.g. Gixxer SF 250) leave blank.", 12f, Palette.WARN)
+                    .apply { setPadding(ui.dp(4), 0, ui.dp(4), 0) },
                 ui.sectionHeader(R.drawable.ic_sec_wave, "Welcome"),
                 ui.listCard(
                     ui.switchRow("Startup Animation", "Spins the arrow on the dash after Welcome. Skipped during a route.", prefs.startupAnimation) {
@@ -755,7 +808,7 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
                 reload.post { reloadValue?.text = "$n Loaded" }
             }.start()
         }
-        val dashTest = ui.row("Dash Test", "Check turn icons and text on your dash", ui.text("›", 20f, Palette.MUTED)).apply {
+        val dashTest = ui.row("Dash Test", "Check arrows, text, calls and codes on your dash", ui.text("›", 20f, Palette.MUTED)).apply {
             isClickable = true
             isFocusable = true
             background = android.graphics.drawable.RippleDrawable(
@@ -775,8 +828,16 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
                     ui.navRow("View Log") { host.showLogDialog() },
                     ui.navRow("Share Log") { host.shareLog() },
                 ),
-                ui.text("Right-hand traffic uses roundabout icons 47 and up, which some dashes (e.g. Gixxer SF 250) leave blank.", 12f, Palette.WARN)
-                    .apply { setPadding(ui.dp(4), 0, ui.dp(4), 0) },
+                ui.listCard(
+                    ui.row("Join The Support Group", "Ask for help on Telegram, with your log", ui.text("↗", 16f, Palette.MUTED)).apply {
+                        isClickable = true
+                        isFocusable = true
+                        background = android.graphics.drawable.RippleDrawable(
+                            android.content.res.ColorStateList.valueOf(Palette.RIPPLE), null, ui.rounded(android.graphics.Color.WHITE, 8),
+                        )
+                        setOnClickListener { host.openSupportGroup() }
+                    },
+                ),
             ),
             showHook = {
                 val nav = NavRepository.current

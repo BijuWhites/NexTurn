@@ -7,6 +7,15 @@ import android.widget.LinearLayout
 import in.NexTurn.R
 import in.NexTurn.update.Updater
 
+/** The riders' support group on Telegram. */
+private const val SUPPORT_GROUP_URL = "https://t.me/Zuki_Nav_Chat"
+
+/** Opens the group. From then on, Settings doesn't suggest joining it. */
+internal fun MainActivity.openSupportGroup() {
+    prefs.supportCardDone = true
+    openUrl(SUPPORT_GROUP_URL)
+}
+
 /** About NexTurn and its developer, links to the project, and Support The Developer. */
 class AboutScreen(host: MainActivity) : Screen(host) {
 
@@ -31,6 +40,7 @@ class AboutScreen(host: MainActivity) : Screen(host) {
             header,
             aboutCard(),
             ui.listCard(
+                linkRow(R.drawable.ic_sec_message, "Join The Support Group", "Help and updates on Telegram") { host.openSupportGroup() },
                 linkRow(R.drawable.ic_code, "Source Code", "github.com/${Updater.REPO}", "https://github.com/${Updater.REPO}"),
                 linkRow(R.drawable.ic_globe, "NexTurn", "github.com/BijuWhites/NexTurn", WEBSITE),
                 linkRow(R.drawable.ic_globe, "Original App", "th4rv4.github.io/Zuki_Nav", "https://th4rv4.github.io/Zuki_Nav/"),
@@ -71,6 +81,9 @@ class AboutScreen(host: MainActivity) : Screen(host) {
     }
 
     private fun linkRow(icon: Int, title: String, subtitle: String, url: String): LinearLayout =
+        linkRow(icon, title, subtitle) { host.openUrl(url) }
+
+    private fun linkRow(icon: Int, title: String, subtitle: String, onClick: () -> Unit): LinearLayout =
         ui.row(
             title, subtitle,
             trailing = ui.text("↗", 16f, Palette.MUTED),
@@ -81,7 +94,7 @@ class AboutScreen(host: MainActivity) : Screen(host) {
             background = android.graphics.drawable.RippleDrawable(
                 android.content.res.ColorStateList.valueOf(Palette.RIPPLE), null, ui.rounded(android.graphics.Color.WHITE, 8),
             )
-            setOnClickListener { host.openUrl(url) }
+            setOnClickListener { onClick() }
         }
 
     private fun supportCard(): LinearLayout {

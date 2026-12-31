@@ -8,6 +8,7 @@ import in.NexTurn.motion.MotionRawStore
 import in.NexTurn.motion.MotionStore
 import in.NexTurn.thermal.RideTemps
 import in.NexTurn.util.AppLog
+import in.NexTurn.util.SafeFile
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -40,6 +41,8 @@ object TripStore {
             .atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
         var recent = 0
         list.removeAll { !it.starred && ++recent > MAX_RECENT && it.start < yearStart }
+        // The rides couldn't be read: their routes and readings may still be of use.
+        if (SafeFile.wasLost(file(ctx))) return@change
         RouteStore.prune(ctx, list.map { it.id }.toSet(), RouteRecorder.recordingId)
         RideTemps.prune(ctx, list.map { it.id }.toSet())
         MotionStore.prune(ctx, list.map { it.id }.toSet(), MotionRecorder.recordingId)
@@ -97,17 +100,11 @@ object TripStore {
 
     private fun load(ctx: Context): MutableList<Trip> {
         cache?.let { return it }
-        val list = ArrayList<Trip>()
-        try {
-            val f = file(ctx)
-            if (f.exists()) {
-                val arr = JSONArray(f.readText())
-                // Tidied as they load, so rides saved earlier read the same way.
-                for (i in 0 until arr.length()) fromJson(arr.getJSONObject(i))?.let { list += it.tidy() }
-            }
-        } catch (e: Exception) {
-            AppLog.d("Trips", "Could not read saved trips: $e")
-        }
+        val list = SafeFile.read(file(ctx), { AppLog.d("Trips", it) }) { text ->
+            val arr = JSONArray(text)
+            // Tidied as they load, so rides saved earlier read the same way.
+            (0 until arr.length()).mapNotNullTo(ArrayList<Trip>()) { i -> fromJson(arr.getJSONObject(i))?.tidy() }
+        } ?: ArrayList()
         list.sortByDescending { it.start }
         cache = list
         return list
@@ -117,10 +114,7 @@ object TripStore {
         try {
             val arr = JSONArray()
             list.forEach { arr.put(toJson(it)) }
-            val f = file(ctx)
-            val tmp = File(f.parentFile, f.name + ".tmp")
-            tmp.writeText(arr.toString())
-            tmp.renameTo(f)
+            SafeFile.write(file(ctx), arr.toString())
         } catch (e: Exception) {
             AppLog.d("Trips", "Could not save trips: $e")
         }
@@ -193,8 +187,9 @@ object TripStore {
             endLng = d("lng1"),
             startPlace = s("place0"),
             endPlace = s("place1"),
-            maxEngineC = if (o.has("engMax")) o.getInt("engMax") else null,
-            avgEngineC = if (o.has("engAvg")) o.getInt("engAvg") else null,
+            // A ride that never got above 0 °C was on a scooter with no engine temperature, saved by an older version.
+            maxEngineC = o.optInt("engMax", 0).takeIf { it > 0 },
+            avgEngineC = if (o.has("engAvg") && o.optInt("engMax", 0) > 0) o.getInt("engAvg") else null,
             movedAt = if (o.has("moved")) o.getLong("moved") else null,
             warmUp = o.optBoolean("warmUp"),
             warmFromC = if (o.has("warm0")) o.getInt("warm0") else null,

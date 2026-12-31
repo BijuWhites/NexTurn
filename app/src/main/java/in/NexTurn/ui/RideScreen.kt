@@ -58,7 +58,7 @@ class RideScreen(host: MainActivity) : Screen(host) {
     private val stateListener: () -> Unit = { view.post { refresh() } }
     private val fuelListener: () -> Unit = { refresh() }
     private val monthCard = MonthCard(host)
-    private val monthListener: () -> Unit = { reloadMonth() }
+    private val monthListener: () -> Unit = { reloadMonth(); refresh() }
     private val parkedListener: () -> Unit = { refresh() }
 
     private val engineHotTitle = ui.text("", 14f, Palette.DANGER, Ui.Weight.BOLD)
@@ -244,9 +244,12 @@ class RideScreen(host: MainActivity) : Screen(host) {
             } else {
                 null
             },
+            lastTrip = lastTrip,
+            kmpl = if (live == null) FuelStore.mileage(host).average else null,
         )
 
-        val ride = if (prefs.recordTrips) TripLog.active(host) else null
+        // Key on without moving isn't a ride yet, however long it stays on.
+        val ride = if (prefs.recordTrips) TripLog.active(host)?.takeIf { it.movedAt != null } else null
         val justEnded = ended
         rideCard.visibility = if (ride == null && justEnded == null) View.GONE else View.VISIBLE
         rideMain.visibility = if (ride != null) View.VISIBLE else View.GONE
@@ -293,6 +296,7 @@ class RideScreen(host: MainActivity) : Screen(host) {
     }
 
     private var shownPill: String? = null
+    private var lastTrip: in.NexTurn.trips.Trip? = null
 
     private fun pill(state: ClusterLink.State, running: Boolean): View = when (state) {
         ClusterLink.State.READY -> ui.pill("Connected", Palette.OK, Palette.OK_BG)
@@ -326,6 +330,7 @@ class RideScreen(host: MainActivity) : Screen(host) {
 
     private fun reloadMonth() {
         monthCard.reload()
+        lastTrip = TripStore.all(host).maxByOrNull { it.end }
         fitMonthCard()
     }
 

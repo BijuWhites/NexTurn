@@ -6,6 +6,7 @@ import android.net.Uri
 import in.NexTurn.trips.TripStore
 import in.NexTurn.util.AppLog
 import in.NexTurn.util.Prefs
+import in.NexTurn.util.SafeFile
 import org.json.JSONObject
 import java.io.File
 import java.io.InputStream
@@ -34,7 +35,7 @@ object Backup {
 
     /** Settings that belong to this install only, so a restore leaves them alone. */
     private val LOCAL_KEYS = setOf(
-        Prefs.K_BACKUP_URI, Prefs.K_BACKUP_FOLDER, Prefs.K_BACKUP_LAST, Prefs.K_BACKUP_LAST_SIZE, Prefs.K_BACKUP_AFTER_TRIP,
+        Prefs.K_BACKUP_URI, Prefs.K_BACKUP_FOLDER, Prefs.K_BACKUP_LAST, Prefs.K_BACKUP_LAST_SIZE, Prefs.K_BACKUP_LAST_TRIPS, Prefs.K_BACKUP_AFTER_TRIP,
         "active_trip", Prefs.K_CONTACTS_DENIALS, Prefs.K_MOTION_RAW,
     )
 
@@ -45,7 +46,7 @@ object Backup {
         val app = ctx.applicationContext
         val appVersion = version(app)
         val files = app.filesDir
-        val all = files.walkTopDown().filter { it.isFile && !it.name.endsWith(".tmp") }.toList()
+        val all = files.walkTopDown().filter { it.isFile && !it.name.endsWith(".tmp") && !it.name.endsWith(SafeFile.BACKUP) }.toList()
         val trips = TripStore.all(app).size
         val routes = all.count { it.parentFile?.name == "routes" }
         val created = System.currentTimeMillis()
@@ -125,13 +126,7 @@ object Backup {
         require(sawManifest) { "Not a NexTurn backup" }
 
         // Unpacked fine: swap the data in.
-        val files = app.filesDir
-        files.listFiles()?.forEach { it.deleteRecursively() }
-        staging.walkTopDown().filter { it.isFile }.forEach { f ->
-            val target = File(files, f.relativeTo(staging).path)
-            target.parentFile?.mkdirs()
-            f.copyTo(target, overwrite = true)
-        }
+        SafeFile.swap(app.filesDir, staging, File(app.noBackupFilesDir, "before-restore"))
         staging.deleteRecursively()
         prefs?.let { Prefs(app).importAll(it, LOCAL_KEYS) }
         AppLog.d("Backup", "Restored a backup")
@@ -140,7 +135,7 @@ object Backup {
     /**
      * Backs up into the rider's chosen folder as a new file named with the
      * date and time, then deletes the previous one, so the folder only ever
-     * holds the latest backup. False if there is no folder or it can't be
+     * holds the latest backup (two, if most rides went missing in between). False if there is no folder or it can't be
      * written; the previous backup is then left as it was.
      */
     fun toSavedFolder(ctx: Context): Boolean {
@@ -161,7 +156,10 @@ object Backup {
             }
             // The new one is safely written: remove the old one.
             val old = prefs.backupUri?.let { Uri.parse(it) }
-            if (old != null && old != doc) {
+            // Most rides gone since then? Something went wrong here, so the old one is worth keeping.
+            val shrunk = info.trips < prefs.backupLastTrips / 2
+            if (shrunk) AppLog.d("Backup", "Only ${info.trips} rides now, ${prefs.backupLastTrips} before: keeping the older backup too")
+            if (old != null && old != doc && !shrunk) {
                 try {
                     android.provider.DocumentsContract.deleteDocument(resolver, old)
                 } catch (e: Exception) {
@@ -171,6 +169,7 @@ object Backup {
             prefs.backupUri = doc.toString()
             prefs.backupLastAt = info.createdAt
             prefs.backupLastSize = info.bytes
+            prefs.backupLastTrips = info.trips
             AppLog.d("Backup", "Backed up ${info.trips} trips to $name")
             true
         } catch (e: Exception) {

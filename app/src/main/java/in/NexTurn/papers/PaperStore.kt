@@ -3,6 +3,8 @@ package in.NexTurn.papers
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import in.NexTurn.util.AppLog
+import in.NexTurn.util.SafeFile
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -80,11 +82,9 @@ object PaperStore {
 
     private fun file(ctx: Context) = File(ctx.applicationContext.filesDir, "papers.json")
 
-    private fun load(ctx: Context): List<Paper> {
-        val f = file(ctx)
-        if (!f.exists()) return defaults()
-        return try {
-            val arr = JSONObject(f.readText()).optJSONArray("papers") ?: JSONArray()
+    private fun load(ctx: Context): List<Paper> =
+        SafeFile.read(file(ctx), { AppLog.d("Papers", it) }) { text ->
+            val arr = JSONObject(text).optJSONArray("papers") ?: JSONArray()
             (0 until arr.length()).map { i ->
                 val o = arr.getJSONObject(i)
                 val pages = o.optJSONArray("pages") ?: JSONArray()
@@ -97,10 +97,7 @@ object PaperStore {
                     notified = o.optInt("notified", 0),
                 )
             }
-        } catch (_: Exception) {
-            defaults()
-        }
-    }
+        } ?: defaults()
 
     private fun write(ctx: Context, list: List<Paper>) {
         val arr = JSONArray()
@@ -114,9 +111,6 @@ object PaperStore {
                 put("notified", p.notified)
             })
         }
-        val f = file(ctx)
-        val tmp = File(f.parentFile, f.name + ".tmp")
-        tmp.writeText(JSONObject().put("papers", arr).toString())
-        if (!tmp.renameTo(f)) { f.writeText(tmp.readText()); tmp.delete() }
+        SafeFile.write(file(ctx), JSONObject().put("papers", arr).toString())
     }
 }

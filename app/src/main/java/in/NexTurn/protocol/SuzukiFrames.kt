@@ -45,7 +45,6 @@ object SuzukiFrames {
 
         /** The Suzuki app swaps the turn arrow for a placeholder in any other state. */
         val showsArrow: Boolean get() = this == OK || this == VIA_POINT || this == ARRIVED
-
         companion object {
             fun of(code: Char): NavStatus = entries.firstOrNull { it.code == code } ?: OK
         }
@@ -130,8 +129,8 @@ object SuzukiFrames {
     }
 
     /**
-     * A navigation frame with free text in the three number fields, for
-     * finding out what the dash can show there (Dash Test > Text Test).
+     * A navigation frame with free text in the three number fields:
+     * the dots under the spinning arrow at startup.
      * Text is upper-cased and cut or padded to 4 / 6 / 4 characters. A number
      * in the distance or remaining spot is padded with zeros in front, the
      * way navigation sends it ("50" -> "0050"); anything else is padded with
@@ -164,6 +163,13 @@ object SuzukiFrames {
         f.fill(25, 27, FF)
         return seal(f, mode)
     }
+
+    /**
+     * A navigation [frame] with no distance to the turn. On a Gixxer SF 250 zero
+     * bytes leave the digits empty (the "M" stays); 0xFF shows four odd characters and spaces show '*'.
+     */
+    fun withoutTurnDistance(frame: ByteArray, mode: Checksum): ByteArray =
+        seal(frame.copyOf().also { it.fill(4, 8, 0) }, mode)
 
     /**
      * ETA field, "hhmma" ("0742PM"). Always 12-hour, like the dash's own
@@ -202,9 +208,10 @@ object SuzukiFrames {
      * Status / clock frame ("?3"). The Suzuki app sends it about every 2 s
      * while connected. B-series layout:
      *
-     *   [2..3]   "1N"
+     *   [2]      phone battery in quarters, '0'..'3' for 1 to 4 segments
+     *   [3]      'Y' while the phone charges, else 'N'
      *   [4..6]   speed-alert limit "080", or FF FF FF when off
-     *   [7]      phone signal bars '1'..'3', or 0x00 for none
+     *   [7]      phone signal, '0'..'3' for 1 to 4 bars, or 0x00 for none (a Gixxer SF 250 still shows one)
      *   [8..13]  clock "hhmmss" (12-hour), FF x6 if unknown
      *   [14]     'Y' clears the SMS indicator, else 'N'
      *   [15]     'Y' clears the missed-call indicator, else 'N'
@@ -215,27 +222,35 @@ object SuzukiFrames {
      *   [24..27] 0xFF
      *
      * The A-series layout (Access 125, Burgman Street) is the same up to byte
-     * 15, except that byte 7 is always an ASCII digit ('0' for no signal),
+     * 15, except that byte 7 is always an ASCII digit ('0' for no signal too),
      * and bytes 16..27 are all 0xFF: no weather or temperature.
+     *
+     * The C-series layout (TFT scooters) is the B-series one, except that
+     * byte 2 is the phone's battery percentage as one raw byte.
+     *
+     * [signalLevel] is Android's own level, 0 (none) to 4.
      */
     fun status(
         clock: LocalTime?,
         speedAlertKmh: Int = 0,
-        signalBars: Int = 3,
+        signalLevel: Int = 4,
         clearSms: Boolean = false,
         clearMissedCall: Boolean = false,
         weather: Weather = Weather.NONE,
         tempCelsius: Double? = null,
         mode: Checksum = Checksum.SUM,
         layout: ClusterModel.StatusLayout = ClusterModel.StatusLayout.B,
+        phoneBattery: Int = 100,
+        phoneCharging: Boolean = false,
     ): ByteArray {
-        require(layout != ClusterModel.StatusLayout.NONE) { "this cluster takes no status frame" }
         val a = layout == ClusterModel.StatusLayout.A
         val f = newFrame('3')
-        f.putAscii(2, "1N")
+        val percent = phoneBattery.coerceIn(0, 100)
+        f[2] = if (layout == ClusterModel.StatusLayout.C) percent.toByte() else ('0' + minOf(percent / 25, 3)).code.toByte()
+        f[3] = (if (phoneCharging) 'Y' else 'N').code.toByte()
         if (speedAlertKmh in 1..999) f.putAscii(4, "%03d".format(speedAlertKmh)) else f.fill(4, 6, FF)
-        val bars = signalBars.coerceIn(0, 3)
-        f[7] = if (bars == 0 && !a) 0 else ('0' + bars).code.toByte()
+        val level = signalLevel.coerceIn(0, 4)
+        f[7] = if (level == 0 && !a) 0 else ('0' + (level - 1).coerceAtLeast(0)).code.toByte()
         if (clock == null) {
             f.fill(8, 13, FF)
         } else {
@@ -311,14 +326,13 @@ object SuzukiFrames {
         count: Int,
         whatsapp: Boolean = false,
         mode: Checksum = Checksum.SUM,
-        app: Char = if (whatsapp) 'W' else 'N',
     ): ByteArray {
         val f = newFrame('5')
         f[2] = FF
         f[3] = 'Y'.code.toByte()
         f[4] = count.coerceIn(0, 255).toByte()
         f.putAscii(5, asciiOnly(sender.replace("+", "")).take(20))
-        f[25] = app.code.toByte()
+        f[25] = (if (whatsapp) 'W' else 'N').code.toByte()
         f[26] = FF
         f[27] = FF
         return seal(f, mode)

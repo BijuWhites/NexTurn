@@ -44,7 +44,7 @@ class ClusterModelTest {
         assertEquals(SuzukiFrames.Checksum.SUM, m("SBM21ABCDEFG").checksum)
         assertEquals(ClusterModel.StatusLayout.B, m("SBM21ABCDEFG").statusLayout)
         assertEquals(SuzukiFrames.Checksum.SUM, m("SCE01ABCDEFG").checksum)
-        assertEquals(ClusterModel.StatusLayout.NONE, m("SCE01ABCDEFG").statusLayout)
+        assertEquals(ClusterModel.StatusLayout.C, m("SCE01ABCDEFG").statusLayout)
         assertTrue(m("SCS11ABCDEFG").etaLeadingSpace)
         assertFalse(m("SBM21ABCDEFG").etaLeadingSpace)
     }
@@ -60,7 +60,7 @@ class ClusterModelTest {
 
     @Test fun unknownCodesFallBackByFamily() {
         assertEquals(SuzukiFrames.Checksum.INVERTED, m("SAX99ABCDEFG").checksum)
-        assertEquals(ClusterModel.StatusLayout.NONE, m("SCX99ABCDEFG").statusLayout)
+        assertEquals(ClusterModel.StatusLayout.C, m("SCX99ABCDEFG").statusLayout)
         assertEquals(ClusterModel.Type.MOTORCYCLE, m("SBM99ABCDEFG").type)
         assertEquals(SuzukiFrames.Checksum.SUM, m(null).checksum)
         assertFalse(ClusterModels.looksLikeCluster("Galaxy Buds"))

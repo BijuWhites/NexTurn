@@ -85,6 +85,11 @@ class Prefs(context: Context) {
         get() = sp.getBoolean(K_MESSAGES_SAVED_ONLY, true)
         set(v) = sp.edit().putBoolean(K_MESSAGES_SAVED_ONLY, v).apply()
 
+    /** The support group card in Settings was opened or hidden: don't show it again. */
+    var supportCardDone: Boolean
+        get() = sp.getBoolean(K_SUPPORT_CARD, false)
+        set(v) = sp.edit().putBoolean(K_SUPPORT_CARD, v).apply()
+
     /** Spin the compass arrow on the dash after "Welcome", when no route is active. */
     var startupAnimation: Boolean
         get() = sp.getBoolean(K_SPLASH, false)
@@ -266,6 +271,11 @@ class Prefs(context: Context) {
     var backupLastSize: Long
         get() = sp.getLong(K_BACKUP_LAST_SIZE, 0L)
         set(v) = sp.edit().putLong(K_BACKUP_LAST_SIZE, v).apply()
+
+    /** Rides in the last backup, to notice when most of them are gone. */
+    var backupLastTrips: Int
+        get() = sp.getInt(K_BACKUP_LAST_TRIPS, 0)
+        set(v) = sp.edit().putInt(K_BACKUP_LAST_TRIPS, v).apply()
 
     /** Update the backup file after every saved trip. */
     var backupAfterTrip: Boolean
@@ -451,6 +461,7 @@ class Prefs(context: Context) {
         private const val K_UPDATE_AUTO = "update_check_on_launch"
         private const val K_THEME = "theme"
         private const val K_SPLASH = "startup_animation"
+        private const val K_SUPPORT_CARD = "support_card_done"
         private const val K_SKIP_BIZ_SMS = "skip_business_sms"
         private const val K_MISSED_SAVED_ONLY = "missed_saved_only"
         private const val K_PARKED_ALERTS = "parked_alerts"
@@ -484,6 +495,7 @@ class Prefs(context: Context) {
         const val K_BACKUP_FOLDER = "backup_folder"
         const val K_BACKUP_LAST = "backup_last"
         const val K_BACKUP_LAST_SIZE = "backup_last_size"
+        const val K_BACKUP_LAST_TRIPS = "backup_last_trips"
         const val K_BACKUP_AFTER_TRIP = "backup_after_trip"
         private const val K_REJECT_ALWAYS = "reject_unknown_always"
         private const val K_REJECT_REPEAT = "reject_unknown_repeat"

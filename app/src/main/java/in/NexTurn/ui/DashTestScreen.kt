@@ -7,6 +7,8 @@ import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import in.NexTurn.ble.ClusterLink
+import in.NexTurn.nav.MapsIconTemplates
+import in.NexTurn.nav.NavRepository
 import in.NexTurn.protocol.ClusterIcon
 import in.NexTurn.protocol.ClusterModels
 import in.NexTurn.service.DashService
@@ -15,7 +17,8 @@ import in.NexTurn.util.IconMarks
 
 /**
  * Shows any turn icon on the dash and lets the rider mark whether it looked
- * right. Results are saved and can be shared.
+ * right. Results are saved and can be shared. Also a call or message, to see
+ * that they come up.
  */
 class DashTestScreen(host: MainActivity) : Screen(host) {
 
@@ -31,8 +34,7 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
     }
     private val markText = ui.text("", 13f, Palette.MUTED).apply { gravity = Gravity.CENTER }
     private val countsText = ui.text("", 12f, Palette.MUTED)
-    private val cells = ArrayList<TextView>()
-    private val cycleButton: Button = ui.button("Cycle All", Ui.Btn.SECONDARY) { toggleCycle() }
+    private val arrowStatus = ui.text("", 13f, Palette.MUTED)
 
     // Protocol Test: nav status and message app codes the Suzuki apps send.
     private var statusPick = 2
@@ -44,6 +46,9 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
     private val textTurn = textInput("HI", 4)
     private val textEta = textInput("RIDER", 6)
     private val textLeft = textInput("ABC1", 4)
+    private val cells = ArrayList<TextView>()
+    private val resetButton: Button = ui.button("Reset Marks", Ui.Btn.SECONDARY, 48) { askReset() }
+    private val cycleButton: Button = ui.button("Cycle All", Ui.Btn.SECONDARY) { toggleCycle() }
 
     override val view: View
 
@@ -61,7 +66,7 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
 
     init {
         val currentCard = ui.card(
-            cap("Selected Icon · Shown For 8 s").apply { gravity = Gravity.CENTER },
+            ui.caption("Selected Icon · Shown For 8 s").apply { gravity = Gravity.CENTER },
             LinearLayout(ui.ctx).apply {
                 gravity = Gravity.CENTER
                 addView(ring, LinearLayout.LayoutParams(ui.dp(104), ui.dp(104)))
@@ -127,6 +132,26 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
             },
             grid,
             legend,
+            resetButton,
+            radiusDp = 22,
+        )
+
+        val alertCard = ui.card(
+            ui.text("Calls & Messages", 15f, Palette.TEXT, Ui.Weight.MEDIUM),
+            ui.text("Shows one from \"NexTurn Test\" on the dash, the way a real one comes up. Calls end after 8 s.", 12f, Palette.MUTED),
+            ui.hstack(
+                8,
+                ui.button("Phone Call", Ui.Btn.SECONDARY, 48) { testAlert(call = true, whatsapp = false) },
+                ui.button("WhatsApp Call", Ui.Btn.SECONDARY, 48) { testAlert(call = true, whatsapp = true) },
+                weighted = true,
+            ),
+            ui.hstack(
+                8,
+                ui.button("SMS", Ui.Btn.SECONDARY, 48) { testAlert(call = false, whatsapp = false) },
+                ui.button("WhatsApp Message", Ui.Btn.SECONDARY, 48) { testAlert(call = false, whatsapp = true) },
+                weighted = true,
+            ),
+            gapDp = 12,
             radiusDp = 22,
         )
 
@@ -151,7 +176,7 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
             radiusDp = 22,
         )
 
-        val alertCard = ui.card(
+        val thermalCard = ui.card(
             LinearLayout(ui.ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -162,8 +187,8 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
             ui.text("Shows the engine alerts on the dash's message screen, the way they come up on a ride.", 12f, Palette.MUTED),
             ui.hstack(
                 8,
-                ui.button("Warmed Up", Ui.Btn.SECONDARY, 48) { testAlert(overheat = false) },
-                ui.button("Engine Hot", Ui.Btn.SECONDARY, 48) { testAlert(overheat = true) },
+                ui.button("Warmed Up", Ui.Btn.SECONDARY, 48) { thermalTest(false) },
+                ui.button("Engine Hot", Ui.Btn.SECONDARY, 48) { thermalTest(true) },
                 weighted = true,
             ),
             gapDp = 12,
@@ -215,24 +240,74 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
             gravity = Gravity.CENTER_VERTICAL
             addView(back)
             addView(ui.vstack(2, ui.text("Dash Test", 22f, Palette.TEXT, Ui.Weight.BOLD),
-                ui.text("Check each turn icon on your dash", 13f, Palette.MUTED)),
+                ui.text("Check arrows, text, calls and codes on your dash", 13f, Palette.MUTED)),
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        val reload = ui.navRow("Reload Maps Arrows", "Tap To Load") {}
+        val reloadValue = reload.getChildAt(reload.childCount - 1) as? TextView
+        reload.setOnClickListener {
+            reloadValue?.text = "Loading…"
+            Thread {
+                val n = MapsIconTemplates.matcher(host).size
+                reload.post { reloadValue?.text = "$n Loaded" }
+            }.start()
         }
         view = host.page(
             header,
+            ui.listCard(ui.row("Arrow Status", "What NexTurn is sending to the dash right now", arrowStatus), reload),
             currentCard,
             allCard,
-            textCard,
             alertCard,
+            textCard,
+            thermalCard,
             protocolCard,
             ui.text(ICON_WARNING, 12f, Palette.WARN),
             ui.hstack(8, cycleButton, ui.button("Share Results", Ui.Btn.SECONDARY) { share() }, weighted = true),
         )
     }
 
+    private val statusTick = object : Runnable {
+        override fun run() {
+            showArrowStatus()
+            view.postDelayed(this, 1_000)
+        }
+    }
+
     override fun onShow() {
         select(current, send = false)
         renderCodes()
+        view.removeCallbacks(statusTick)
+        statusTick.run()
+    }
+
+    private fun showArrowStatus() {
+        val nav = NavRepository.current
+        val ready = DashService.linkState == ClusterLink.State.READY
+        arrowStatus.text = when {
+            !ready -> "Not Connected"
+            nav == null -> "Clock Only"
+            else -> "Sending · " + when (nav.iconSource) {
+                "maps-icon" -> "Maps Arrow"
+                "text" -> "Instruction Text"
+                "previous" -> "Previous Turn"
+                else -> "None"
+            }
+        }
+        arrowStatus.setTextColor(if (ready) Palette.OK else Palette.MUTED)
+    }
+
+    private fun testAlert(call: Boolean, whatsapp: Boolean) {
+        if (!DashService.testAlert(call, whatsapp)) host.toast("Connect to the bike first")
+    }
+
+    private fun sendText() {
+        if (DashService.linkState != ClusterLink.State.READY) {
+            host.toast("Connect to the bike first")
+            return
+        }
+        if (!DashService.testText(textTurn.text.toString(), textEta.text.toString(), textLeft.text.toString())) {
+            host.toast(NAVIGATING)
+        }
     }
 
     private fun sendStatus() {
@@ -286,12 +361,22 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
         }
     }
 
-    private fun testAlert(overheat: Boolean) {
-        val sent = in.NexTurn.service.DashService.instance?.testThermalAlert(overheat) ?: false
+    /** Shows one of the engine alerts on the dash, the way a ride would. */
+    private fun thermalTest(overheat: Boolean) {
+        val sent = DashService.instance?.testThermalAlert(overheat) ?: false
         if (!sent) host.toast("Connect the bike first: turn the ignition on with the app connected")
     }
 
+    private fun cap(s: String) = ui.text(s.uppercase(java.util.Locale.US), 11f, Palette.MUTED, Ui.Weight.BOLD).apply { letterSpacing = 0.12f }
+
+    private fun textInput(value: String, max: Int) = ui.input(value, "$max chars") {}.apply {
+        filters = arrayOf(android.text.InputFilter.LengthFilter(max))
+        gravity = Gravity.CENTER
+        minWidth = 0
+    }
+
     override fun onHide() {
+        view.removeCallbacks(statusTick)
         stopCycle()
     }
 
@@ -301,14 +386,6 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
         addView(View(ui.ctx).apply { background = ui.rounded(color, 4) },
             LinearLayout.LayoutParams(ui.dp(8), ui.dp(8)).apply { marginEnd = ui.dp(6) })
         addView(ui.text(label, 11f, Palette.MUTED))
-    }
-
-    private fun cap(s: String) = ui.text(s.uppercase(java.util.Locale.US), 11f, Palette.MUTED, Ui.Weight.BOLD).apply { letterSpacing = 0.12f }
-
-    private fun textInput(value: String, max: Int) = ui.input(value, "$max chars") {}.apply {
-        filters = arrayOf(android.text.InputFilter.LengthFilter(max))
-        gravity = Gravity.CENTER
-        minWidth = 0
     }
 
     /** Grid cell: rounded tile, a ring when selected, a coloured dot once marked. */
@@ -353,21 +430,27 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
         }
     }
 
-    private fun sendText() {
-        if (DashService.linkState != ClusterLink.State.READY) {
-            host.toast("Connect to the bike first")
-            return
-        }
-        if (!DashService.testText(textTurn.text.toString(), textEta.text.toString(), textLeft.text.toString())) {
-            host.toast(NAVIGATING)
-        }
+    private fun askReset() {
+        android.app.AlertDialog.Builder(host, host.dialogTheme)
+            .setTitle("Reset All Marks?")
+            .setMessage("Every icon goes back to untested. To change just one, tap its number and mark it again.")
+            .setPositiveButton("Reset") { _, _ ->
+                prefs.iconMarks = IconMarks()
+                render()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
-    /** Saves the verdict for the selected icon, then moves on and shows the next one. */
+    /**
+     * Saves the verdict for the selected icon, then moves on and shows the
+     * next one. The same verdict again takes it back, and stays there.
+     */
     private fun mark(m: IconMarks.Mark) {
         val marks = prefs.iconMarks
-        prefs.iconMarks = marks.with(current, if (marks[current] == m) null else m)
-        if (current < LAST_ICON && DashService.linkState == ClusterLink.State.READY) {
+        val takeBack = marks[current] == m
+        prefs.iconMarks = marks.with(current, if (takeBack) null else m)
+        if (!takeBack && current < LAST_ICON && DashService.linkState == ClusterLink.State.READY) {
             select(current + 1, send = true)
         } else {
             render()
@@ -381,8 +464,8 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
         ring.contentDescription = icon?.label ?: "Icon $current"
         val marks = prefs.iconMarks
         markText.text = when (marks[current]) {
-            IconMarks.Mark.RIGHT -> "Marked: Looks Right"
-            IconMarks.Mark.WRONG -> "Marked: Looks Wrong"
+            IconMarks.Mark.RIGHT -> "Marked: Looks Right · Tap Again To Clear"
+            IconMarks.Mark.WRONG -> "Marked: Looks Wrong · Tap Again To Clear"
             null -> "Not Tested Yet"
         }
         markText.setTextColor(when (marks[current]) {
@@ -392,6 +475,7 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
         })
         val right = marks.count(IconMarks.Mark.RIGHT)
         val wrong = marks.count(IconMarks.Mark.WRONG)
+        resetButton.visibility = if (right + wrong > 0) View.VISIBLE else View.GONE
         countsText.text = "$right Right · $wrong Wrong · ${LAST_ICON - right - wrong} Untested"
         cells.forEachIndexed { i, cell ->
             val id = i + 1
@@ -443,8 +527,8 @@ class DashTestScreen(host: MainActivity) : Screen(host) {
         )
         private val APP_LABELS = listOf("SMS (N)", "WhatsApp (W)", "Other (X)")
         private val APP_CODES = listOf('N', 'W', 'X')
-        const val NAVIGATING = "A route is active. Dash Test works when Google Maps isn't navigating."
 
+        const val NAVIGATING = "A route is active. Dash Test works when Google Maps isn't navigating."
 
         const val ICON_WARNING =
             "Some icons may not show on your dash. Icons 47 to 64 differ between left- and right-hand " +

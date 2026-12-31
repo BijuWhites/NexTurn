@@ -16,6 +16,7 @@ import in.NexTurn.alerts.CallFilter
 import in.NexTurn.alerts.ContactNames
 import in.NexTurn.alerts.Notice
 import in.NexTurn.alerts.ParkedAlerts
+import in.NexTurn.alerts.SilentRing
 import in.NexTurn.alerts.forLog
 import in.NexTurn.ble.ClusterLink
 import in.NexTurn.protocol.ClusterIcon
@@ -58,12 +59,23 @@ class MapsNavListener : NotificationListenerService() {
     /** Reject Unknown Callers: who was declined, and which call notifications were already looked at. */
     private val callFilter = CallFilter()
     private val screenedCalls = HashMap<String, Boolean>()
+    /** When a call this app declined last went from the phone. */
+    private var declinedGoneAt = Long.MIN_VALUE / 2
+    /** Samsung calls that may be ringing on vibrate or silent, and their notifications. */
+    private val silentRing = SilentRing()
+    private val samsungCalls = HashMap<String, StatusBarNotification>()
     /** Caller names found for each call notification, by what it carried. */
     private val callerLookups = HashMap<String, Pair<String, ContactNames.Lookup>>()
     private val autoReply by lazy { AutoReply(this, prefs) }
 
     private val alertTick = object : Runnable {
         override fun run() {
+            for (key in silentRing.due(phoneState(), Clock.now())) {
+                val sbn = samsungCalls[key] ?: continue
+                if (silentRing.isSilent(key)) AppLog.d("Calls", "Phone stays idle: ringing on vibrate or silent")
+                val n = notice(sbn)
+                if (!declineIfUnknown(sbn, n)) deliver(alerts.posted(n, Clock.now()))
+            }
             deliver(alerts.tick(Clock.now()))
             // Quick checks so the dash hears soon after the phone stops ringing.
             if (alerts.hasPending) main.postDelayed(this, 250)
@@ -111,6 +123,18 @@ class MapsNavListener : NotificationListenerService() {
                 )
             } else if (AlertTracker.isWhatsApp(n.pkg) && n.category == AlertTracker.CATEGORY_MISSED_CALL) {
                 AppLog.d("Calls", "WhatsApp missed-call notification: summary ${n.groupSummary}, \"${LogPrivacy.maskWords(n.text)}\"")
+            }
+            logPhoneCall(sbn, n)
+            if (AlertTracker.ringsAsOngoing(n)) {
+                samsungCalls[sbn.key] = sbn
+                silentRing.posted(sbn.key, phoneState(), Clock.now())
+            }
+            // The phone app's missed-call notice for a call declined here; it may not say who it was.
+            if (alerts.isMissedCallNotice(n) && !AlertTracker.isWhatsApp(n.pkg) &&
+                (screenedCalls.containsValue(true) || Clock.now() - declinedGoneAt < DECLINED_NOTICE_MS)
+            ) {
+                AppLog.d("Calls", "Missed-call notice for the declined call: left out")
+                return
             }
             if (declineIfUnknown(sbn, n)) return
             autoReply.onNotification(sbn, DashService.linkState == ClusterLink.State.READY)
@@ -169,7 +193,12 @@ class MapsNavListener : NotificationListenerService() {
                 AppLog.d("Calls", "Call notification removed (${reasonName(removeReason)}), phone ${phoneState().name.lowercase()}")
             }
             callerLookups.remove(sbn.key)
-            if (screenedCalls.remove(sbn.key) == true) return
+            samsungCalls.remove(sbn.key)
+            silentRing.removed(sbn.key)
+            if (screenedCalls.remove(sbn.key) == true) {
+                declinedGoneAt = Clock.now()
+                return
+            }
             deliver(alerts.removed(n, Clock.now()))
         }
     }
@@ -202,6 +231,7 @@ class MapsNavListener : NotificationListenerService() {
             savedName = lookup?.name,
             number = lookup?.number,
             contactsChecked = lookup?.checked == true,
+            silentRing = silentRing.isSilent(sbn.key),
         ).let { if (AlertTracker.isWhatsApp(sbn.packageName) && !isCall) withChat(it, n) else it }
     }
 
@@ -323,6 +353,20 @@ class MapsNavListener : NotificationListenerService() {
         else e.getParcelable(EXTRA_CALL_PERSON) as? Person
     } catch (_: Exception) { null }
 
+    private var lastCallLog: String? = null
+
+    /** What the phone app's call notification says about itself, never who's calling. */
+    private fun logPhoneCall(sbn: StatusBarNotification, n: Notice) {
+        if (n.category != AlertTracker.CATEGORY_CALL || AlertTracker.isWhatsApp(n.pkg)) return
+        if (n.pkg !in AlertTracker.PHONE_PACKAGES && n.callType == 0) return
+        val buttons = sbn.notification.actions?.joinToString("/") { it.title?.toString().orEmpty() }
+        val line = "Phone call notification: ${n.pkg}, type ${n.callType}, ongoing ${n.ongoing}, " +
+            "phone ${phoneState().name.lowercase()}, buttons ${buttons ?: "none"}"
+        if (line == lastCallLog) return
+        lastCallLog = line
+        AppLog.d("Calls", line)
+    }
+
     /**
      * Reject Unknown Callers: an incoming phone call (not WhatsApp) from a
      * number not in the contacts is declined with the phone app's own
@@ -333,7 +377,8 @@ class MapsNavListener : NotificationListenerService() {
         if (!prefs.rejectUnknown) return false
         if (n.category != AlertTracker.CATEGORY_CALL || AlertTracker.isWhatsApp(n.pkg)) return false
         if (n.pkg !in AlertTracker.PHONE_PACKAGES && n.callType == 0) return false
-        val incoming = n.callType == AlertTracker.TYPE_INCOMING || (n.callType == 0 && !n.ongoing)
+        val type = AlertTracker.callTypeNow(n, phoneState())
+        val incoming = type == AlertTracker.TYPE_INCOMING || (type == 0 && !n.ongoing)
         if (!incoming) return false
         if (!prefs.rejectAlways && DashService.linkState != ClusterLink.State.READY) return false
         val caller = n.screenName()
@@ -343,7 +388,8 @@ class MapsNavListener : NotificationListenerService() {
             if (CallFilter.isUnknown(caller)) AppLog.d("Calls", "Unknown caller rang again, let through")
             return false
         }
-        val intent = declineIntent(sbn.notification)
+        // Samsung's ringing notification has Hang Up where others have Decline.
+        val intent = declineIntent(sbn.notification) ?: if (type != n.callType) hangUpIntent(sbn.notification) else null
         if (intent == null) {
             AppLog.d("Calls", "Unknown caller, but ${n.pkg} has no Decline button to press")
             screenedCalls[sbn.key] = false
@@ -352,6 +398,12 @@ class MapsNavListener : NotificationListenerService() {
         return try {
             intent.send()
             AppLog.d("Calls", "Declined an unknown caller")
+            alerts.forget(sbn.key)
+            // For the log: whether the phone app really ended it.
+            main.postDelayed({
+                val there = screenedCalls.containsKey(sbn.key)
+                AppLog.d("Calls", "2 s after declining: call notification ${if (there) "still there" else "gone"}, phone ${phoneState().name.lowercase()}")
+            }, 2_000)
             if (prefs.rejectShowOnDash) DashService.instance?.showRejectedCall()
             true
         } catch (e: Exception) {
@@ -362,18 +414,23 @@ class MapsNavListener : NotificationListenerService() {
     }
 
     /** The phone app's Decline action: the CallStyle one, else a button labelled Decline or Reject. */
+    private fun declineIntent(n: Notification) = callButton(n, EXTRA_DECLINE_INTENT, DECLINE_WORDS)
+
+    /** The same for Hang Up. Only for a call that is still ringing. */
+    private fun hangUpIntent(n: Notification) = callButton(n, EXTRA_HANG_UP_INTENT, HANG_UP_WORDS)
+
     @Suppress("DEPRECATION")
-    private fun declineIntent(n: Notification): android.app.PendingIntent? {
+    private fun callButton(n: Notification, extra: String, words: Regex): android.app.PendingIntent? {
         try {
             val cs = if (android.os.Build.VERSION.SDK_INT >= 33) {
-                n.extras.getParcelable(EXTRA_DECLINE_INTENT, android.app.PendingIntent::class.java)
+                n.extras.getParcelable(extra, android.app.PendingIntent::class.java)
             } else {
-                n.extras.getParcelable(EXTRA_DECLINE_INTENT) as? android.app.PendingIntent
+                n.extras.getParcelable(extra) as? android.app.PendingIntent
             }
             if (cs != null) return cs
         } catch (_: Exception) {
         }
-        return n.actions?.firstOrNull { a -> DECLINE_WORDS.containsMatchIn(a.title?.toString().orEmpty()) }?.actionIntent
+        return n.actions?.firstOrNull { a -> words.containsMatchIn(a.title?.toString().orEmpty()) }?.actionIntent
     }
 
     private fun deliver(list: List<Alert>) {
@@ -419,6 +476,7 @@ class MapsNavListener : NotificationListenerService() {
         )
         val toTurn = parsed.metersToTurn ?: barToTurn
         val remaining = parsed.remainingMeters ?: barRemaining
+        NavRepository.countdown.onMaps(toTurn, parsed.instruction, barRemaining, Clock.now())
 
         var source = "none"
         var icon: ClusterIcon? = null
@@ -553,6 +611,8 @@ class MapsNavListener : NotificationListenerService() {
     companion object {
         /** How long the "Destination reached" screen stays up after arrival. */
         private const val ARRIVAL_HOLD_MS = 7_000L
+        /** A missed-call notice this soon after a declined call went is about that call. */
+        private const val DECLINED_NOTICE_MS = 5_000L
 
         /** The running listener, while notification access is on. */
         @Volatile var instance: MapsNavListener? = null
@@ -572,6 +632,9 @@ class MapsNavListener : NotificationListenerService() {
         const val EXTRA_CALL_PERSON = "android.callPerson"
         /** Notification.CallStyle's Decline button. */
         const val EXTRA_DECLINE_INTENT = "android.declineIntent"
+        /** Notification.CallStyle's Hang Up button. */
+        const val EXTRA_HANG_UP_INTENT = "android.hangUpIntent"
+        private val HANG_UP_WORDS = Regex("""(?i)\b(hang ?up|end call)\b""")
         private val DECLINE_WORDS = Regex("""(?i)\b(decline|reject|dismiss)\b|अस्वीकार|रिजेक्ट""")
     }
 }

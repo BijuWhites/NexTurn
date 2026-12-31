@@ -45,15 +45,19 @@ object NavText {
     ): Parsed {
         val (dist, instruction) = splitTitle(title, text, shortCriticalText)
         val status = subText.orEmpty()
+        // "Arrive in 1 min (950 m)": the last stretch, with only the destination ahead.
+        val toEnd = title?.let { ARRIVE_IN.find(it) }?.groupValues?.get(1)?.let(::toMeters)
         return Parsed(
-            metersToTurn = dist?.let(::toMeters),
+            metersToTurn = dist?.let(::toMeters) ?: toEnd,
             instruction = instruction,
-            remainingMeters = DISTANCE.find(status)?.value?.let(::toMeters),
+            remainingMeters = DISTANCE.find(status)?.value?.let(::toMeters) ?: toEnd,
             eta = parseEta(status, now),
             textIcon = maneuverFromText(listOfNotNull(title, text).joinToString(" "), leftHandTraffic),
             rerouting = REROUTING.containsMatchIn(listOfNotNull(title, text, subText).joinToString(" ")),
         )
     }
+
+    private val ARRIVE_IN = Regex("""^\s*Arrive in\b.*\(([^)]*)\)""", RegexOption.IGNORE_CASE)
 
     private val REROUTING = Regex("\\b(rerouting|recalculating|re-routing)\\b", RegexOption.IGNORE_CASE)
 

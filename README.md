@@ -2,7 +2,13 @@
   <img src="docs/readme/icon.png" alt="NexTurn app icon" width="96">
   <h1>NexTurn</h1>
   <p><strong>Google Maps turn-by-turn on your Suzuki's dash.</strong></p>
-  <p>For bikes and scooters with Suzuki Ride Connect. Free, open source, no account, no ads, and about 3 MB.</p>
+  <p>For bikes and scooters with Suzuki Ride Connect. Free, no account, no ads, and about 3 MB.</p>
+
+  <p>
+    <a href="https://github.com/BijuWhites/NexTurn/releases/latest"><img src="https://img.shields.io/badge/Download_the_APK-2D6BFF?style=for-the-badge&logo=android&logoColor=white" alt="Download the APK" height="36"></a>
+    <a href="https://t.me/Zuki_Nav_Chat"><img src="https://img.shields.io/badge/Join_the_support_group-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Join the support group on Telegram" height="36"></a>
+  </p>
+  <p>Got a problem, or it works on your bike? Tell us in the group.</p>
 
   <p>
     <a href="https://github.com/BijuWhites/NexTurn/releases/latest"><img src="https://img.shields.io/github/v/release/BijuWhites/NexTurn?style=flat-square&color=2D6BFF" alt="Latest release"></a>
@@ -35,6 +41,15 @@ Suzuki Ride Connect only shows directions on the dash when you navigate inside
 its own app. NexTurn reads the directions Google Maps already shows on your
 phone and sends them to the same dash, so you keep your saved places, live
 traffic and routes. Then it grew into a diary for your rides.
+
+| | NexTurn | Suzuki Ride Connect |
+| --- | --- | --- |
+| Directions from | **Google Maps** | Mappls |
+| Starting a route | Any way you open Google Maps | In Suzuki's app |
+| Source code | **Open to read and change** | Closed |
+| Price | Free | Free |
+
+<sub>NexTurn is unofficial and not affiliated with Suzuki. Use it at your own risk, and don't fiddle with your phone while riding.</sub>
 
 ## Table of contents
 
@@ -122,7 +137,9 @@ Real screens from a phone connected to a Gixxer SF 250. The bike's numbers come 
 
 ## Supported models
 
-Every bike and scooter that works with Suzuki Ride Connect in India:
+NexTurn supports the models sold in India with Suzuki Ride Connect. The same
+models are sold in other countries too, like Nepal, Bangladesh and Sri Lanka,
+and should work there as long as the dash has Suzuki Ride Connect:
 
 | Model | Type | Name code | Family |
 |---|---|---|---|
@@ -140,7 +157,8 @@ Every bike and scooter that works with Suzuki Ride Connect in India:
 
 The upstream project was fully tested on a Gixxer SF 250. NexTurn is tested
 on a V-Strom 250 SX. If you try another model, please
-[say how it went](https://github.com/BijuWhites/NexTurn/issues).
+[say how it went](https://github.com/BijuWhites/NexTurn/issues) or in the
+[rider's support group on Telegram](https://t.me/Zuki_Nav_Chat).
 Bikes sold outside India use other connectivity systems and aren't supported.
 
 <details>
@@ -153,8 +171,8 @@ picks the checksum and layout.
 What changes between models, all taken from the Suzuki app:
 
 - **Family A** uses a different checksum and a status frame without weather.
-- **Family C** (TFT) shows the ETA without a leading zero and gets no status
-  frame (the Suzuki app's own status frame for them is broken).
+- **Family C** (TFT) shows the ETA without a leading zero, and its status
+  frame carries the phone's battery level.
 - **Access-type** clusters (Access, e-ACCESS, TFT editions, Burgman `BS51`)
   use other icon IDs for a left off-ramp and the first exit of a
   counter-clockwise roundabout.
@@ -337,7 +355,7 @@ author's phone and bike, so take the numbers as a guide.
   better with every tank, and a full-to-full pair of refills unlocks Average
   and Cost.
 - **Anything else.** Settings, Troubleshooting has **Dash Test** (try every
-  turn icon on your dash), a view of what's being sent, and the log to share
+  turn icon, a call and a message on your dash), a view of what's being sent, and the log to share
   when you report a problem.
 
 ## Privacy
@@ -482,15 +500,21 @@ ui/         screens (Ride, Trips, Dash Test, Settings, Setup), themes and shared
 
 ## Contributing
 
-Found a bug or have an idea? [Open an issue](https://github.com/BijuWhites/NexTurn/issues), with the log from
+Found a bug or have an idea? [Open an issue](https://github.com/BijuWhites/NexTurn/issues) or tell us in the
+[rider's support group on Telegram](https://t.me/Zuki_Nav_Chat), with the log from
 **Settings › Troubleshooting › Share Log** if something went wrong. Reports from
 other models help the most, especially results from **Dash Test › Cycle All**.
-
 ## Acknowledgements
 
 The way Maps' arrows and notification layouts are read follows
-[KTM-Nav-GEN3](https://github.com/Pavanayi1/KTM-Nav-GEN3) (MIT).
+[KTM-Nav-GEN3](https://github.com/Pavanayi1/KTM-Nav-GEN3) (MIT, see
+[Third-party notices](THIRD_PARTY_NOTICES.md)).
 
 ## License
 
-[MIT](LICENSE)
+NexTurn is free, and stays free for every rider. **If you paid someone for
+it, you were cheated**: get it for free from the
+[releases page](https://github.com/BijuWhites/NexTurn/releases/latest).
+
+You're welcome to read the code, change it, fork it and share it with other
+riders. It's covered by the [MIT license](LICENSE).

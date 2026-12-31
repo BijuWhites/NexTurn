@@ -77,6 +77,32 @@ object Route {
     fun fastest(points: List<RoutePoint>): Int =
         if (points.isEmpty()) -1 else points.indices.maxByOrNull { points[it].speedKmh } ?: -1
 
+    /** Without engine temperatures when they are 0 all the way: a scooter that has none, saved by an older version. */
+    fun realTemps(points: List<RoutePoint>): List<RoutePoint> =
+        if (points.any { (it.engineC ?: 0) > 0 }) points else points.map { if (it.engineC == null) it else it.copy(engineC = null) }
+
+    /** Index of the point with the hottest engine, or -1 when none was read. */
+    fun hottest(points: List<RoutePoint>): Int =
+        points.indices.filter { points[it].engineC != null }.maxByOrNull { points[it].engineC!! } ?: -1
+
+    /**
+     * When each point is reached if the whole route is drawn between 0 and 1
+     * at the pace it was ridden: quick on fast stretches, slower through bends.
+     * Waits longer than [MAX_WAIT_MS] (lights, stops) are cut to that.
+     */
+    fun pace(points: List<RoutePoint>): FloatArray {
+        val t = FloatArray(points.size)
+        if (points.size < 2) return t
+        var sum = 0L
+        val at = LongArray(points.size)
+        for (i in 1 until points.size) {
+            sum += (points[i].at - points[i - 1].at).coerceIn(1L, MAX_WAIT_MS)
+            at[i] = sum
+        }
+        for (i in t.indices) t[i] = (at[i].toDouble() / sum).toFloat()
+        return t
+    }
+
     /**
      * A Google Maps directions link through the route: start, end and up to
      * [MAX_WAYPOINTS] stops in between, which is all a link can carry.
@@ -105,4 +131,5 @@ object Route {
 
     const val MAX_WAYPOINTS = 8
     const val MIN_STEP_M = 8.0
+    const val MAX_WAIT_MS = 4_000L
 }

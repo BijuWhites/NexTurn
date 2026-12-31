@@ -46,4 +46,16 @@ class BikeDataTest {
         assertEquals(BikeData(0, 3292, 74.8, 471.1, 5, null), BikeData.decode("3292;74.8;471.1;5;"))
         assertNull(BikeData.decode("garbage"))
     }
+
+    @Test fun burgmanTftHasNoEngineTemperature() {
+        // From a Burgman Street TFT while riding.
+        val d = BikeData.parse(bytes("A5 37 30 31 37 30 30 30 30 31 31 30 30 30 30 33 30 30 30 30 30 33 39 01 35 00 16 64 F0 7F"))!!
+        assertEquals(17, d.speedKmh)
+        assertNull(d.on(ClusterModels.fromBleName("SCS110000000")).engineTempC)
+        // Not known yet for the other TFT models, so theirs is kept.
+        assertEquals(0, d.on(ClusterModels.fromBleName("SCS010000000")).engineTempC)
+        assertEquals(0, d.on(ClusterModels.fromBleName("SCE000000000")).engineTempC)
+        // A Gixxer at 0 °C really is at 0 °C.
+        assertEquals(0, d.on(ClusterModels.fromBleName("SBM210000000")).engineTempC)
+    }
 }

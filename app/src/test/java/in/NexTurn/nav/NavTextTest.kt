@@ -78,4 +78,20 @@ class NavTextTest {
         assertEquals(null to 0.0, NavText.fromProgress(9800, 9732, listOf(9732)))
         assertEquals(null to null, NavText.fromProgress(0, 0, listOf(10)))
     }
+
+    @Test fun lastStretchToTheDestination() {
+        val p = NavText.parse("Arrive in 1 min (950 m)", "Some Place on your right", null, null, LocalTime.of(9, 0))
+        assertEquals(950.0, p.metersToTurn!!, 0.01)
+        assertEquals(950.0, p.remainingMeters!!, 0.01)
+        assertEquals(1_300.0, NavText.parse("Arrive in 1 min (1.3 km)", "Some Place", null, null, LocalTime.of(9, 0)).metersToTurn!!, 0.01)
+    }
+
+    @Test fun nearATurnMapsKeepsTheInstruction() {
+        val now = LocalTime.of(9, 0)
+        val far = NavText.parse("50 m · Turn right onto NH 3", null, "Arrive 10:07 am", null, now)
+        val near = NavText.parse("Turn right onto NH 3", null, "Arrive 10:07 am", null, now)
+        assertEquals(50.0, far.metersToTurn!!, 0.01)
+        assertEquals(null, near.metersToTurn)
+        assertEquals(far.instruction, near.instruction)
+    }
 }

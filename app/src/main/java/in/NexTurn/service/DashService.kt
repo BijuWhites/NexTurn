@@ -74,7 +74,7 @@ class DashService : Service(), ClusterLink.Listener {
     private var navWasActive = false
     /** A Maps route reached the dash since the last clear (for the log only). */
     private var routeShown = false
-    /** Dash Test frame (an icon or test text) and until when to show it. */
+    /** Dash Test frame and until when to show it. */
     private var testFrame: ((ClusterModel) -> ByteArray)? = null
     private var testUntil = 0L
     /** Startup animation: ticks to wait after the hello, then frames left to show. */
@@ -566,7 +566,7 @@ class DashService : Service(), ClusterLink.Listener {
         }
         lastHeardAt = SystemClock.elapsedRealtime()
         keepAwake()
-        val data = BikeData.parse(value)
+        val data = BikeData.parse(value)?.on(ClusterModels.fromBleName(link.deviceName ?: prefs.clusterName))
         if (data == null) {
             // Alive but not a reading this app reads (another model's layout, say): say so once, don't drop the link.
             if (!unreadLogged) {
@@ -582,6 +582,7 @@ class DashService : Service(), ClusterLink.Listener {
         // Link health runs on real time, not ride time (which NexTurn Sim can skip ahead).
         lastReadingAt = SystemClock.elapsedRealtime()
         in.NexTurn.motion.MotionRecorder.onDash(data.speedKmh)
+        NavRepository.countdown.onSpeed(data.speedKmh, Clock.now())
         TripLog.onReading(this, data)
         in.NexTurn.trips.Parking.onSpeed(this, data.speedKmh)
         data.fuelBars?.let { bars -> FuelStore.onReading(this, data.odoKm, bars)?.let { askAboutRefill(it) } }
@@ -625,8 +626,50 @@ class DashService : Service(), ClusterLink.Listener {
             // without a route only the clock goes out, so the loop sleeps until
             // the next minute; anything that needs the dash sooner calls wake().
             loopFast = busy()
-            main.postDelayed(this, if (loopFast) 200 else msToNextMinute())
+            main.postDelayed(this, if (loopFast) 200 else if (tftDash()) TFT_STATUS_MS else msToNextMinute())
         }
+    }
+
+    /** TFT dashes get the status frame every second all the time, the way Suzuki's app sends it. */
+    private fun tftDash(): Boolean =
+        ClusterModels.fromBleName(link.deviceName ?: prefs.clusterName).statusLayout == ClusterModel.StatusLayout.C
+
+    /** The phone's battery percentage and whether it's charging. */
+    private fun phoneBattery(): Pair<Int, Boolean> {
+        val bm = getSystemService(android.os.BatteryManager::class.java) ?: return 100 to false
+        val level = bm.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        val charging = bm.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_STATUS) ==
+            android.os.BatteryManager.BATTERY_STATUS_CHARGING
+        // Out of range: this phone doesn't say.
+        return (level.takeIf { it in 0..100 } ?: 100) to charging
+    }
+
+    private var signalFailed = false
+
+    /** Mobile signal of the SIM used for data, 0 to 4 as Android rates it on every phone. */
+    private fun signalLevel(): Int = try {
+        val airplane = android.provider.Settings.Global.getInt(contentResolver, android.provider.Settings.Global.AIRPLANE_MODE_ON, 0) == 1
+        val sim = android.telephony.SubscriptionManager.getDefaultDataSubscriptionId()
+        if (airplane || sim == android.telephony.SubscriptionManager.INVALID_SUBSCRIPTION_ID) 0
+        else getSystemService(android.telephony.TelephonyManager::class.java)
+            .createForSubscriptionId(sim).signalStrength?.level?.coerceIn(0, 4) ?: 0
+    } catch (e: Exception) {
+        if (!signalFailed) AppLog.d("Dash", "Can't read the phone's signal, showing full bars: $e")
+        signalFailed = true
+        4
+    }
+
+    private var signalLogged = -1
+    private var signalLoggedAt = 0L
+
+    /** For the log: the signal the dash is given, when it changes, once a minute at most. */
+    private fun logSignal(level: Int) {
+        val now = SystemClock.elapsedRealtime()
+        if (level == signalLogged || (signalLogged >= 0 && now - signalLoggedAt < 60_000)) return
+        signalLogged = level
+        signalLoggedAt = now
+        val sim = android.telephony.SubscriptionManager.getDefaultDataSubscriptionId() != android.telephony.SubscriptionManager.INVALID_SUBSCRIPTION_ID
+        AppLog.d("Dash", "Phone signal $level of 4${if (sim) "" else " (no SIM set for mobile data)"}")
     }
 
     /** True while the loop runs every 200 ms. */
@@ -665,6 +708,8 @@ class DashService : Service(), ClusterLink.Listener {
     private fun statusDue(now: Long): Boolean {
         if (statusAt == 0L || clearSmsLeft > 0 || clearMissedLeft > 0) return true
         if (prefs.speedAlertKmh != statusSpeedAlert) return true
+        // A little early, so a loop that wakes every second doesn't skip a turn.
+        if (tftDash()) return now - statusAt >= TFT_STATUS_MS - 100
         if (busy()) return now - statusAt >= 2_000
         return LocalTime.now().minute != statusMinute || now - statusAt >= 60_000
     }
@@ -690,23 +735,27 @@ class DashService : Service(), ClusterLink.Listener {
         }
 
         val nowMs = System.currentTimeMillis()
-        if (model.statusLayout != ClusterModel.StatusLayout.NONE && statusDue(nowMs)) {
+        if (statusDue(nowMs)) {
             statusAt = nowMs
             statusMinute = LocalTime.now().minute
             statusSpeedAlert = prefs.speedAlertKmh
+            val tft = model.statusLayout == ClusterModel.StatusLayout.C
+            val (battery, charging) = phoneBattery()
+            val signal = signalLevel()
+            logSignal(signal)
             val status = SuzukiFrames.status(
-                LocalTime.now(), speedAlertKmh = prefs.speedAlertKmh,
+                LocalTime.now(), speedAlertKmh = prefs.speedAlertKmh, signalLevel = signal,
                 clearSms = clearSmsLeft > 0, clearMissedCall = clearMissedLeft > 0,
-                mode = mode, layout = model.statusLayout,
+                mode = mode, layout = model.statusLayout, phoneBattery = battery, phoneCharging = charging,
             )
             if (clearSmsLeft > 0) clearSmsLeft--
             if (clearMissedLeft > 0) clearMissedLeft--
             if (!statusLogged) {
-                AppLog.d("Dash", "-> ${SuzukiFrames.hex(status)} (status: every 2 s during a route, else once a minute)")
+                AppLog.d("Dash", "-> ${SuzukiFrames.hex(status)} (status: ${if (tft) "every second" else "every 2 s during a route, else once a minute"})")
                 statusLogged = true
-            } else if (!busy()) {
+            } else if (!busy() && !tft) {
                 // Once a minute without a route: worth a line, to see the dash keeps up.
-                AppLog.d("Dash", "-> status (clock ${LocalTime.now().withNano(0)})")
+                AppLog.d("Dash", "-> status (clock ${LocalTime.now().withNano(0)}, signal $signal/4, phone battery $battery%${if (charging) " charging" else ""})")
             }
             link.send(status, coalesceKey = "status")
         }
@@ -935,16 +984,21 @@ class DashService : Service(), ClusterLink.Listener {
         repeat(3) { i -> main.postDelayed({ link.send(frame) }, after + i * 200L) }
     }
 
-    private fun navFrame(nav: NavSnapshot, model: ClusterModel): ByteArray =
-        SuzukiFrames.navigation(
+    private fun navFrame(nav: NavSnapshot, model: ClusterModel): ByteArray {
+        val toTurn = NavRepository.metersToTurn(nav)
+        val frame = SuzukiFrames.navigation(
             iconId = model.adjustIcon((nav.icon ?: ClusterIcon.STRAIGHT).id),
-            toTurn = nav.metersToTurn?.let { DashDistance.fromMeters(it, roundDownTo10 = true) } ?: DashDistance.ZERO,
+            toTurn = toTurn?.let { DashDistance.fromMeters(it, roundDownTo10 = true) } ?: DashDistance.ZERO,
             eta = SuzukiFrames.etaField(nav.eta),
             remaining = nav.remainingMeters?.let { DashDistance.fromMeters(it) } ?: DashDistance.ZERO,
             status = nav.status,
             mode = model.checksum,
             etaLeadingSpace = model.etaLeadingSpace,
         )
+        // "Head northeast", "Rerouting...": Maps gives no distance, so show none, not 0.
+        // shortcut: only the dash family it was tried on; widen it when an Access 125 or TFT rider has tried it.
+        return if (toTurn == null && model.family == ClusterModel.Family.B) SuzukiFrames.withoutTurnDistance(frame, model.checksum) else frame
+    }
 
     /** Raw icon ID, deliberately not passed through [ClusterModel.adjustIcon]. */
     private fun iconTestFrame(iconId: Int, model: ClusterModel): ByteArray =
@@ -1086,7 +1140,7 @@ class DashService : Service(), ClusterLink.Listener {
             shown.title
         }
         // The ride timer, while riding.
-        val rideStart = if (linkNow == NotifText.Link.CONNECTED) active?.start else null
+        val rideStart = if (linkNow == NotifText.Link.CONNECTED) active?.takeIf { it.movedAt != null }?.start else null
         val builder = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_nav)
             .setContentTitle(title)
@@ -1162,6 +1216,8 @@ class DashService : Service(), ClusterLink.Listener {
         private const val CLEAR_REPEATS = 3
         /** Longest the send loop sleeps on a ride without a route. */
         private const val IDLE_MAX_MS = 60_050L
+        /** How often TFT dashes get the status frame. */
+        private const val TFT_STATUS_MS = 1_000L
 
         /** Compass arrows clockwise from north: one turn of the spinning arrow. */
         private val SPIN = listOf(
@@ -1182,6 +1238,7 @@ class DashService : Service(), ClusterLink.Listener {
         const val OVERHEAT_TEXT = "ENGINE HOT"
         const val REJECTED_TEXT = "REJECTED"
         const val WARMED_UP_TEXT = "WARMED UP"
+        private const val TEST_NAME = "NexTurn Test"
         const val ACTION_STOP = "in.NexTurn.STOP"
 
         @Volatile var instance: DashService? = null
@@ -1317,9 +1374,8 @@ class DashService : Service(), ClusterLink.Listener {
         }
 
         /**
-         * Shows [iconId] for 15 s with nav status [code] ('0'..'6'), to see
-         * what the dash does with each status. The arrow is swapped for the
-         * placeholder where the Suzuki apps do. False while a route is active.
+         * Shows a call or a message from "Zuki Test", sent the way a real one
+         * is. The call ends after 8 s. False unless the dash is connected.
          */
         fun testStatus(iconId: Int, code: Char): Boolean {
             val s = instance ?: return false
@@ -1378,6 +1434,25 @@ class DashService : Service(), ClusterLink.Listener {
                 s.wake()
                 val f = SuzukiFrames.navigationText(ClusterIcon.STRAIGHT.id, toTurn, eta, remaining)
                 AppLog.d("Dash", "Testing text \"$toTurn\" \"$eta\" \"$remaining\": ${SuzukiFrames.hex(f)}")
+            }
+            return true
+        }
+
+        /**
+         * Shows a call or a message from "NexTurn Test", sent the way a real one
+         * is. The call ends after 8 s. False unless the dash is connected.
+         */
+        fun testAlert(call: Boolean, whatsapp: Boolean): Boolean {
+            val s = instance ?: return false
+            if (s.link.state != ClusterLink.State.READY) return false
+            s.main.post {
+                AppLog.d("Dash", "Testing a ${if (whatsapp) "WhatsApp" else "phone"} ${if (call) "call" else "message"}")
+                if (call) {
+                    s.showAlert(Alert.Ringing(TEST_NAME, whatsapp))
+                    s.main.postDelayed({ s.showAlert(Alert.Answered(TEST_NAME, whatsapp)) }, 8_000)
+                } else {
+                    s.showAlert(Alert.Message(TEST_NAME, 1, whatsapp, fleeting = true))
+                }
             }
             return true
         }

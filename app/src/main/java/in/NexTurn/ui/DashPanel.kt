@@ -9,9 +9,11 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import in.NexTurn.R
 import in.NexTurn.fuel.Range
+import in.NexTurn.nav.NavRepository
 import in.NexTurn.nav.NavSnapshot
 import in.NexTurn.protocol.BikeData
 import in.NexTurn.protocol.EngineState
+import in.NexTurn.trips.TripFormat
 import java.util.Locale
 
 /**
@@ -36,6 +38,10 @@ class DashPanel(private val host: MainActivity) {
         ellipsize = TextUtils.TruncateAt.END
     }
     private val speed = SpeedGaugeView(ui.ctx)
+    /** Whether the bike was there the last time this was drawn; null before the first time. */
+    private var wasLive: Boolean? = null
+    private var taps = 0
+    private var lastTap = 0L
 
     private val fuelIcon = ImageView(ui.ctx)
     private val fuel = FuelCellsView(ui.ctx)
@@ -65,6 +71,14 @@ class DashPanel(private val host: MainActivity) {
     private val eta = numberText(17f, Palette.TEXT)
     private val remaining = numberText(17f, Palette.TEXT)
     private val etaRow: LinearLayout
+
+    // While the bike is away, in the engine row's place: the last ride and the average mileage.
+    private val lastRide = numberText(17f, Palette.TEXT)
+    private val mileage = numberText(17f, Palette.TEXT)
+    private val lastRideBlock = awayBlock("Last Ride", lastRide)
+    private val mileageBlock = awayBlock("Mileage", mileage)
+    private val awayRow: LinearLayout
+    private var awayAlone: Boolean? = null
 
     private val odo = numberText(19f, Palette.TEXT)
     private val tripA = numberText(19f, Palette.TEXT)
@@ -104,6 +118,18 @@ class DashPanel(private val host: MainActivity) {
         content.addView(topRow)
         content.addView(View(ui.ctx).apply { setBackgroundColor(Palette.BORDER) },
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(1)))
+        // Two quick taps while the bike is away: the dial sweeps like at key-on.
+        speed.setOnClickListener {
+            val now = android.os.SystemClock.uptimeMillis()
+            taps = if (now - lastTap < 500) taps + 1 else 1
+            lastTap = now
+            if (taps == 2 && wasLive == false) {
+                speed.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                speed.playKeyOn()
+                fuel.playKeyOn()
+            }
+        }
+        speed.isSoundEffectsEnabled = false
         // The engine's state (Bike Not Connected, Warming Up, Hot) sits centred in the gap under the speedo's arc.
         content.addView(android.widget.FrameLayout(ui.ctx).apply {
             addView(speed, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(190)))
@@ -158,6 +184,14 @@ class DashPanel(private val host: MainActivity) {
         }
         content.addView(etaRow)
 
+        awayRow = LinearLayout(ui.ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(lastRideBlock)
+            addView(mileageBlock)
+        }
+        mileageBlock.setOnClickListener { host.showFuel() }
+        content.addView(awayRow)
+
         content.background = ui.rounded(Palette.SURFACE, 22, Palette.BORDER)
         view = content
 
@@ -179,15 +213,18 @@ class DashPanel(private val host: MainActivity) {
     fun render(
         nav: NavSnapshot?, data: BikeData?, live: Boolean, etaText: String?, syncNote: String?, syncedAt: String?, range: Range?,
         parked: in.NexTurn.trips.Parked? = null,
+        lastTrip: in.NexTurn.trips.Trip? = null,
+        kmpl: Double? = null,
     ) {
         this.syncedAt.text = syncedAt.orEmpty()
         this.syncedAt.visibility = if (syncedAt.isNullOrBlank()) View.GONE else View.VISIBLE
         this.syncedAt.contentDescription = syncedAt?.let { "Last synced " + it.replace('\n', ' ') }
 
         val art = nav?.let { TurnArt.of(it.icon) }
-        turn.set(art, nav?.metersToTurn)
+        val toTurn = nav?.let { NavRepository.metersToTurn(it) }
+        turn.set(art, toTurn)
         turn.contentDescription = nav?.icon?.label ?: "No route"
-        distance.text = nav?.metersToTurn?.let { formatDistance(it) } ?: "--"
+        distance.text = toTurn?.let { formatDistance(it) } ?: "--"
         distance.setTextColor(if (nav == null) Palette.MUTED else Palette.TEXT)
         val text = when {
             nav == null -> "Start a route in Google Maps"
@@ -198,7 +235,8 @@ class DashPanel(private val host: MainActivity) {
         instruction.setTextColor(Palette.MUTED)
         renderParked(if (nav == null) parked else null)
 
-        speed.setSpeed(if (live) data?.speedKmh else null)
+        // Range takes the empty speed dial while the bike is away.
+        val away = if (!live && data != null && data.batteryPercent == null) range else null
 
         if (data == null) {
             fuelRow.visibility = View.GONE
@@ -219,7 +257,7 @@ class DashPanel(private val host: MainActivity) {
             fuelIcon.setColorFilter(fuel.levelColor)
             fuelRow.contentDescription = if (battery != null) "Battery $battery%" else
                 "Fuel $filled of ${BikeData.MAX_FUEL_BARS} bars" + (range?.let { ", about ${it.km} km left. Opens Fuel." } ?: "")
-            val showRange = battery == null && range != null
+            val showRange = battery == null && range != null && away == null
             rangeText.visibility = if (showRange) View.VISIBLE else View.GONE
             rangeUnit.visibility = rangeText.visibility
             rangeText.text = range?.let { "≈ ${it.km}" } ?: ""
@@ -230,7 +268,17 @@ class DashPanel(private val host: MainActivity) {
             fuelRow.isClickable = battery == null
         }
 
-        renderEngine(data?.engineTempC, live)
+        // The bike has just come on and is standing still: the dial sweeps like a real one.
+        if (live && wasLive == false && data?.speedKmh == 0) {
+            speed.playKeyOn()
+            fuel.playKeyOn()
+        }
+        wasLive = live
+        if (away != null) speed.setRange(away.km, (data?.fuelBars ?: 0) / BikeData.MAX_FUEL_BARS.toFloat(), fuel.levelColor)
+        else speed.setSpeed(if (live) data?.speedKmh else null)
+
+        renderEngine(if (away == null) data?.engineTempC else null, live)
+        renderAway(if (away != null && nav == null) lastTrip else null, if (away != null && nav == null) kmpl else null)
 
         etaRow.visibility = if (nav == null) View.GONE else View.VISIBLE
         eta.text = etaText ?: "--"
@@ -245,6 +293,28 @@ class DashPanel(private val host: MainActivity) {
         sync.text = syncNote.orEmpty()
         sync.visibility = if (syncNote.isNullOrBlank()) View.GONE else View.VISIBLE
         sync.setTextColor(if (live) Palette.OK else Palette.MUTED)
+    }
+
+    private fun renderAway(trip: in.NexTurn.trips.Trip?, kmpl: Double?) {
+        awayRow.visibility = if (trip == null && kmpl == null) View.GONE else View.VISIBLE
+        lastRideBlock.visibility = if (trip == null) View.GONE else View.VISIBLE
+        mileageBlock.visibility = if (kmpl == null) View.GONE else View.VISIBLE
+        // Side by side they are two lines each; one alone is a single line across the card.
+        val alone = trip == null || kmpl == null
+        if (alone != awayAlone) {
+            awayAlone = alone
+            layAway(lastRideBlock, alone, Gravity.START)
+            layAway(mileageBlock, alone, Gravity.END)
+        }
+        if (trip != null) {
+            lastRide.text = TripFormat.distance(trip.distanceKm) + " · " + TripFormat.duration(trip.durationSeconds)
+            lastRideBlock.contentDescription = "Last ride, ${lastRide.text}. Opens it."
+            lastRideBlock.setOnClickListener { host.showTrip(trip.id) }
+        }
+        if (kmpl != null) {
+            mileage.text = FuelFormat.kmpl(kmpl) + " km/l"
+            mileageBlock.contentDescription = "Average mileage ${FuelFormat.kmpl(kmpl)} km per litre. Opens Fuel."
+        }
     }
 
     /** Parked Spot takes over the idle top row: no extra room on the page. */
@@ -345,6 +415,22 @@ class DashPanel(private val host: MainActivity) {
     }
 
     private fun label(s: String) = ui.caption(s)
+
+    /** One line with the value on the right when [alone], else two lines against [side]. */
+    private fun layAway(block: LinearLayout, alone: Boolean, side: Int) {
+        val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
+        block.orientation = if (alone) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+        block.gravity = if (alone) Gravity.CENTER_VERTICAL else side
+        block.getChildAt(0).layoutParams = if (alone) LinearLayout.LayoutParams(0, wrap, 1f) else LinearLayout.LayoutParams(wrap, wrap)
+        block.getChildAt(1).layoutParams = LinearLayout.LayoutParams(wrap, wrap)
+        block.layoutParams = if (alone || side == Gravity.START) LinearLayout.LayoutParams(0, wrap, 1f) else LinearLayout.LayoutParams(wrap, wrap)
+    }
+
+    private fun awayBlock(title: String, value: TextView): LinearLayout = ui.vstack(0, label(title), value).apply {
+        isClickable = true
+        isFocusable = true
+        background = ui.pressable(0, 10)
+    }
 
     /** A centred label and number on a small card. */
     private fun chip(title: String, value: TextView): LinearLayout {

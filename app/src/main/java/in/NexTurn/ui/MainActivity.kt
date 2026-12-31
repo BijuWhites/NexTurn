@@ -25,6 +25,7 @@ import in.NexTurn.nav.MapsNavListener
 import in.NexTurn.service.DashService
 import in.NexTurn.service.Wake
 import in.NexTurn.update.Updater
+import in.NexTurn.protocol.ClusterModels
 import in.NexTurn.util.AppLog
 import in.NexTurn.util.Places
 import in.NexTurn.util.Prefs
@@ -572,6 +573,12 @@ class MainActivity : Activity() {
             dot.animate().cancel()
             dot.alpha = if (active) 1f else 0f
         }
+        if (tab == Tab.BIKE && bikeHasThermals != hasEngineTemp) {
+            // A different bike was chosen: the switcher at the top of each may have gained or lost Thermals.
+            bikeHasThermals = hasEngineTemp
+            listOf("thermals", "fuel", "motion", "maintenance").forEach { screens.remove(it) }
+        }
+        if (bikeSection == BIKE_THERMALS && !hasEngineTemp) bikeSection = BIKE_FUEL
         // The active tab's dot glides in, everything else just dims out.
         tabDots[Tab.entries.indexOf(tab)].animate()
             .alpha(1f).setDuration(if (Anim.on(this)) 180 else 0).start()
@@ -603,6 +610,11 @@ class MainActivity : Activity() {
 
     /** Which part of the Bike tab is open: Thermals, Fuel, Motion or Service. */
     private var bikeSection = BIKE_THERMALS
+    /** Whether the Bike pages were made with Thermals in their switcher. */
+    private var bikeHasThermals = true
+
+    /** False on scooters whose dash has no engine temperature: Thermals is left out for them. */
+    val hasEngineTemp: Boolean get() = ClusterModels.fromBleName(prefs.clusterName).hasEngineTemp
 
     /** Opens the Bike tab on Thermals, Fuel, Motion or Service. */
     fun showBikeSection(section: Int) {
@@ -612,8 +624,10 @@ class MainActivity : Activity() {
 
     /** "Bike" and the Thermals / Fuel / Motion / Service switcher, at the top of each. */
     fun bikeHeader(section: Int): View {
-        val switcher = ui.segmented(listOf("Thermals", "Fuel", "Motion", "Service"), section, fill = true, stay = false) { i ->
-            if (i != bikeSection) showBikeSection(i)
+        val sections = listOf(BIKE_THERMALS to "Thermals", BIKE_FUEL to "Fuel", BIKE_MOTION to "Motion", BIKE_SERVICE to "Service")
+            .filter { it.first != BIKE_THERMALS || hasEngineTemp }
+        val switcher = ui.segmented(sections.map { it.second }, sections.indexOfFirst { it.first == section }, fill = true, stay = false) { i ->
+            if (sections[i].first != bikeSection) showBikeSection(sections[i].first)
         }
         return ui.vstack(
             10,
