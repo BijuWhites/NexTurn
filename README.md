@@ -6,7 +6,7 @@
 
   <p>
     <a href="https://github.com/BijuWhites/NexTurn/releases/latest"><img src="https://img.shields.io/badge/Download_the_APK-2D6BFF?style=for-the-badge&logo=android&logoColor=white" alt="Download the APK" height="36"></a>
-    <a href="https://t.me/Zuki_Nav_Chat"><img src="https://img.shields.io/badge/Join_the_support_group-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Join the support group on Telegram" height="36"></a>
+    <a href="https://chat.whatsapp.com/FKPZxkPMwfAJa6X1XwFecd"><img src="https://img.shields.io/badge/Join_the_support_group-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Join the support group on WhatsApp" height="36"></a>
   </p>
   <p>Got a problem, or it works on your bike? Tell us in the group.</p>
 
@@ -158,7 +158,7 @@ and should work there as long as the dash has Suzuki Ride Connect:
 The upstream project was fully tested on a Gixxer SF 250. NexTurn is tested
 on a V-Strom 250 SX. If you try another model, please
 [say how it went](https://github.com/BijuWhites/NexTurn/issues) or in the
-[rider's support group on Telegram](https://t.me/Zuki_Nav_Chat).
+[rider's support group on WhatsApp](https://chat.whatsapp.com/FKPZxkPMwfAJa6X1XwFecd).
 Bikes sold outside India use other connectivity systems and aren't supported.
 
 <details>
@@ -501,7 +501,7 @@ ui/         screens (Ride, Trips, Dash Test, Settings, Setup), themes and shared
 ## Contributing
 
 Found a bug or have an idea? [Open an issue](https://github.com/BijuWhites/NexTurn/issues) or tell us in the
-[rider's support group on Telegram](https://t.me/Zuki_Nav_Chat), with the log from
+[rider's support group on WhatsApp](https://chat.whatsapp.com/FKPZxkPMwfAJa6X1XwFecd), with the log from
 **Settings › Troubleshooting › Share Log** if something went wrong. Reports from
 other models help the most, especially results from **Dash Test › Cycle All**.
 ## Acknowledgements

@@ -829,7 +829,7 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
                     ui.navRow("Share Log") { host.shareLog() },
                 ),
                 ui.listCard(
-                    ui.row("Join The Support Group", "Ask for help on Telegram, with your log", ui.text("↗", 16f, Palette.MUTED)).apply {
+                    ui.row("Join The Support Group", "Ask for help on WhatsApp, with your log", ui.text("↗", 16f, Palette.MUTED)).apply {
                         isClickable = true
                         isFocusable = true
                         background = android.graphics.drawable.RippleDrawable(

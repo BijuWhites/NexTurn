@@ -7,8 +7,8 @@ import android.widget.LinearLayout
 import com.nexturn.R
 import com.nexturn.update.Updater
 
-/** The riders' support group on Telegram. */
-private const val SUPPORT_GROUP_URL = "https://t.me/Zuki_Nav_Chat"
+/** The riders' support group on WhatsApp. */
+private const val SUPPORT_GROUP_URL = "https://chat.whatsapp.com/FKPZxkPMwfAJa6X1XwFecd"
 
 /** Opens the group. From then on, Settings doesn't suggest joining it. */
 internal fun MainActivity.openSupportGroup() {
@@ -40,7 +40,7 @@ class AboutScreen(host: MainActivity) : Screen(host) {
             header,
             aboutCard(),
             ui.listCard(
-                linkRow(R.drawable.ic_sec_message, "Join The Support Group", "Help and updates on Telegram") { host.openSupportGroup() },
+                linkRow(R.drawable.ic_sec_message, "Join The Support Group", "Help and updates on WhatsApp") { host.openSupportGroup() },
                 linkRow(R.drawable.ic_code, "Source Code", "github.com/${Updater.REPO}", "https://github.com/${Updater.REPO}"),
                 linkRow(R.drawable.ic_globe, "NexTurn", "github.com/BijuWhites/NexTurn", WEBSITE),
                 linkRow(R.drawable.ic_globe, "Original App", "th4rv4.github.io/Zuki_Nav", "https://th4rv4.github.io/Zuki_Nav/"),
