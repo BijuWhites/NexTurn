@@ -19,11 +19,11 @@ fun signingValue(name: String): String? = System.getenv(name)?.takeIf { it.isNot
 val releaseStore: String? = signingValue("RELEASE_STORE_FILE")
 
 android {
-    namespace = "in.NexTurn"
+    namespace = "com.nexturn"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "in.NexTurn"
+        applicationId = "com.nexturn"
         minSdk = 29
         targetSdk = 35
         // CI passes -PappVersionName / -PappVersionCode from the git tag.

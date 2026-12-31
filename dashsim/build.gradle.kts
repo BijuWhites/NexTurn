@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "in.NexTurn.ridersim"
+    namespace = "com.nexturn.ridersim"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "in.NexTurn.ridersim"
+        applicationId = "com.nexturn.ridersim"
         minSdk = 29
         targetSdk = 35
         versionCode = 1
@@ -28,7 +28,7 @@ android {
     }
 
     // Speaks the same frames as the app: share its protocol code.
-    sourceSets["main"].java.srcDir("../app/src/main/java/in/NexTurn/protocol")
+    sourceSets["main"].java.srcDir("../app/src/main/java/com/nexturn/protocol")
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

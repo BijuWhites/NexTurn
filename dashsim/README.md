@@ -51,8 +51,8 @@ prints OK or CHECK for each, then a count.
 
 The adb controls can also be used by hand:
 
-    adb shell am broadcast -n in.NexTurn.ridersim/.DashControl --es cmd speed --es value 60
-    adb shell am broadcast -n in.NexTurn.sim/in.NexTurn.sim.SimControl \
+    adb shell am broadcast -n com.nexturn.ridersim/.DashControl --es cmd speed --es value 60
+    adb shell am broadcast -n com.nexturn.sim/com.nexturn.sim.SimControl \
         --es cmd call --es caller saved --es end missed --ei secs 15
 
 NexTurn Dash Sim: `ignition on|off`, `engine on|off`, `speed <km/h>`,
