@@ -485,11 +485,21 @@ class Ui(val ctx: Context) {
                 contentDescription = label
                 if (singleLine) {
                     isSingleLine = true
-                    // Auto-size works in pixels, so convert the 10-13sp range with scaledDensity.
-                    val sp = ctx.resources.displayMetrics.scaledDensity
-                    setAutoSizeTextType(TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM)
-                    setAutoSizeMinTextSize(10 * sp)
-                    setAutoSizeMaxTextSize(13 * sp)
+                    // Keep the whole word on one line by shrinking it to fit the
+                    // option's width (only the 4+-option switchers reach this),
+                    // instead of letting it wrap to a second line.
+                    var sized = false
+                    addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+                        if (sized || v.width <= 0) return@addOnLayoutChangeListener
+                        sized = true
+                        val available = v.width - v.paddingLeft - v.paddingRight
+                        var size = 13f
+                        while (size > 8f && v.paint.measureText(label) > available) {
+                            size -= 0.5f
+                            v.textSize = size
+                        }
+                        v.textSize = size.coerceAtLeast(8f)
+                    }
                 }
             }
         }
