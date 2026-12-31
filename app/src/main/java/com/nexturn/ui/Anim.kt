@@ -15,7 +15,7 @@ object Anim {
         if (com.nexturn.util.Prefs(ctx).reduceMotion) return false
         // 0 is "animations off" from the system's Display & Animation settings.
         val scale = try {
-            Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATION_SCALE, 1f)
+            Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
         } catch (e: Exception) {
             1f
         }
