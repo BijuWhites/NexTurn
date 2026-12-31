@@ -145,7 +145,7 @@ class SuzukiFramesTest {
         val hi = SuzukiFrames.navigationText(40, "Hi", "Rider!", "NexTurn")
         assertEquals("HI  ", String(hi, 4, 4, Charsets.US_ASCII))
         assertEquals("RIDER!", String(hi, 9, 6, Charsets.US_ASCII))
-        assertEquals("NEXTURN", String(hi, 18, 4, Charsets.US_ASCII))
+        assertEquals("NEXT", String(hi, 18, 4, Charsets.US_ASCII))
         // Numbers are sent the way navigation sends them.
         val n = SuzukiFrames.navigationText(40, "50", "", "1.5")
         assertEquals("0050", String(n, 4, 4, Charsets.US_ASCII))

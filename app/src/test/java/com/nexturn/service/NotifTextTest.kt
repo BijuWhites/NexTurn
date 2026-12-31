@@ -83,7 +83,7 @@ class NotifTextTest {
         assertEquals("45s", NotifText.clock(45))
         assertEquals("25m", NotifText.clock(1520))
         assertEquals("1h 04m", NotifText.clock(3840))
-        assertEquals("3h 5m", NotifText.clock(3 * 3600 + 300))
-        assertEquals("3h 0m", NotifText.clock(3 * 3600))
+        assertEquals("3h 05m", NotifText.clock(3 * 3600 + 300))
+        assertEquals("3h 00m", NotifText.clock(3 * 3600))
     }
 }

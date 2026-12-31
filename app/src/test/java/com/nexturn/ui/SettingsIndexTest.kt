@@ -18,7 +18,7 @@ class SettingsIndexTest {
         assertTrue("Engine Heat Warning" in titles("overheat"))
         assertTrue("Papers" in titles("insurance"))
         assertTrue("Battery" !in titles("battery") && "Setup Checklist" in titles("battery"))
-        assertTrue("Theme" in titles("dark mode"))
+        assertTrue("Mode" in titles("dark mode"))
     }
 
     @Test fun titleMatchesComeFirst() {
