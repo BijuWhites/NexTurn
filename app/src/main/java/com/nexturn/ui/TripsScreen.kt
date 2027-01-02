@@ -7,6 +7,9 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.Switch
 import com.nexturn.R
+import com.nexturn.fuel.FuelBook
+import com.nexturn.fuel.FuelStore
+import com.nexturn.fuel.MileageChallenge
 import com.nexturn.trips.Trip
 import com.nexturn.trips.TripFormat
 import com.nexturn.trips.RouteStore
@@ -37,9 +40,23 @@ class TripsScreen(host: MainActivity) : Screen(host) {
     private val yearCard: LinearLayout = offerCard(yearTitle, yearSub, "Open", { year?.let { YearRecapView.show(host, it) } }) {
         prefs.yearRecapDismissed = year ?: 0
     }
+    private val mileageTitle = ui.text("", 15f, Palette.TEXT, Ui.Weight.MEDIUM)
+    private val mileageSub = ui.text("", 12f, Palette.MUTED)
+    private var mileage: MileageChallenge? = null
+    private val mileageCard: LinearLayout = offerCard(mileageTitle, mileageSub, "Share", { mileage?.let { MileageSheet(host, it).show() } }, R.drawable.ic_fuel, "Hide the Mileage Challenge") {
+        prefs.mileageCardDismissed = mileage?.month?.toString()
+    }
 
     /** A recap on offer at the top of the tab: tap to open, ✕ to hide it. */
-    private fun offerCard(title: View, sub: View, action: String, open: () -> Unit, hide: () -> Unit): LinearLayout = LinearLayout(ui.ctx).apply {
+    private fun offerCard(
+        title: View,
+        sub: View,
+        action: String,
+        open: () -> Unit,
+        iconRes: Int = R.drawable.ic_sec_route,
+        hideDescription: String = "Hide this recap",
+        hide: () -> Unit,
+    ): LinearLayout = LinearLayout(ui.ctx).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         background = ui.pressable(Palette.SURFACE, 20, Palette.BORDER)
@@ -47,13 +64,13 @@ class TripsScreen(host: MainActivity) : Screen(host) {
         isClickable = true
         isFocusable = true
         setOnClickListener { open() }
-        addView(ui.iconTile(R.drawable.ic_sec_route, 40, 20, Palette.ACCENT_SOFT, Palette.ACCENT_BG, 12),
+        addView(ui.iconTile(iconRes, 40, 20, Palette.ACCENT_SOFT, Palette.ACCENT_BG, 12),
             LinearLayout.LayoutParams(ui.dp(40), ui.dp(40)).apply { marginEnd = ui.dp(12) })
         addView(ui.vstack(2, title, sub), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         addView(ui.text(action, 13f, Palette.ACCENT_SOFT, Ui.Weight.MEDIUM))
         addView(ui.text("✕", 15f, Palette.MUTED).apply {
             setPadding(ui.dp(12), ui.dp(8), ui.dp(8), ui.dp(8))
-            contentDescription = "Hide this recap"
+            contentDescription = hideDescription
             isClickable = true
             setOnClickListener {
                 hide()
@@ -92,6 +109,7 @@ class TripsScreen(host: MainActivity) : Screen(host) {
         view = host.page(
             ui.title("Trips").apply { setPadding(ui.dp(4), 0, 0, 0) },
             yearCard,
+            mileageCard,
             recapCard,
             monthCard,
             ui.segmented(listOf("All", "Starred"), 0, fill = true) { starredOnly = it == 1; render() },
@@ -182,6 +200,20 @@ class TripsScreen(host: MainActivity) : Screen(host) {
         recap?.let { r ->
             recapTitle.text = "Your ${r.month.month.getDisplayName(java.time.format.TextStyle.FULL, Locale.US)} Recap"
             recapSub.text = RecapImage.value(r, "km") + " · " + r.rides + if (r.rides == 1) " ride" else " rides"
+        }
+
+        // The Mileage Challenge, offered during the first week of the month for the one
+        // that just ended, when the refill log has a full-tank-to-full-tank figure for it.
+        mileage = MileageChallenge.offered()
+            ?.takeIf { it.toString() != prefs.mileageCardDismissed }
+            ?.let { month ->
+                val refills = FuelStore.refills(host)
+                MileageChallenge.of(FuelBook.monthlyMileage(refills), month, FuelStore.modelName(host))
+            }
+        mileageCard.visibility = if (mileage == null) View.GONE else View.VISIBLE
+        mileage?.let { c ->
+            mileageTitle.text = "Your ${c.monthName} Mileage"
+            mileageSub.text = c.headline
         }
 
         // The year's recap, from 25 December to 15 January.

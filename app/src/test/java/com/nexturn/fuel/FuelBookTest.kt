@@ -194,4 +194,120 @@ class FuelBookTest {
         assertEquals(2, FuelBook.joinSame(listOf(typed(2, 1300, 5.0), typed(3, 1300, 5.0))).size)
         assertEquals(2, FuelBook.joinSame(listOf(seen(2, 1300), typed(3, 1310, 5.0))).size)
     }
+
+    // ---- Mileage Challenge: full-tank-to-full-tank km/l per month ----
+
+    private val kochi = java.time.ZoneId.of("Asia/Kolkata")
+
+    /** A timestamp at noon on [day] of [month] 2026, in [zone]. */
+    private fun at(month: Int, day: Int, zone: java.time.ZoneId = kochi): Long =
+        java.time.LocalDate.of(2026, month, day).atTime(12, 0).atZone(zone).toInstant().toEpochMilli()
+
+    /** A full refill typed by hand: the shape monthlyMileage cares about. */
+    private fun fillUp(t: Long, odo: Int, litres: Double?, estimated: Boolean = false) =
+        Refill(at = t, odoKm = odo, barsBefore = -1, barsAfter = -1, litres = litres, litresEstimated = estimated, full = true, answered = true)
+
+    @Test fun monthlyMileageSumsStretchesClosingInEachMonth() {
+        // Nov: 1000 -> 1500 on 10.0 L = 50.0. Dec: 1500 -> 2000 on 10.0 L = 50.0, then 2000 -> 2250 on 5.0 L = 50.0.
+        // Dec's km/l is total km / total litres = 750 / 15.0 = 50.0, with two stretches.
+        val fills = listOf(
+            fillUp(at(10, 28), 1000, 10.0),
+            fillUp(at(11, 20), 1500, 10.0),
+            fillUp(at(12, 5), 2000, 10.0),
+            fillUp(at(12, 22), 2250, 5.0),
+        )
+        val months = FuelBook.monthlyMileage(fills, kochi)
+        assertEquals(2, months.size)
+        assertEquals(java.time.YearMonth.of(2026, 11), months[0].month)
+        assertEquals(50.0, months[0].kmpl, 1e-9)
+        assertEquals(10.0, months[0].litres, 1e-9)
+        assertEquals(1, months[0].stretches)
+        assertEquals(java.time.YearMonth.of(2026, 12), months[1].month)
+        assertEquals(50.0, months[1].kmpl, 1e-9)
+        assertEquals(15.0, months[1].litres, 1e-9)
+        assertEquals(2, months[1].stretches)
+    }
+
+    @Test fun monthlyMileageCountsATopUpInsideTheStretch() {
+        // A part-fill between two full tanks: its km and litres belong to the stretch, and it starts no new one.
+        val fills = listOf(
+            fillUp(at(11, 1), 1000, 9.0),
+            fillUp(at(11, 10), 1300, 4.0).copy(full = false),
+            fillUp(at(11, 20), 1600, 5.0),
+            fillUp(at(12, 5), 2100, 10.0),
+        )
+        val months = FuelBook.monthlyMileage(fills, kochi)
+        assertEquals(java.time.YearMonth.of(2026, 11), months[0].month)
+        assertEquals(600.0 / 9.0, months[0].kmpl, 1e-9)
+        assertEquals(9.0, months[0].litres, 1e-9)
+        assertEquals(1, months[0].stretches)
+        assertEquals(java.time.YearMonth.of(2026, 12), months[1].month)
+        assertEquals(500.0 / 10.0, months[1].kmpl, 1e-9)
+    }
+
+    @Test fun monthlyMileageRejectsAStretchWithoutExactLitres() {
+        // Estimated litres, missing litres, and a missing litres on a middle top-up each spoil the stretch.
+        val estimated = listOf(fillUp(at(11, 1), 1000, 10.0), fillUp(at(11, 20), 1500, 11.0, estimated = true))
+        val missing = listOf(fillUp(at(11, 1), 1000, 10.0), fillUp(at(11, 20), 1500, null))
+        val gap = listOf(fillUp(at(11, 1), 1000, 10.0), fillUp(at(11, 10), 1200, null).copy(full = false), fillUp(at(11, 20), 1500, 5.0))
+        assertTrue(FuelBook.monthlyMileage(estimated, kochi).isEmpty())
+        assertTrue(FuelBook.monthlyMileage(missing, kochi).isEmpty())
+        assertTrue(FuelBook.monthlyMileage(gap, kochi).isEmpty())
+        // A part-fill with what's missing still works: only amount was typed, litres unknown.
+        val amountOnly = listOf(fillUp(at(11, 1), 1000, 10.0), fillUp(at(11, 10), 1250, null).copy(full = false, amount = 500.0), fillUp(at(11, 20), 1500, 5.0))
+        assertTrue(FuelBook.monthlyMileage(amountOnly, kochi).isEmpty())
+    }
+
+    @Test fun monthlyMileageAttributesAStretchToTheClosingMonth() {
+        // Opened in November, closed in December: it counts towards December.
+        val fills = listOf(fillUp(at(11, 28), 1000, 10.0), fillUp(at(12, 2), 1550, 10.0))
+        val months = FuelBook.monthlyMileage(fills, kochi)
+        assertEquals(listOf(java.time.YearMonth.of(2026, 12)), months.map { it.month })
+        assertEquals(55.0, months[0].kmpl, 1e-9)
+    }
+
+    @Test fun monthlyMileageUsesTheGivenZoneForTheMonthBoundary() {
+        // 23:30 UTC on 31 December is already 05:00 on 1 January in Kochi.
+        val utc = java.time.ZoneOffset.UTC
+        val newYearKochi = java.time.LocalDate.of(2027, 1, 1).atTime(0, 30).atZone(utc).toInstant().toEpochMilli()
+        val fills = listOf(fillUp(at(12, 20), 1000, 10.0), fillUp(newYearKochi, 1500, 10.0))
+        assertEquals(java.time.YearMonth.of(2027, 1), FuelBook.monthlyMileage(fills, kochi).single().month)
+        assertEquals(java.time.YearMonth.of(2026, 12), FuelBook.monthlyMileage(fills, utc).single().month)
+    }
+
+    @Test fun monthlyMileageLeavesOutMonthsWithoutAValidStretch() {
+        // October's refill opens a stretch that a top-up with unknown litres spoils;
+        // the estimated close on 20 December can't be used either, so no month has a figure.
+        val fills = listOf(
+            fillUp(at(10, 2), 500, 10.0),
+            fillUp(at(12, 1), 1000, null).copy(full = false),
+            fillUp(at(12, 20), 1400, 9.0, estimated = true),
+        )
+        assertTrue(FuelBook.monthlyMileage(fills, kochi).isEmpty())
+        // A good full-tank close after it gives December a figure: 1400 -> 1650 on 5.0 L = 50.0.
+        val months = FuelBook.monthlyMileage(fills + fillUp(at(12, 25), 1650, 5.0), kochi)
+        assertEquals(listOf(java.time.YearMonth.of(2026, 12)), months.map { it.month })
+        assertEquals(50.0, months[0].kmpl, 1e-9)
+        assertEquals(1, months[0].stretches)
+    }
+
+    @Test fun monthlyMileageIsTheSameAsMileagePerTankWhenAllInOneMonth() {
+        val fills = listOf(
+            fillUp(at(11, 1), 1000, 8.0),
+            fillUp(at(11, 6), 1400, 8.0),
+            fillUp(at(11, 11), 1500, 2.0).copy(full = false),
+            fillUp(at(11, 15), 1800, 6.0),
+        )
+        val m = FuelBook.mileage(fills)
+        val month = FuelBook.monthlyMileage(fills, kochi).single()
+        assertEquals(m.average!!, month.kmpl, 1e-9)
+        assertEquals(m.perTank.size, month.stretches)
+    }
+
+    @Test fun monthlyMileageIgnoresOrderOfRefills() {
+        val fills = listOf(fillUp(at(12, 20), 1500, 10.0), fillUp(at(11, 1), 1000, 10.0))
+        val months = FuelBook.monthlyMileage(fills.reversed(), kochi)
+        assertEquals(50.0, months.single().kmpl, 1e-9)
+        assertEquals(java.time.YearMonth.of(2026, 12), months.single().month)
+    }
 }

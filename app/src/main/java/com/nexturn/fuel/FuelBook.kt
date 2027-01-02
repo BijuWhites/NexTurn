@@ -1,5 +1,8 @@
 package com.nexturn.fuel
 
+import java.time.Instant
+import java.time.YearMonth
+import java.time.ZoneId
 import kotlin.math.abs
 import kotlin.math.max
 
@@ -66,6 +69,20 @@ data class Mileage(
     val perTank: List<Double>,
     /** Rupees per km, from stretches where every refill has an amount. */
     val costPerKm: Double?,
+)
+
+/**
+ * One month of full-tank-to-full-tank mileage: km/l over every valid stretch
+ * that closed in that month.
+ */
+data class MonthMileage(
+    val month: YearMonth,
+    /** Total km over total litres for the stretches that closed in this month. */
+    val kmpl: Double,
+    /** Litres filled, summed over those stretches. */
+    val litres: Double,
+    /** How many full-tank-to-full-tank stretches closed in this month. */
+    val stretches: Int,
 )
 
 /**
@@ -250,6 +267,47 @@ object FuelBook {
             perTank = perTank,
             costPerKm = if (costKm > 0) costAmount / costKm else null,
         )
+    }
+
+    /**
+     * Full-tank-to-full-tank mileage per month, oldest first. A stretch counts
+     * the same way as in [mileage]: every refill from the first full tank to
+     * the closing full tank needs exact litres. A stretch belongs to the month
+     * of the full-tank refill that closed it. Months with no usable stretch
+     * are left out.
+     */
+    fun monthlyMileage(refills: List<Refill>, zone: ZoneId = ZoneId.systemDefault()): List<MonthMileage> {
+        val list = refills.sortedBy { it.at }
+        val km = HashMap<YearMonth, Double>()
+        val litres = HashMap<YearMonth, Double>()
+        val count = HashMap<YearMonth, Int>()
+        var anchor: Refill? = null
+        var stretchLitres = 0.0
+        var exact = true
+        for (r in list) {
+            if (anchor != null) {
+                val l = r.litres
+                if (l == null || r.litresEstimated) exact = false else stretchLitres += l
+                if (r.full) {
+                    val stretchKm = (r.odoKm - anchor.odoKm).toDouble()
+                    if (exact && stretchLitres > 0 && stretchKm > 0) {
+                        val month = YearMonth.from(Instant.ofEpochMilli(r.at).atZone(zone))
+                        km[month] = (km[month] ?: 0.0) + stretchKm
+                        litres[month] = (litres[month] ?: 0.0) + stretchLitres
+                        count[month] = (count[month] ?: 0) + 1
+                    }
+                }
+            }
+            if (r.full) {
+                anchor = r
+                stretchLitres = 0.0
+                exact = true
+            }
+        }
+        return km.keys.sorted().map { month ->
+            val l = litres[month]!!
+            MonthMileage(month, km[month]!! / l, l, count[month]!!)
+        }
     }
 
     /**

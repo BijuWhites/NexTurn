@@ -348,6 +348,16 @@ class Prefs(context: Context) {
         get() = sp.getInt(K_YEAR_DISMISSED, 0)
         set(v) = sp.edit().putInt(K_YEAR_DISMISSED, v).apply()
 
+    /** The month (yyyy-MM) whose Mileage Challenge card was closed on the Trips tab. */
+    var mileageCardDismissed: String?
+        get() = sp.getString(K_MILEAGE_DISMISSED, null)
+        set(v) = sp.edit().putString(K_MILEAGE_DISMISSED, v).apply()
+
+    /** Mileage Challenge card background, one of ShareImage.BG_DARK / BG_LIGHT; dark to start with. */
+    var mileageBackground: Int
+        get() = sp.getInt(K_MILEAGE_BG, 1)
+        set(v) = sp.edit().putInt(K_MILEAGE_BG, v).apply()
+
     /** Year Recap's background, one of ShareImage.BG_...; dark to start with. */
     var yearBackground: Int
         get() = sp.getInt(K_YEAR_BG, 1)
@@ -505,6 +515,8 @@ class Prefs(context: Context) {
         private const val K_RECAP_DISMISSED = "recap_dismissed"
         private const val K_YEAR_DISMISSED = "year_recap_dismissed"
         private const val K_YEAR_BG = "year_recap_background"
+        private const val K_MILEAGE_DISMISSED = "mileage_card_dismissed"
+        private const val K_MILEAGE_BG = "mileage_card_background"
         private const val K_AUTO_REPLY_TEXT = "auto_reply_text"
         private const val K_AUTO_REPLY_CONTACTS = "auto_reply_contacts_only"
         private const val K_AUTO_REPLY_EVERY = "auto_reply_every_min"

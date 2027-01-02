@@ -45,6 +45,10 @@ object FuelStore {
 
     fun mileage(ctx: Context): Mileage = FuelBook.mileage(refills(ctx))
 
+    /** The bike's model name for the Mileage Challenge card, from the paired cluster; "My bike" when none. */
+    fun modelName(ctx: Context): String =
+        Prefs(ctx).clusterName?.let { ClusterModels.fromBleName(it).displayName }?.takeIf { it.isNotBlank() } ?: "My bike"
+
     fun range(ctx: Context, odoKm: Int): Range? {
         val spec = spec(ctx) ?: return null
         val s = state(ctx)

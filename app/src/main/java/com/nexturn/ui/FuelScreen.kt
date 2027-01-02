@@ -18,6 +18,7 @@ import android.widget.Switch
 import android.widget.TextView
 import com.nexturn.fuel.FuelBook
 import com.nexturn.fuel.FuelStore
+import com.nexturn.fuel.MileageChallenge
 import com.nexturn.fuel.Range
 import com.nexturn.fuel.Refill
 import com.nexturn.service.DashService
@@ -72,6 +73,12 @@ class FuelScreen(host: MainActivity) : Screen(host) {
         13f, Palette.MUTED,
     ).apply { setPadding(ui.dp(4), 0, ui.dp(4), 0) }
     private val petrolOnly = ui.text("Fuel tracking is for petrol models. This bike reports battery charge instead.", 14f, Palette.MUTED)
+    private val shareMileage = ui.button("Share Mileage Card", Ui.Btn.SECONDARY, 48) {
+        val months = FuelBook.monthlyMileage(FuelStore.refills(host))
+        val challenge = MileageChallenge.latest(months, FuelStore.modelName(host))
+        if (challenge == null) host.toast("No full-tank-to-full-tank figure yet")
+        else MileageSheet(host, challenge).show()
+    }
 
     private val changed: () -> Unit = { render() }
 
@@ -144,11 +151,12 @@ class FuelScreen(host: MainActivity) : Screen(host) {
             refillCard,
             empty,
             ui.button("Add Refill", Ui.Btn.SECONDARY, 48) { RefillSheet(host, null).show() },
+            shareMileage,
             ui.sectionHeader(com.nexturn.R.drawable.ic_fuel, "Fuel Settings"),
             settingsCard(),
             note,
         )
-        listOf(hero, stats, chartCard, barsCard).forEach { petrolViews += it }
+        listOf(hero, stats, chartCard, barsCard, shareMileage).forEach { petrolViews += it }
     }
 
     override fun onShow() {
