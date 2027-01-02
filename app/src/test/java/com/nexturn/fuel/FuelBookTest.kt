@@ -269,7 +269,7 @@ class FuelBookTest {
     @Test fun monthlyMileageUsesTheGivenZoneForTheMonthBoundary() {
         // 23:30 UTC on 31 December is already 05:00 on 1 January in Kochi.
         val utc = java.time.ZoneOffset.UTC
-        val newYearKochi = java.time.LocalDate.of(2027, 1, 1).atTime(0, 30).atZone(utc).toInstant().toEpochMilli()
+        val newYearKochi = java.time.LocalDate.of(2026, 12, 31).atTime(23, 30).atZone(utc).toInstant().toEpochMilli()
         val fills = listOf(fillUp(at(12, 20), 1000, 10.0), fillUp(newYearKochi, 1500, 10.0))
         assertEquals(java.time.YearMonth.of(2027, 1), FuelBook.monthlyMileage(fills, kochi).single().month)
         assertEquals(java.time.YearMonth.of(2026, 12), FuelBook.monthlyMileage(fills, utc).single().month)

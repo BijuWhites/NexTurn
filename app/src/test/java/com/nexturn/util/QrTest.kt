@@ -20,8 +20,9 @@ class QrTest {
 
     @Test fun allSizesFollowTheVersionRule() {
         // Version v is 17 + 4v modules wide; the capacity steps give v1..v10 sizes.
+        // 200 bytes is 1616 bits of data: too big for v8 (level L holds 152 bytes), so it is a v9.
         val sizes = listOf(5, 20, 40, 60, 100, 120, 150, 200, 260)
-        val expected = listOf(21, 25, 29, 33, 37, 41, 45, 49, 57)
+        val expected = listOf(21, 25, 29, 33, 37, 41, 45, 53, 57)
         sizes.zip(expected).forEach { (len, size) ->
             val m = Qr.encode("x".repeat(len))
             assertEquals("length $len", size, m.size)
