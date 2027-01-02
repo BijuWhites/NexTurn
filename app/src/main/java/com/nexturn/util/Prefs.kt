@@ -363,6 +363,11 @@ class Prefs(context: Context) {
         get() = sp.getInt(K_YEAR_BG, 1)
         set(v) = sp.edit().putInt(K_YEAR_BG, v).apply()
 
+    /** The app has been seen allowed to run without battery limits at least once. */
+    var batteryWasUnrestricted: Boolean
+        get() = sp.getBoolean(K_BATTERY_UNRESTRICTED, false)
+        set(v) = sp.edit().putBoolean(K_BATTERY_UNRESTRICTED, v).apply()
+
     /** Where the bike was parked: "lat;lng;time;place", or null. */
     var parkedSpot: String?
         get() = sp.getString(K_PARKED, null)
@@ -517,6 +522,7 @@ class Prefs(context: Context) {
         private const val K_YEAR_BG = "year_recap_background"
         private const val K_MILEAGE_DISMISSED = "mileage_card_dismissed"
         private const val K_MILEAGE_BG = "mileage_card_background"
+        private const val K_BATTERY_UNRESTRICTED = "battery_was_unrestricted"
         private const val K_AUTO_REPLY_TEXT = "auto_reply_text"
         private const val K_AUTO_REPLY_CONTACTS = "auto_reply_contacts_only"
         private const val K_AUTO_REPLY_EVERY = "auto_reply_every_min"

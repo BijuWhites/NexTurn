@@ -221,6 +221,8 @@ class MainActivity : Activity() {
         super.onResume()
         resumed = true
         current?.onShow()
+        // On resume rather than launch only: a system update can reset it and restart the app.
+        if (batteryUnrestricted()) prefs.batteryWasUnrestricted = true
         checkBluetooth()
         checkLocation()
         wakeIfAsleep()
@@ -740,6 +742,17 @@ class MainActivity : Activity() {
     fun batteryUnrestricted(): Boolean =
         getSystemService(android.os.PowerManager::class.java)?.isIgnoringBatteryOptimizations(packageName) ?: true
 
+    /**
+     * True when the phone limits the app even though this app was allowed before: then Android's
+     * "Allow" popup can't fix it again, and the battery page under App Info is where to go.
+     * Remembers the first time the allowance is seen, so the state before it is never held against it.
+     */
+    fun batteryNeedsAppInfo(): Boolean {
+        val free = batteryUnrestricted()
+        if (free) prefs.batteryWasUnrestricted = true
+        return !free && prefs.batteryWasUnrestricted
+    }
+
     /** Android's prompt to let the app run without battery limits, or its settings list where that fails. */
     @android.annotation.SuppressLint("BatteryLife")
     fun askBatteryUnrestricted() {
@@ -752,6 +765,15 @@ class MainActivity : Activity() {
                 openAppInfo(packageName)
             }
         }
+    }
+
+    /**
+     * The phone already has the app on its battery page but doesn't count it as unrestricted
+     * (OnePlus / OPPO Smart mode does this): the system popup won't change it, so open App Info
+     * and let the rider set the battery option there.
+     */
+    fun openBatterySettings() {
+        openAppInfo(packageName)
     }
 
     fun setupComplete(): Boolean = hasBlePermissions() && hasListenerAccess() && prefs.clusterAddress != null

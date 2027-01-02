@@ -45,9 +45,14 @@ object SetupChecklist {
             ) { host.openListenerSettings() },
             Item(
                 "Battery Unrestricted",
-                if (host.batteryUnrestricted()) "Android won't stop the app mid-ride" else "Android may stop the app mid-ride",
-                host.batteryUnrestricted(), true, "Fix",
-            ) { host.askBatteryUnrestricted() },
+                when {
+                    host.batteryUnrestricted() -> "Android won't stop the app mid-ride"
+                    host.batteryNeedsAppInfo() -> "Turned off again. App Info › Battery › Allow background activity"
+                    else -> "Android may stop the app mid-ride"
+                },
+                host.batteryUnrestricted(), true,
+                if (host.batteryNeedsAppInfo()) "Battery Settings" else "Fix",
+            ) { if (host.batteryNeedsAppInfo()) host.openBatterySettings() else host.askBatteryUnrestricted() },
             Item(
                 "Bike Paired", bike?.let { ClusterModels.fromBleName(it).displayName } ?: "No bike chosen yet",
                 prefs.clusterAddress != null, true, "Set Up",
