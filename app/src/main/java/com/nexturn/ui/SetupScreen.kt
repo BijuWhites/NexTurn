@@ -130,7 +130,7 @@ class SetupScreen(host: MainActivity) : Screen(host) {
         val paired = prefs.clusterAddress != null
         progress.set(listOf(ble, listener, maps, paired).count { it }, 4)
 
-        val card = ui.listCard(
+        val rows = mutableListOf<View>(
             ui.row(
                 "Nearby Devices", "To find and talk to the dash",
                 if (ble) ui.text("Allowed", 13f, Palette.OK) else smallButton("Grant") { host.requestBlePermissions() },
@@ -152,40 +152,36 @@ class SetupScreen(host: MainActivity) : Screen(host) {
                 ui.badge(if (contacts) Ui.Badge.Done else Ui.Badge.Step(4)),
                 tag = "Optional",
             ),
-            ui.row(
+        )
+        // Shown only while the other app is on the phone; once it is gone the row goes too.
+        if (rcInstalled) {
+            rows += ui.row(
                 "Remove Ride Connect",
-                if (rcInstalled) "Suzuki's app grabs the dash and can cut NexTurn off mid-ride. The dash takes one phone app at a time"
-                else "The dash takes one phone app at a time",
-                if (rcInstalled) {
-                    ui.button("Uninstall", Ui.Btn.WARN, 36) { host.uninstallRideConnect() }.apply {
-                        textSize = 13f
-                        setPadding(ui.dp(12), 0, ui.dp(12), 0)
-                    }
-                } else {
-                    ui.text("Not Installed", 13f, Palette.OK)
+                "Suzuki's app grabs the dash and can cut NexTurn off mid-ride. The dash takes one phone app at a time",
+                ui.button("Uninstall", Ui.Btn.WARN, 36) { host.uninstallRideConnect() }.apply {
+                    textSize = 13f
+                    setPadding(ui.dp(12), 0, ui.dp(12), 0)
                 },
-                ui.badge(if (rcInstalled) Ui.Badge.Todo else Ui.Badge.Done),
+                ui.badge(Ui.Badge.Todo),
             ).apply {
                 // The reason in yellow while it's installed.
-                if (rcInstalled) ((getChildAt(1) as? LinearLayout)?.getChildAt(1) as? android.widget.TextView)?.setTextColor(Palette.WARN)
-            },
-            ui.row(
+                ((getChildAt(1) as? LinearLayout)?.getChildAt(1) as? android.widget.TextView)?.setTextColor(Palette.WARN)
+            }
+        }
+        if (zukiInstalled) {
+            rows += ui.row(
                 "Remove Zuki Nav",
-                if (zukiInstalled) "The original Zuki Nav is still installed. It talks to the same dash, so only one works at a time"
-                else "Not installed",
-                if (zukiInstalled) {
-                    ui.button("Uninstall", Ui.Btn.WARN, 36) { host.uninstallZukiNav() }.apply {
-                        textSize = 13f
-                        setPadding(ui.dp(12), 0, ui.dp(12), 0)
-                    }
-                } else {
-                    ui.text("Not Installed", 13f, Palette.OK)
+                "The original Zuki Nav is still installed. It talks to the same dash, so only one works at a time",
+                ui.button("Uninstall", Ui.Btn.WARN, 36) { host.uninstallZukiNav() }.apply {
+                    textSize = 13f
+                    setPadding(ui.dp(12), 0, ui.dp(12), 0)
                 },
-                ui.badge(if (zukiInstalled) Ui.Badge.Todo else Ui.Badge.Done),
+                ui.badge(Ui.Badge.Todo),
             ).apply {
-                if (zukiInstalled) ((getChildAt(1) as? LinearLayout)?.getChildAt(1) as? android.widget.TextView)?.setTextColor(Palette.WARN)
-            },
-        )
+                ((getChildAt(1) as? LinearLayout)?.getChildAt(1) as? android.widget.TextView)?.setTextColor(Palette.WARN)
+            }
+        }
+        val card = ui.listCard(*rows.toTypedArray())
         checklist.addView(card)
 
         val done = host.setupComplete()

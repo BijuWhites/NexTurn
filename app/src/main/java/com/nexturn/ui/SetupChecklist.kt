@@ -52,16 +52,17 @@ object SetupChecklist {
                 "Bike Paired", bike?.let { ClusterModels.fromBleName(it).displayName } ?: "No bike chosen yet",
                 prefs.clusterAddress != null, true, "Set Up",
             ) { host.showSetup() },
-            Item(
-                "Ride Connect Removed",
-                if (host.rideConnectInstalled()) "Still installed: it can take the dash away mid-ride" else "Not installed",
-                !host.rideConnectInstalled(), true, "Uninstall",
-            ) { host.uninstallRideConnect() },
-            Item(
-                "Zuki Nav Removed",
-                if (host.zukiNavInstalled()) "The original app is still installed: it also talks to the dash" else "Not installed",
-                !host.zukiNavInstalled(), true, "Uninstall",
-            ) { host.uninstallZukiNav() },
+            // Shown only while the other app is on the phone; once it is gone the row goes too.
+            if (host.rideConnectInstalled()) Item(
+                "Remove Ride Connect",
+                "It can take the dash away mid-ride",
+                false, true, "Uninstall",
+            ) { host.uninstallRideConnect() } else null,
+            if (host.zukiNavInstalled()) Item(
+                "Remove Zuki Nav",
+                "The original app is still installed: it also talks to the dash",
+                false, true, "Uninstall",
+            ) { host.uninstallZukiNav() } else null,
             Item(
                 "Notifications", "Reminders, refills and the ride notification",
                 host.hasNotificationPermission(), false, "Allow",
